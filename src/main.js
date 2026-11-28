@@ -51,25 +51,50 @@ function loadCharacterArt(){
  };
  const resolveGalleryImage=async(lang,name)=>{
   try{
-   const title=canonical(name),query=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&prop=images&imlimit=40&titles='+encodeURIComponent(title);
+   const title=canonical(name),query=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&prop=images&imlimit=100&titles='+encodeURIComponent(title);
    const response=await fetch(query,{headers:{Accept:'application/json'}});if(!response.ok)return;
    const page=pages(await response.json()).find(p=>p?.images?.length);if(!page)return;
-   const keys=variants(name),candidates=page.images.map(x=>x.title).filter(file=>!/(logo|icon|symbol|banner|flag|cover|background)/i.test(file));
-   const file=candidates.find(file=>{const f=normalizeCharacterName(file);return keys.some(k=>k&&f.includes(k));});
-   if(!file)return;
-   const infoUrl=endpoint(lang)+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=640&titles='+encodeURIComponent(file);
+   const keys=variants(name),candidates=page.images.map(x=>x.title).filter(file=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending)/i.test(file));
+   const score=file=>{const f=normalizeCharacterName(file);return keys.reduce((best,k)=>Math.max(best,k&&f.includes(k)?k.length:0),0);};
+   const file=candidates.sort((x,y)=>score(y)-score(x))[0];if(!file||!score(file))return;
+   const infoUrl=endpoint(lang)+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=800&titles='+encodeURIComponent(file);
    const infoResponse=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!infoResponse.ok)return;
    const imagePage=pages(await infoResponse.json())[0],imageInfo=imagePage?.imageinfo?.[0],src=imageInfo?.thumburl||imageInfo?.url;
    if(src)storeArt(name,src);
   }catch{}
  };
+ const resolveCategoryImage=async(lang,name)=>{
+  try{
+   const title=canonical(name),categories=[(lang==='es'?'Categoría:Imágenes de ':'Category:Images of ')+title,(lang==='es'?'Categoría:Imágenes de ':'Category:Images of ')+name];
+   for(const category of [...new Set(categories)]){
+    const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&list=categorymembers&cmtype=file&cmlimit=40&cmtitle='+encodeURIComponent(category);
+    const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)continue;
+    const items=(await response.json())?.query?.categorymembers||[];if(!items.length)continue;
+    const keys=variants(name),score=file=>{const f=normalizeCharacterName(file);return keys.reduce((best,k)=>Math.max(best,k&&f.includes(k)?k.length:0),0);};
+    const candidates=items.map(x=>x.title).filter(file=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|grupo)/i.test(file)).sort((x,y)=>score(y)-score(x));
+    const selected=candidates.filter(file=>score(file)>0).slice(0,5);if(!selected.length)continue;
+    const infoUrl=endpoint(lang)+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=800&titles='+encodeURIComponent(selected.join('|'));
+    const infoResponse=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!infoResponse.ok)continue;
+    const imagePages=pages(await infoResponse.json()),best=imagePages.map(p=>({p,score:score(p.title||'')})).sort((x,y)=>y.score-x.score)[0];
+    const info=best?.p?.imageinfo?.[0],src=info?.thumburl||info?.url;
+    if(src&&best.score>0){storeArt(name,src);return;}
+   }
+  }catch{}
+ };
  const resolveDragonApi=async()=>{
   try{
-   const response=await fetch('https://dragonball-api.com/api/characters?page=1&limit=100',{headers:{Accept:'application/json'}});if(!response.ok)return;
-   const data=await response.json(),items=Array.isArray(data)?data:(data?.items||[]);
-   const aliases={'freezer':'frieza','frieza':'frieza','krillin':'krillin','krilin':'krillin','tien':'tien shinhan','ten shinhan':'tien shinhan','bills':'beerus','beerus':'beerus','androide 17':'android 17','androide 18':'android 18','boo':'majin buu','vegetto':'vegetto','vegito':'vegetto','son goku':'goku','goku':'goku'};
+   const base='https://dragonball-api.com/api/characters?page=',limit='&limit=100';
+   const first=await fetch(base+'1'+limit,{headers:{Accept:'application/json'}});if(!first.ok)return;
+   const initial=await first.json(),total=Math.min(12,Number(initial?.meta?.totalPages)||1),items=[...(initial?.items||[])];
+   const rest=await Promise.all(Array.from({length:Math.max(0,total-1)},(_,i)=>fetch(base+(i+2)+limit,{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).catch(()=>null)));
+   rest.forEach(page=>{if(Array.isArray(page?.items))items.push(...page.items);});
    const byName=new Map(items.filter(x=>x?.name&&x?.image).map(x=>[normalizeCharacterName(x.name),x.image]));
-   for(const name of names){const wanted=normalizeCharacterName(name),alias=normalizeCharacterName(aliases[String(name).toLowerCase()]||canonical(name)),url=byName.get(wanted)||byName.get(alias);if(url)storeArt(name,url);}
+   const aliases={'freezer':'frieza','frieza':'frieza','krillin':'krillin','krilin':'krillin','tien':'tien shinhan','ten shinhan':'tien shinhan','bills':'beerus','beerus':'beerus','androide 17':'android 17','androide 18':'android 18','boo':'majin buu','vegetto':'vegetto','vegito':'vegetto','son goku':'goku','goku':'goku','son gohan':'gohan','gohan':'gohan','mr. satan':'mr satan'};
+   for(const name of names){
+    const wanted=normalizeCharacterName(name),alias=normalizeCharacterName(aliases[String(name).toLowerCase()]||canonical(name));
+    const image=byName.get(wanted)||byName.get(alias);
+    if(image)storeArt(name,image);
+   }
   }catch{}
  };
  (async()=>{
@@ -79,9 +104,19 @@ function loadCharacterArt(){
   for(const lang of ['es','en']){const missingDivine=divineNames.filter(name=>!characterArt[normalizeCharacterName(name)]);for(let i=0;i<missingDivine.length;i+=3)await Promise.all(missingDivine.slice(i,i+3).map(name=>resolveGalleryImage(lang,name)));persist();}
   let missing=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
   for(const lang of ['es','en']){
-   for(let i=0;i<missing.length;i+=4)await Promise.all(missing.slice(i,i+4).map(name=>resolveSearch(lang,name).catch(()=>{})));
+   for(let i=0;i<missing.length;i+=8)await Promise.all(missing.slice(i,i+8).map(name=>resolveSearch(lang,name).catch(()=>{})));
    persist();missing=names.filter(name=>!characterArt[normalizeCharacterName(name)]);if(!missing.length)break;
   }
+  const divineSet=new Set(divineNames.map(normalizeCharacterName));
+  const pending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
+  for(let i=0;i<pending.length;i+=5){
+   await Promise.all(pending.slice(i,i+5).map(async name=>{
+    const lang='es';await resolveCategoryImage(lang,name);
+    if(!characterArt[normalizeCharacterName(name)])await resolveGalleryImage(lang,name);
+   }));
+   if(i%25===0){persist();if(['squad','divine','market','codex'].includes(tab))renderView();}
+  }
+  persist();
   if(['squad','divine','market','codex'].includes(tab))renderView();
  })();
 }
