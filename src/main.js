@@ -1,8 +1,8 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.0.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.1.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},calendarMonth=null,marketPlayers=[],competitionSelection='overview';
-const ART_CACHE_KEY='galactic-career-art-v20';
+const ART_CACHE_KEY='galactic-career-art-v21';
 try{characterArt=JSON.parse(localStorage.getItem(ART_CACHE_KEY)||'{}')||{};}catch{}
 const money=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n||0);
 const dateFmt=d=>new Date(d).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});
@@ -46,6 +46,43 @@ function loadCharacterArt(){
  'goku super saiyan god':['son goku super saiyan god','goku ssj god','goku dios'],
  'goku super saiyan blue':['son goku super saiyan blue','goku ssj blue','goku ssj azul'],
  'goku ultra instinto':['goku ultra instinct','son goku ultra instinct','goku migatte no gokui'],
+ 'bardock super saiyan':['super saiyan bardock','bardock ssj'],
+ 'bardock super saiyan 3':['bardock ssj3','bardock super saiyan 3'],
+ 'bardock super saiyan 4':['bardock ssj4'],
+ 'gogeta super saiyan 4':['ss4 gogeta','super saiyan 4 gogeta'],
+ 'gogeta super saiyan blue':['ssb gogeta','super saiyan blue gogeta'],
+ 'vegito super saiyan blue':['vegito blue','super saiyan blue vegito'],
+ 'kefla super saiyan 2':['kefla ssj2'],
+ 'super 17':['super android 17','super 17 dragon ball gt'],
+ 'turles super saiyan':['super saiyan turles'],
+ 'turles great ape':['great ape turles','o great ape turles'],
+ 'zarbon transformed':['monster zarbon','transformed zarbon'],
+ 'lord slug giant form':['giant lord slug'],
+ 'shallot super saiyan':['super saiyan shallot'],
+ 'shallot super saiyan 2':['shallot ssj2'],
+ 'shallot super saiyan 3':['shallot ssj3'],
+ 'shallot super saiyan god':['shallot super saiyan god'],
+ 'giblet super saiyan':['super saiyan giblet'],
+ 'giblet dark ki':['dark ki giblet'],
+ 'cumber super saiyan':['super saiyan cumber'],
+ 'cumber super saiyan 3':['cumber ssj3'],
+ 'cumber evil saiyan':['evil saiyan cumber'],
+ 'hearts godslayer':['godslayer hearts'],
+ 'janemba super':['super janemba'],
+ 'nuova shenron super':['super nuova shenron'],
+ 'omega shenron full power':['full power omega shenron'],
+ 'super baby 1':['super baby vegeta 1'],
+ 'super baby 2':['super baby vegeta 2'],
+ 'golden great ape baby':['golden oozaru baby'],
+ 'goku xeno super saiyan 3':['xeno goku ssj3'],
+ 'goku xeno super saiyan 4':['ss4 xeno goku'],
+ 'vegeta xeno super saiyan 3':['xeno vegeta ssj3'],
+ 'vegeta xeno super saiyan 4':['ss4 xeno vegeta'],
+ 'trunks xeno super saiyan':['xeno trunks ssj'],
+ 'trunks xeno super saiyan 3':['xeno trunks ssj3'],
+ 'gohan xeno super saiyan 4':['ss4 xeno gohan'],
+ 'broly z legendary super saiyan':['z broly legendary super saiyan'],
+ 'cooler metal':['metal cooler'],
  'vegeta super saiyan':['vegeta super saiyan','vegeta ssj'],
  'vegeta super saiyan 2':['vegeta ssj2'],
  'vegeta majin':['majin vegeta','vegeta majin'],
