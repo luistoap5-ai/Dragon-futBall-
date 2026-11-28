@@ -542,8 +542,8 @@ const LEAGUE_TEAM_NAMES = {
 const rosterKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const DIVINE_PLAYER_EXCLUSIONS = new Set([
  'zeno','zenodelfuturo','reydetodo','sumosacerdote','gransacerdote','grandpriest','daishinkan',
- 'iwen','jerez','mosco','mule','quitela','araq','champa','beerus','bills','liquiir','sidra','rumoosh','rhumoushi','vermoud','giin','geen','geene',
- 'anato','anat','peru','ea','kur','ogma','fuwa','shin','iru','ill','lou','roh','gowasu','gowas','khai','ugg','ag',
+ 'iwen','iwan','jerez','heles','mosco','mule','quitela','araq','champa','beerus','bills','liquiir','liquir','sidra','rumoosh','rumsshi','rhumoushi','vermoud','belmod','giin','geen','geene',
+ 'anato','anat','peru','ea','kur','kuru','ogma','fuwa','shin','iru','ill','lou','roh','gowasu','gowas','khai','ugg','ag',
  'awamo','sour','camparri','camparli','campahri','conic','cucatail','vados','whis','korn','mojito','kus','marcarita','martinu',
  'dende','guru','bulma','drbrief','panchy','pilaf','mai','shu','puar','oolong',
  ...DIVINE_AUTHORITIES.rulers.map(rosterKey),rosterKey(DIVINE_AUTHORITIES.supreme),...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel].map(rosterKey))
