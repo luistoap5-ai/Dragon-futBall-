@@ -26,4 +26,4 @@ El sistema de negociación sigue siendo una compra directa al confirmar una ofer
 Sustituye el contenido de tu repositorio GitHub Pages por esta carpeta y recarga con Ctrl+F5.
 
 ## Imágenes
-Los retratos siguen consultando Dragon Ball Wiki Hispano y Dragon Ball API en tiempo de ejecución. La disponibilidad depende de CORS y de que los proveedores mantengan sus endpoints; esta versión no incluye un paquete local completo de retratos, por lo que no se puede afirmar que todas las imágenes pendientes estén resueltas.
+Los retratos se consultan en Dragon Ball API y Dragon Ball Wiki en tiempo de ejecución. Para una transformación se exige una imagen de esa forma concreta: nunca se sustituye por el retrato del personaje base. La carga del códice es progresiva y guarda las imágenes encontradas en el navegador. La disponibilidad depende de CORS y de que los proveedores mantengan sus endpoints; por eso algunas formas pueden seguir mostrando el marcador de imagen pendiente.
