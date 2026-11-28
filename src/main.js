@@ -253,23 +253,18 @@ function loadCharacterArt(){
    const formPayload=formResponse?.ok?await formResponse.json():null;
    const forms=Array.isArray(formPayload?.transformations)?formPayload.transformations:Array.isArray(formPayload?.items)?formPayload.items:Array.isArray(formPayload)?formPayload:[];
    const formAliases={
-    'goku super saiyan 1':['goku ssj','goku super saiyan','son goku ssj'],
-    'goku super saiyan 2':['goku ssj2','son goku ssj2'],
-    'goku super saiyan 3':['goku ssj3','son goku ssj3'],
-    'goku super saiyan 4':['goku ssj4','son goku ssj4'],
-    'goku super saiyan god':['goku ssj god','goku god'],
-    'goku super saiyan blue':['goku ssj blue','goku ssb'],
-    'goku ultra instinto':['goku ultra instinct','goku migatte no gokui'],
-    'vegeta super saiyan':['vegeta ssj'],
-    'vegeta super saiyan 2':['vegeta ssj2'],
-    'vegeta super saiyan blue':['vegeta ssb','vegeta super saiyan blue'],
-    'gohan super saiyan 2':['gohan ssj2'],
-    'gohan beast':['gohan beast'],
-    'freezer golden':['golden frieza','golden freezer'],
-    'freezer black':['black frieza','black freezer'],
-    'broly super saiyan legendario':['broly legendary super saiyan','broly lssj'],
-    'piccolo potencial desatado':['ultimate piccolo','piccolo potential unleashed'],
-    'orange piccolo':['orange piccolo']
+    'goku super saiyan 1':['goku ssj'],'goku super saiyan 2':['goku ssj2'],'goku super saiyan 3':['goku ssj3'],'goku super saiyan 4':['goku ssj4'],'goku super saiyan blue':['goku ssjb'],'goku ultra instinto':['goku ultra instinc','goku ultra instinct'],
+    'vegeta super saiyan':['vegeta ssj'],'vegeta super saiyan 2':['vegeta ssj2'],'vegeta super saiyan 4':['vegeta ssj4'],'vegeta super saiyan blue':['vegeta ssjb'],'vegeta ultra ego':['vegeta mega instinc evil'],
+    'orange piccolo':['piccolo orange'],
+    'freezer segunda forma':['freezer 2nd form'],'freezer tercera forma':['freezer 3rd form'],'freezer forma final':['freezer perfect form'],'freezer golden':['freezer perfect form golden'],
+    'cell primera forma':['imperfect form'],'cell segunda forma':['semi perfect form'],'cell super perfecto':['super perfect form'],
+    'gohan super saiyan':['gohan ssj'],'gohan super saiyan 2':['gohan ssj2'],'gohan definitivo':['gohan ultimate'],'gohan beast':['gohan beast'],
+    'trunks super saiyan':['trunks ssj'],'trunks super saiyan 2':['trunks ssj2'],'trunks rage':['trunks rage'],
+    'gotenks':['gotenks ssj'],'gotenks super saiyan 3':['gotenks ssj3'],
+    'boo super':['super buu'],'boo gotenks absorbido':['majin buu gotenks'],'boo gohan absorbido':['majin buu gohan'],'boo kid':['majin buu pure'],
+    'gogeta super saiyan':['gogeta ssj'],'gogeta super saiyan 4':['gogeta ssj4'],'gogeta super saiyan blue':['gogeta ssjb'],
+    'vegito super saiyan':['vegetto ssj'],'vegito super saiyan blue':['vegetto ssjb'],
+    'broly super saiyan legendario':['broly ssj legendary'],'janemba super':['super janemba']
    };
    const norm=value=>normalizeCharacterName(value).replace(/^(son|adult|future|kid)/,'');
    for(const form of forms){
@@ -771,14 +766,15 @@ function showCodexCharacter(name){
  modal.querySelectorAll('[data-codex-form]').forEach(button=>button.onclick=()=>{close();showCodexCharacter(button.dataset.codexForm);});
  modal.onclick=event=>{if(event.target===modal)close();};
  // Resolve the exact API record on demand as a fallback, so the dossier never stays empty.
- if(!lore.description&&!form){
-  const searchName=encodeURIComponent(name);
+ if(!lore.description){
+  const lookupName= form ? base : name;
+  const searchName=encodeURIComponent(lookupName);
   fetch('https://dragonball-api.com/api/characters?name='+searchName,{headers:{Accept:'application/json'}}).then(response=>response.ok?response.json():null).then(payload=>{
    if(!modal.isConnected)return;
    const entries=Array.isArray(payload)?payload:(payload?.items||[]);
-   const match=entries.find(item=>normalizeCharacterName(item.name)===normalizeCharacterName(name))||entries[0];
-   if(match?.description){modal.querySelector('[data-dossier-description]').textContent=match.description;characterLore[normalizeCharacterName(name)]={description:match.description,race:match.race||race,gender:match.gender||'',affiliation:match.affiliation||'',ki:match.ki||'',maxKi:match.maxKi||'',planet:match.originPlanet?.name||''};try{localStorage.setItem(LORE_CACHE_KEY,JSON.stringify(characterLore));}catch{}}
-   if(match?.image&&!characterArt[normalizeCharacterName(name)]){storeArt(name,match.image);modal.querySelector('[data-dossier-portrait]').innerHTML=portraitHTML({name},true);persist();}
+   const match=entries.find(item=>normalizeCharacterName(item.name)===normalizeCharacterName(lookupName))||entries[0];
+   if(match?.description){modal.querySelector('[data-dossier-description]').textContent=form?'Forma de '+base+'. '+match.description:match.description;characterLore[normalizeCharacterName(lookupName)]={description:match.description,race:match.race||race,gender:match.gender||'',affiliation:match.affiliation||'',ki:match.ki||'',maxKi:match.maxKi||'',planet:match.originPlanet?.name||''};try{localStorage.setItem(LORE_CACHE_KEY,JSON.stringify(characterLore));}catch{}}
+   if(match?.image&&!characterArt[normalizeCharacterName(lookupName)]){storeArt(lookupName,match.image);if(!form)modal.querySelector('[data-dossier-portrait]').innerHTML=portraitHTML({name},true);persist();}
    if(match?.race)modal.querySelector('[data-dossier-race]').textContent=match.race;
    if(match?.affiliation)modal.querySelector('[data-dossier-affiliation]').textContent=match.affiliation;
    if(match?.originPlanet?.name)modal.querySelector('[data-dossier-planet]').textContent=match.originPlanet.name;
