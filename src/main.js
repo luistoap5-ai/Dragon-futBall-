@@ -19,7 +19,7 @@ const CHARACTER_ALIASES={
  'vegeta':'Vegeta','daima vegeta':'Vegeta','vegeta (gt)':'Vegeta',
  'gohan':'Son Gohan','gohan (gt)':'Son Gohan','grandpa gohan':'Son Gohan (abuelo)',
  'krillin':'Krilin','androide 18':'Androide Número 18','androide 17':'Androide Número 17',
- 'freezer':'Freezer','frieza':'Freezer','king cold':'Rey Cold','majin buu':'Boo',
+ 'freezer':'Freezer','frieza':'Freezer','king cold':'Rey Cold','rey cold':'King Cold','gran sacerdote':'Sumo Sacerdote','sumo sacerdote':'Gran Sacerdote','majin buu':'Boo',
  'maj in buu':'Boo','tien':'Ten Shinhan','yamcha':'Yamcha','piccolo':'Piccolo',
  'cell jr.':'Cell Jr.','mr. satan':'Mr. Satán','roshi':'Ermitaño Tortuga',
  'king piccolo':'Rey Demonio Piccolo','grand priest':'Sumo Sacerdote','gran sacerdote':'Sumo Sacerdote','sumo sacerdote':'Sumo Sacerdote','daishinkan':'Sumo Sacerdote','zeno':'Rey de Todo','zeno del futuro':'Rey de Todo del Futuro Alternativo','rey de todo del futuro':'Rey de Todo del Futuro Alternativo',
@@ -33,7 +33,7 @@ const CHARACTER_ALIASES={
 function loadCharacterArt(){
  const names=[...new Set([DIVINE_AUTHORITIES.supreme,...DIVINE_AUTHORITIES.rulers,...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel]),...CHARACTERS,...Object.values(UNIVERSE_TEAMS).flatMap(teams=>teams.flatMap(t=>t.players))])];
  const canonical=name=>CHARACTER_ALIASES[String(name||'').toLowerCase()]||({'sumo sacerdote':'Gran Sacerdote','gran sacerdote':'Gran Sacerdote','daishinkan':'Gran Sacerdote','grand priest':'Gran Sacerdote','beerus':'Bills','shin':'Supreme Kai','supreme kai':'Shin','cus':'Kusu'}[String(name||'').toLowerCase()]||name);
- const storeArt=(name,url)=>{if(!name||!url)return;const src=String(url).startsWith('//')?'https:'+String(url):String(url);if(!/^https:\/\//i.test(src))return;const key=normalizeCharacterName(name);if(key)characterArt[key]=src;};
+ const storeArt=(name,url)=>{if(!name||!url)return;const src=String(url).startsWith('//')?'https:'+String(url):String(url);if(!/^https:\/\//i.test(src))return;const key=normalizeCharacterName(name),alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];if(key)characterArt[key]=src;if(alias)characterArt[normalizeCharacterName(alias)]=src;};
  const persist=()=>{try{localStorage.setItem(ART_CACHE_KEY,JSON.stringify(characterArt));}catch{}};
  const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
  const pages=data=>Object.values(data?.query?.pages||{});
@@ -91,7 +91,7 @@ function loadCharacterArt(){
    const files=(await response.json())?.parse?.images||[];
    const candidates=files.filter(file=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|grupo|equipo)/i.test(file));
    const matchesFile=(name,file)=>{
-    const f=normalizeCharacterName(String(file).replace(/^File:/i,'').replace(/\.(png|jpe?g|webp|gif)$/i,''));
+    const f=normalizeCharacterName(String(file).replace(/^(File|Archivo):/i,'').replace(/\.(png|jpe?g|webp|gif)$/i,''));
     return variants(name).some(k=>k===f||f===k+'dragonball'||f===k+'dragonballz'||f===k+'dbz'||f===k+'dbs'||f===k+'gt'||f===k+'super'||f===k+'daima'||f===k+'character'||f===k+'anime'||f===k+'manga'||f===k+'z');
    };
    const wanted=names.filter(name=>!characterArt[normalizeCharacterName(name)]).map(name=>({name,file:candidates.find(file=>matchesFile(name,file))})).filter(x=>x.file);
@@ -100,7 +100,7 @@ function loadCharacterArt(){
     const infoUrl=endpoint('es')+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=800&titles='+encodeURIComponent(titles);
     const infoResponse=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!infoResponse.ok)continue;
     const pages=Object.values((await infoResponse.json())?.query?.pages||{});
-    for(const entry of batch){const page=pages.find(p=>normalizeCharacterName(p.title?.replace(/^File:/i,''))===normalizeCharacterName(entry.file)),info=page?.imageinfo?.[0],src=info?.thumburl||info?.url;if(src)storeArt(entry.name,src);}
+    for(const entry of batch){const page=pages.find(p=>normalizeCharacterName(p.title?.replace(/^(File|Archivo):/i,''))===normalizeCharacterName(entry.file)),info=page?.imageinfo?.[0],src=info?.thumburl||info?.url;if(src)storeArt(entry.name,src);}
    }
    persist();
   }catch{}
@@ -146,7 +146,7 @@ function loadCharacterArt(){
  })();
 }
 function portraitHTML(p,large=false){
- const src=characterArt[normalizeCharacterName(p.name)]||characterArt[String(p.name||'').toLowerCase()];
+ const alias=CHARACTER_ALIASES[String(p.name||'').toLowerCase()];const src=characterArt[normalizeCharacterName(p.name)]||(alias&&characterArt[normalizeCharacterName(alias)])||characterArt[String(p.name||'').toLowerCase()];
  const initials=String(p.name||'?').split(' ').map(x=>x[0]).join('').slice(0,2);
  return `<div class="portrait ${large?'large':''} ${src?'wiki-portrait':'portrait-pending'}">${src?`<img src="${safe(src)}" alt="Retrato de ${safe(p.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.parentElement.classList.add('portrait-pending');this.parentElement.classList.remove('wiki-portrait');this.innerHTML='<span>${safe(initials)}</span><small>RETRATO NO DISPONIBLE</small>'">`:`<span>${safe(initials)}</span><small>IMAGEN PENDIENTE</small>`}</div>`;
 }
