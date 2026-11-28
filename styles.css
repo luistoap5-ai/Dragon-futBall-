@@ -120,3 +120,35 @@
 .portrait.generated-portrait{background:#101a31;border-color:#f2c86b}
 .portrait-credit{position:absolute;left:4px;right:4px;bottom:3px;padding:2px 3px;border-radius:4px;background:#070b16c9;color:#b8c8e7;font-size:7px;letter-spacing:.5px;text-align:center}
 .portrait>span{display:none}
+
+
+/* GALACTIC CAREER v0.8 — consejo divino y ligas universales */
+.divine-summary{padding:22px 24px;margin:12px 0 22px;border:1px solid rgba(115,153,220,.2);border-radius:16px;background:linear-gradient(120deg,rgba(49,83,145,.22),rgba(14,22,42,.75))}
+.divine-summary h3{margin:8px 0 6px;font-size:1.35rem}
+.divine-summary p{margin:0;color:var(--muted,#aab6cb);line-height:1.55}
+.competition-feature{padding:28px;border-radius:18px;border:1px solid rgba(105,185,255,.35);background:radial-gradient(circle at 85% 20%,rgba(85,150,255,.22),transparent 40%),linear-gradient(135deg,#101d39,#101426);margin:18px 0 24px}
+.competition-feature>span,.divine-top small{font-size:.68rem;letter-spacing:.16em;color:#9bcaff;font-weight:800}
+.competition-feature h2{font-size:clamp(1.7rem,4vw,2.5rem);margin:10px 0}
+.competition-feature p{max-width:720px;color:#bdc9dc;line-height:1.6}
+.competition-feature>b{display:inline-block;margin-top:8px;padding:7px 12px;border:1px solid rgba(255,255,255,.18);border-radius:99px;font-size:.75rem}
+.divine-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 24px}
+.divine-top>div{padding:22px;border:1px solid rgba(143,164,203,.2);border-radius:16px;background:linear-gradient(140deg,rgba(42,54,82,.75),rgba(14,20,36,.9))}
+.divine-top h2{margin:9px 0 6px;font-size:1.35rem}
+.divine-top p{margin:0;color:#aab6cb;font-size:.9rem;line-height:1.5}
+.divine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.divine-universe{padding:18px;border:1px solid color-mix(in srgb,var(--accent) 38%,transparent);border-radius:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 9%,#121a2b),#101522 62%)}
+.divine-universe>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.divine-universe>header b{font-size:1.05rem}
+.divine-universe>header span{font-size:.6rem;letter-spacing:.12em;color:var(--accent);font-weight:800}
+.divine-person{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.07)}
+.divine-person .portrait{width:54px;height:62px;min-width:54px;border-radius:9px;overflow:hidden}
+.divine-person .portrait img{width:100%;height:100%;object-fit:cover}
+.divine-person>div:last-child{min-width:0}
+.divine-person small{display:block;color:var(--accent);font-size:.59rem;letter-spacing:.1em;font-weight:800}
+.divine-person b{display:block;margin:3px 0;font-size:.95rem}
+.divine-person p{margin:0;color:#9ba9c0;font-size:.76rem;line-height:1.35}
+.portrait-pending{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(145deg,#202c43,#101522);border:1px solid rgba(255,255,255,.12);color:#e5edf9}
+.portrait-pending span{font-weight:900;font-size:.9rem;letter-spacing:.04em}
+.portrait-pending small{font-size:.42rem!important;letter-spacing:.08em!important;color:#8291aa!important;text-align:center}
+.portrait-pending img{display:none}
+@media(max-width:850px){.divine-grid,.divine-top{grid-template-columns:1fr}}

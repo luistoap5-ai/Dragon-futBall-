@@ -1,10 +1,39 @@
 export const UNIVERSES = [
- ['U1','Universo 1','Anato','Equilibrio y sabiduría'],['U2','Universo 2','Helles','Belleza y espectáculo'],['U3','Universo 3','Mosco','Tecnología y precisión'],['U4','Universo 4','Quitela','Estrategia y engaño'],['U5','Universo 5','Arak','Tradición y disciplina'],['U6','Universo 6','Champa','Talento y rivalidad'],['U7','Universo 7','Beerus','Leyendas y contrastes'],['U8','Universo 8','Liquiir','Resistencia y fuerza'],['U9','Universo 9','Sidra','Supervivencia y carácter'],['U10','Universo 10','Rumsshi','Honor y naturaleza'],['U11','Universo 11','Belmod','Orden y justicia'],['U12','Universo 12','Giin','Innovación y futuro']
-].map(([id,name,destroyer,mood],i)=>({id,name,destroyer,mood,index:i+1,accent:['#5ce1e6','#ed70c5','#8d9cff','#c4a0ff','#e9c46a','#ff965c','#52a7ff','#92d17d','#ed6c74','#b6a2ff','#ffce68','#70c6a5'][i]}));
+ ['U1','Universo 1','Iwan','Anato','Awamo','Equilibrio y sabiduría'],
+ ['U2','Universo 2','Heles','Pell','Sour','Belleza y espectáculo'],
+ ['U3','Universo 3','Mule','Eyre','Camparri','Tecnología y precisión'],
+ ['U4','Universo 4','Quitela','Kuru','Cognac','Estrategia y engaño'],
+ ['U5','Universo 5','Arak','Ogma','Cukatail','Tradición y disciplina'],
+ ['U6','Universo 6','Champa','Fuwa','Vados','Talento y rivalidad'],
+ ['U7','Universo 7','Beerus','Shin','Whis','Leyendas y contrastes'],
+ ['U8','Universo 8','Liquiir','Iru','Korn','Resistencia y fuerza'],
+ ['U9','Universo 9','Sidra','Roh','Mojito','Supervivencia y carácter'],
+ ['U10','Universo 10','Rumsshi','Gowasu','Cus','Honor y naturaleza'],
+ ['U11','Universo 11','Belmod','Khai','Marcarita','Orden y justicia'],
+ ['U12','Universo 12','Giin','Agu','Martinu','Innovación y futuro']
+].map(([id,name,destroyer,kaioshin,angel,mood],i)=>({id,name,destroyer,kaioshin,angel,mood,index:i+1,accent:['#5ce1e6','#ed70c5','#8d9cff','#c4a0ff','#e9c46a','#ff965c','#52a7ff','#92d17d','#ed6c74','#b6a2ff','#ffce68','#70c6a5'][i]}));
+
+export const DIVINE_AUTHORITIES = {
+ supreme:'Gran Sacerdote',
+ rulers:['Zeno','Zeno del Futuro'],
+ note:'Los nombres de las deidades se normalizan para el juego; algunas transliteraciones varían entre doblajes y fuentes.'
+};
+
 export const PLANETS = [
- ['Mundo Anato','U1','Civilizaciones del Universo 1','Mundo de equilibrio y conocimiento'],['Planeta Helles','U2','Guerreros del Universo 2','Mundo de belleza y espectáculo'],['Mundo Arak','U5','Razas del Universo 5','Planeta de tradición y disciplina'],['Planeta Liquiir','U8','Razas del Universo 8','Mundo de resistencia y fuerza'],['Mundo Belmod','U11','Guerreros del Universo 11','Planeta de justicia y competición'],['Planeta Giin','U12','Civilizaciones del Universo 12','Mundo de innovación y futuro'],['Tierra','U7','Humanos y saiyans','Mundo azul de gran diversidad'],['Nuevo Namek','U7','Namekianos','Hogar de una civilización sabia'],['Sadala','U6','Saiyans','Planeta de guerreros y tradición'],['Planeta Beerus','U7','Divina','Territorio de entrenamiento y misterio'],['Mundo Glacial','U7','Demonios del frío','Planeta de clima extremo'],['Planeta Yardrat','U7','Yardratianos','Especialistas en control de energía'],['Planeta Vegeta','U7','Saiyans','Antiguo hogar saiyan'],['Konats','U7','Konatsianos','Planeta de cultura y música'],['Mundo Mecánico','U3','Androides y máquinas','Tecnología avanzada'],['Planeta Prisión','U9','Varias razas','Territorio hostil'],['Mundo Majin','U4','Majins','Entorno cambiante'],['Planeta de los Kaioshin','U10','Kaioshin','Mundo sagrado']
+ ['Tierra','U7','Humanos y saiyans','Mundo azul de gran diversidad'],
+ ['Nuevo Namek','U7','Namekianos','Hogar de una civilización sabia'],
+ ['Sadala','U6','Saiyans','Planeta de guerreros y tradición'],
+ ['Planeta Beerus','U7','Divina','Territorio de entrenamiento y misterio'],
+ ['Mundo Glacial','U7','Demonios del frío','Planeta de clima extremo'],
+ ['Planeta Yardrat','U7','Yardratianos','Especialistas en control de energía'],
+ ['Planeta Vegeta','U7','Saiyans','Antiguo hogar saiyan'],
+ ['Mundo Mecánico','U3','Androides y máquinas','Tecnología avanzada'],
+ ['Planeta Prisión','U9','Varias razas','Territorio hostil'],
+ ['Mundo Majin','U4','Majins','Entorno cambiante'],
+ ['Planeta de los Kaioshin','U10','Kaioshin','Mundo sagrado']
 ].map((p,i)=>({id:`P${i+1}`,name:p[0],universeId:p[1],race:p[2],description:p[3]}));
-export const CHARACTERS = [
+
+export const CHARACTERS = [...new Set([
  'Goku',
  'Vegeta',
  'Gohan',
@@ -318,7 +347,124 @@ export const CHARACTERS = [
  'Para Brothers',
  'Sugoro',
  'Goku Jr.',
- 'Vegeta Jr.'];
+ 'Vegeta Jr.',
+ 'Agu',
+ 'Anato',
+ 'Arak',
+ 'Auta',
+ 'Awamo',
+ 'Beerus',
+ 'Belmod',
+ 'Biarra',
+ 'Bollarator',
+ 'Borareta',
+ 'Botamo',
+ 'Camparri',
+ 'Caway',
+ 'Champa',
+ 'Chappil',
+ 'Cocotte',
+ 'Cognac',
+ 'Comfrey',
+ 'Cukatail',
+ 'Cus',
+ 'Dercori',
+ 'Dium',
+ 'Dyspo',
+ 'Eyre',
+ 'Frost',
+ 'Fuwa',
+ 'Gamisaras',
+ 'Ganos',
+ 'Giin',
+ 'Gowasu',
+ 'Grand',
+ 'Harmira',
+ 'Heles',
+ 'Hit',
+ 'Hop',
+ 'Hyssop',
+ 'Iru',
+ 'Iwan',
+ 'Jilcol',
+ 'Jimizu',
+ 'Jiren',
+ 'Kahseral',
+ 'Kakunsa',
+ 'Kami',
+ 'Kettle',
+ 'Khai',
+ 'Kochiarator',
+ 'Koitsukai',
+ 'Korn',
+ 'Kuru',
+ 'Liquiir',
+ 'Lord',
+ 'Magetta',
+ 'Maji-Kayo',
+ 'Majora',
+ 'Marcarita',
+ 'Martinu',
+ 'Mojito',
+ 'Monna',
+ 'Mosco',
+ 'Murichim',
+ 'Napapa',
+ 'Narirama',
+ 'Nigrissi',
+ 'Nink',
+ 'Ogma',
+ 'Oregano',
+ 'Panchia',
+ 'Paparoni',
+ 'Pell',
+ 'Pirina',
+ 'Priest',
+ 'Prum',
+ 'Quitela',
+ 'Rabanra',
+ 'Ribrianne',
+ 'Roh',
+ 'Roselle',
+ 'Rozie',
+ 'Rubalt',
+ 'Rumsshi',
+ 'Rylibeu',
+ 'Saonel',
+ 'Shantsa',
+ 'Shin',
+ 'Shosa',
+ 'Sidra',
+ 'Slug',
+ 'Sorrel',
+ 'Sour',
+ 'Toppo',
+ 'Tupper',
+ 'Vados',
+ 'Vuon',
+ 'Whis',
+ 'Zarbuto',
+ 'Zeno',
+ 'Zircor',
+ 'Zirloin',
+ 'Zoiray',
+ 'Zoire'
+,
+ 'Mule',
+ 'Za Priccio',
+ 'Catopesra',
+ 'Gamisalas',
+ 'Xiangca',
+ 'Damom',
+ 'Dyrasem',
+ 'Vewon',
+ "K'nsi",
+ 'Pancéa',
+ 'Auta Magetta',
+ 'Pilina',
+ 'Frieza',
+ 'Lord Slug'])];
+
 export const RACES=['Saiyan','Humano','Namekiano','Androide','Majin','Demonio del frío','Raza extraterrestre'];
 export const POSITIONS=['POR','DFC','LI','LD','MCD','MC','MCO','EI','ED','DC'];
 export const FORMATIONS=['4-3-3','4-2-3-1','4-4-2','3-5-2','5-3-2'];
@@ -327,35 +473,53 @@ export const DEFENCES=['Presión alta','Bloque medio','Bloque bajo','Defensa ade
 export const FIRST_NAMES=['Kairo','Raito','Zen','Tarek','Nairo','Korin','Varek','Soren','Akiro','Daren','Mira','Liora','Nexa','Toma','Ryu'];
 export const LAST_NAMES=['del Norte','Kazan','Orion','Vega','Kuro','Nova','de Sadala','Shin','Arak','del Vacío','Solaris','Korin'];
 export function seeded(seed){let x=seed>>>0;return ()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296;};}
-export function makePlayer(name,seed,index=0){const r=seeded(seed+index*977);const pos=POSITIONS[Math.floor(r()*POSITIONS.length)];const rating=Math.floor(48+r()*43);return {id:`pl-${seed}-${index}`,name,age:Math.floor(17+r()*18),position:pos,rating,potential:Math.min(99,rating+Math.floor(r()*25)),pace:Math.floor(40+r()*60),shooting:Math.floor(35+r()*65),passing:Math.floor(35+r()*65),dribbling:Math.floor(35+r()*65),defending:Math.floor(30+r()*70),physical:Math.floor(35+r()*65),stamina:Math.floor(45+r()*55),ki:Math.floor(20+r()*80),morale:70,fitness:100,energy:100,value:Math.round((rating*rating*1300)/1000)*1000,salary:Math.round(rating*1700/100)*100,contract:Math.floor(1+r()*4),race:RACES[Math.floor(r()*RACES.length)],transformations:r()<.38?['Estado base','Super Saiyan']:['Estado base'],injury:null,goals:0,assists:0,apps:0,origin:'Guerrero original'};}
+export function makePlayer(name,seed,index=0){const r=seeded(seed+index*977);const pos=POSITIONS[Math.floor(r()*POSITIONS.length)];const rating=Math.floor(48+r()*43);return {id:`pl-${seed}-${index}`,name,age:Math.floor(17+r()*18),position:pos,rating,potential:Math.min(99,rating+Math.floor(r()*25)),pace:Math.floor(40+r()*60),shooting:Math.floor(35+r()*65),passing:Math.floor(35+r()*65),dribbling:Math.floor(35+r()*65),defending:Math.floor(30+r()*70),physical:Math.floor(35+r()*65),stamina:Math.floor(45+r()*55),ki:Math.floor(20+r()*80),morale:70,fitness:100,energy:100,value:Math.round((rating*rating*1300)/1000)*1000,salary:Math.round(rating*1700/100)*100,contract:Math.floor(1+r()*4),race:RACES[Math.floor(r()*RACES.length)],transformations:r()<.38?['Estado base','Super Saiyan']:['Estado base'],injury:null,goals:0,assists:0,apps:0,origin:'Personaje canon'};}
+
+/* Clubes de facciones y grupos canon. No se crean futbolistas ni equipos de relleno.
+   Los universos sin suficientes mortales identificados quedan señalados como pendientes. */
+export const UNIVERSE_TEAMS = {
+ U2:[
+  {name:'Tropa del Amor',division:1,planet:'Universo 2',players:['Ribrianne','Kakunsa','Rozie','Zarbuto','Rabanra','Zirloin','Jimizu','Prum','Harmira','Bikal']},
+  {name:'Guerreros del Universo 2',division:2,planet:'Universo 2',players:['Ribrianne','Kakunsa','Rozie','Zarbuto','Rabanra','Zirloin','Jimizu','Prum','Harmira','Bikal']}
+ ],
+ U3:[
+  {name:'Ejército de Máquinas',division:1,planet:'Universo 3',players:['Paparoni','Koitsukai','Pancéa','Bollarator','Maji-Kayo','Nigrissi','Narirama','Kochiarator','Borareta','Katopesla','Dr. Rota']},
+  {name:'Guerreros de la Ciencia',division:2,planet:'Universo 3',players:['Paparoni','Koitsukai','Pancéa','Bollarator','Maji-Kayo','Nigrissi','Narirama','Kochiarator','Borareta','Katopesla','Dr. Rota']}
+ ],
+ U4:[
+  {name:'Guerreros del Universo 4',division:1,planet:'Universo 4',players:['Ganos','Nink','Monna','Majora','Shosa','Dercori','Xiangca','Caway','Damom','Gamisalas']},
+  {name:'Escuadrón de Estrategia',division:2,planet:'Universo 4',players:['Ganos','Nink','Monna','Majora','Shosa','Dercori','Xiangca','Caway','Damom','Gamisalas']}
+ ],
+ U6:[
+  {name:'Equipo de Sadala',division:1,planet:'Sadala',players:['Hit','Cabba','Caulifla','Kale','Frost','Auta Magetta','Botamo','Saonel','Pilina','Dr. Rota']},
+  {name:'Guerreros del Universo 6',division:2,planet:'Sadala',players:['Hit','Cabba','Caulifla','Kale','Frost','Auta Magetta','Botamo','Saonel','Pilina','Dr. Rota']}
+ ],
+ U7:[
+  {name:'Guerreros Z',division:1,planet:'Tierra',players:['Gohan','Goku','Vegeta','Piccolo','Frieza','Androide 17','Androide 18','Krillin','Roshi','Tien']},
+  {name:'Ejército de Freezer',division:1,planet:'Mundo Glacial',players:['Freezer','King Cold','Zarbon','Dodoria','Ginyu','Jeice','Burter','Recoome','Guldo','Cui','Tagoma','Shisami']},
+  {name:'Fuerzas Saiyan',division:2,planet:'Planeta Vegeta',players:['Bardock','Raditz','Nappa','Rey Vegeta','Paragus','Broly','Gine','Turles','Fasha','Tora','Borgos','Shugesh']},
+  {name:'Defensores de Namek',division:2,planet:'Nuevo Namek',players:['Piccolo','Nail','Dende','Moori','Guru','Saonel','Pirina','Kami','Slug','Lord Slug','Kibito']}
+ ],
+ U9:[
+  {name:'Trío de Dangers',division:1,planet:'Universo 9',players:['Bergamo','Basil','Lavender','Hyssop','Roselle','Oregano','Chappil','Sorrel','Hop','Comfrey']},
+  {name:'Guerreros del Universo 9',division:2,planet:'Universo 9',players:['Bergamo','Basil','Lavender','Hyssop','Roselle','Oregano','Chappil','Sorrel','Hop','Comfrey']}
+ ],
+ U10:[
+  {name:'Guerreros del Universo 10',division:1,planet:'Universo 10',players:['Murichim','Obni','Napapa','Rylibeu','Dium','Dyrasem','Methiop','Murisam','Zircor','Rubalt']},
+  {name:'Escuadrón del Universo 10',division:2,planet:'Universo 10',players:['Murichim','Obni','Napapa','Rylibeu','Dium','Dyrasem','Methiop','Murisam','Zircor','Rubalt']}
+ ],
+ U11:[
+  {name:'Tropas del Orgullo',division:1,planet:'Universo 11',players:['Jiren','Toppo','Dyspo','Kahseral','Cocotte','Tupper','Zoiray','Kettle','Vewon',"K'nsi"]},
+  {name:'Patrulla del Orgullo',division:2,planet:'Universo 11',players:['Jiren','Toppo','Dyspo','Kahseral','Cocotte','Tupper','Zoiray','Kettle','Vewon',"K'nsi"]}
+ ]
+};
+
 export function generateUniverseClubs(universeId){
- const planets=PLANETS.filter(p=>p.universeId===universeId);
- const clubs=[];
- for(const planet of planets){
-  for(let d=1;d<=3;d++)for(let n=1;n<=20;n++){
-   const suffix=['United','Warriors','Stars','FC','Athletic','Legends','Cosmos','Rovers','Dynasty','Guardians','Comets','Nova','Eclipse','Force','Titans','Rangers','Phoenix','Galaxy','Storm','Royals'][n-1];
-   const id=`${planet.id}-${universeId}-D${d}-${n}`;
-   clubs.push({id,name:`${planet.name} ${suffix}${d>1?` ${d}`:''}`,planet:planet.name,planetId:planet.id,universeId,division:d,reputation:Math.max(20,96-(d-1)*23-Math.floor(n*1.6)),budget:(d===1?45:d===2?18:7)*1000000+Math.floor((21-n)*250000),fans:Math.floor((d===1?90000:d===2?42000:16000)*(1+(21-n)/100)),stadium:`Estadio ${planet.name}`,capacity:Math.floor((d===1?55000:d===2?30000:16000)*(1+(21-n)/80)),colors:[UNIVERSES.find(u=>u.id===universeId)?.accent||'#55d8ff','#f3f5ff'],philosophy:['Posesión','Contraataque','Presión alta','Juego directo'][n%4],isGenerated:true});
-  }
- }
- return clubs;
+ const teams=UNIVERSE_TEAMS[universeId]||[];
+ return teams.map((t,i)=>({id:`${universeId}-canon-${i+1}`,name:t.name,planet:t.planet,universeId,division:t.division,reputation:t.division===1?88-i*4:64-i*3,budget:(t.division===1?30000000:12000000),fans:t.division===1?65000:28000,stadium:`Estadio ${t.planet}`,capacity:t.division===1?52000:26000,colors:[UNIVERSES.find(u=>u.id===universeId)?.accent||'#55d8ff','#f3f5ff'],philosophy:['Posesión','Contraataque','Presión alta','Juego directo'][i%4],isGenerated:false,canon:true,players:t.players.slice()}));
 }
 export function makeRoster(club,managerName){
- const out=[];
- const hash=[...String(club.id)].reduce((a,c)=>a+c.charCodeAt(0),0);
+ const names=club.players||[];
  const startingRoles=['POR','LI','DFC','DFC','LD','MC','MCD','MC','EI','DC','ED'];
- const namedCount=22;
- const characterPool=[...new Set(CHARACTERS)];
- for(let i=0;i<namedCount;i++){
-  const name=characterPool[(hash*7+i*13)%characterPool.length];
-  const p=makePlayer(name,hash*177+i*37,i);
-  p.origin='Personaje Dragon Ball';p.isCanonCharacter=true;if(i<startingRoles.length)p.position=startingRoles[i];
-  out.push(p);
- }
- while(out.length<25){
-  const i=out.length,rand=seeded(hash*919+i*31);
-  const nm=FIRST_NAMES[Math.floor(rand()*FIRST_NAMES.length)]+' '+LAST_NAMES[Math.floor(rand()*LAST_NAMES.length)];
-  const p=makePlayer(nm,hash*313+i*71,i);p.origin='Guerrero original';out.push(p);
- }
- return out.slice(0,25);
+ return names.map((name,i)=>{const p=makePlayer(name,[...String(club.id)].reduce((a,c)=>a+c.charCodeAt(0),0)*177+i*37,i);p.origin='Personaje canon';p.isCanonCharacter=true;if(i<startingRoles.length)p.position=startingRoles[i];return p;});
 }
