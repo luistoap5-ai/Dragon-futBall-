@@ -181,7 +181,7 @@ function renderGame(){if(!active)return renderHome();app.innerHTML=`<div class="
 app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderGame();});$('#to-home').onclick=async()=>{await putCareer(active);careers=await getCareers();renderHome();};$('#quick-save').onclick=()=>{putCareer(active).then(()=>toast('Partida guardada.'));};renderView();}function startInteruniversalCup(){
  const universeIds=['U2','U3','U4','U6','U7','U9','U10','U11'];
  const representatives=universeIds.map(uid=>{
-  const clubs=generateUniverseClubs(uid).filter(c=>c.division===1);
+  const clubs=(uid===active.universeId?careerLeagueClubs():generateUniverseClubs(uid)).filter(c=>c.division===1);
   const chosen=uid===active.universeId?active.club:clubs[0];
   if(!chosen)return null;
   return {universeId:uid,universeName:UNIVERSES.find(u=>u.id===uid)?.name||uid,club:chosen.name,power:Math.round((chosen.reputation||65)*.55+(chosen.players?.length||8)*2.5)};
@@ -233,7 +233,7 @@ function simulateTournamentMatch(a,b,rng,round){
  return {round,home:a.club,away:b.club,score:ga+'-'+gb,winner:winner.club,loser:winner.club===a.club?b.club:a.club};
 }
 function startUniverseCup(){
- const participants=generateUniverseClubs(active.universeId).map(c=>({club:c.name,planet:c.planet,power:c.reputation}));
+ const participants=careerLeagueClubs().map(c=>({club:c.name,planet:c.planet,power:c.reputation}));
  if(!participants.some(x=>x.club===active.club.name))participants.push({club:active.club.name,planet:active.club.planet,power:active.club.reputation});
  let pool=participants.slice(),rng=seeded(active.season*7717+active.played*101+participants.length*37),results=[],roundNo=1,eliminated=[];
  while(pool.length>1){
