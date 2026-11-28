@@ -369,7 +369,7 @@ if(tab==='saves')v.innerHTML=`<div class="view-heading"><div><div class="eyebrow
 wireView();}
 function wireView(){const jump=document.querySelectorAll('[data-jump]');jump.forEach(b=>b.onclick=()=>{tab=b.dataset.jump;renderGame();});$('#advance-day')?.addEventListener('click',advanceDay);$('#advance-calendar')?.addEventListener('click',advanceDay);$('#calendar-prev')?.addEventListener('click',()=>{const [y,m]=calendarMonth.split('-').map(Number);calendarMonth=monthKey(new Date(y,m-2,1));renderView();});$('#calendar-next')?.addEventListener('click',()=>{const [y,m]=calendarMonth.split('-').map(Number);calendarMonth=monthKey(new Date(y,m,1));renderView();});$('#calendar-today')?.addEventListener('click',()=>{calendarMonth=active.date.slice(0,7);renderView();});document.querySelectorAll('[data-player]').forEach(b=>b.onclick=()=>showPlayer(b.dataset.player));if(tab==='squad')wireSquadDrag();document.querySelectorAll('[data-play]').forEach(b=>b.onclick=playMatch);document.querySelectorAll('[data-promote]').forEach(b=>b.onclick=()=>{const p=makePlayer(b.dataset.name,Date.now()%999999,active.roster.length);p.age=17;p.potential=90;active.roster.push(p);active.news.push({date:active.date,title:`${p.name} se incorpora a la cantera`,body:'Una nueva promesa comienza su camino en el primer equipo.',type:'academy'});save();toast('Joven incorporado a la plantilla.');});document.querySelectorAll('[data-formation]').forEach(b=>b.onclick=()=>{active.formation=b.dataset.formation;renderView();});$('#save-tactics')?.addEventListener('click',()=>{active.tactic=$('#tactic-select').value;active.defence=$('#defence-select').value;save();toast('Tácticas guardadas.');});wireMarket();$('#scout')?.addEventListener('click',scout);$('#upgrade-stadium')?.addEventListener('click',upgradeStadium);$('#export-one')?.addEventListener('click',()=>downloadBackup({format:'GALACTIC_CAREER_BACKUP',version:1,exportedAt:new Date().toISOString(),careers:[active]},`${slug(active.club.name)}.galacticbackup`));$('#export-all')?.addEventListener('click',async()=>{const data=await exportAll();downloadBackup(data,'galactic-career-backup.galacticbackup');});$('#import-game')?.addEventListener('click',()=>$('#import-file').click());if(tab==='saves')renderSaveList();}
 function wireSquadDrag(){
- const view=$('#view');if(!view)return;view._squadDragAbort?.abort();const controller=new AbortController();view._squadDragAbort=controller;const listenerSignal={signal:controller.signal};
+ const view=$('#view');if(!view)return;view._squadDragAbort?.abort();const controller=new AbortController();view._squadDragAbort=controller;
  const roleGroups={POR:['POR'],DFC:['DFC'],LI:['LI'],LD:['LD'],MCD:['MCD','MC'],MC:['MC','MCD','MCO'],MCO:['MCO','MC','EI','ED'],EI:['EI','ED','MCO'],ED:['ED','EI','MCO'],DC:['DC','EI','ED']};
  let drag=null,ghost=null,over=null,dragJustEnded=false;
  const canPlay=(player,role)=>!!player&&((roleGroups[role]||[role]).includes(player.position));
@@ -391,7 +391,7 @@ function wireSquadDrag(){
   }else{
    const next=ids.slice();while(next.length<11)next.push(null);next[slot]=drag.id;active.starterIds=next;
   }
-  await putCareer(active);renderView();toast('Alineación actualizada. '+player.name+' · '+role);
+  await putCareer(active);setTimeout(()=>{renderView();toast('Alineación actualizada. '+player.name+' · '+role);},0);
  };
  view.addEventListener('pointerdown',e=>{
   const source=e.target.closest('.pitch-player[data-player],.bench-player[data-player],.player-card[data-player]');
@@ -414,12 +414,12 @@ function wireSquadDrag(){
   if(!drag||e.pointerId!==drag.pointerId)return;
   const current=drag,target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.pitch-player[data-slot]');
   if(current.started){
-   dragJustEnded=true;current.source.classList.remove('is-dragging');clearTarget();document.body.classList.remove('squad-dragging');ghost?.remove();ghost=null;
+   dragJustEnded=true;setTimeout(()=>{dragJustEnded=false;},120);current.source.classList.remove('is-dragging');clearTarget();document.body.classList.remove('squad-dragging');ghost?.remove();ghost=null;
    try{await finish(target);}catch(err){console.error(err);toast('No se pudo actualizar la alineación.');}
   }
   drag=null;
  },{passive:true,signal:controller.signal});
- view.addEventListener('pointercancel',e=>{if(!drag||e.pointerId!==drag.pointerId)return;drag.source.classList.remove('is-dragging');clearTarget();document.body.classList.remove('squad-dragging');ghost?.remove();ghost=null;drag=null;},{passive:true});
+ view.addEventListener('pointercancel',e=>{if(!drag||e.pointerId!==drag.pointerId)return;drag.source.classList.remove('is-dragging');clearTarget();document.body.classList.remove('squad-dragging');ghost?.remove();ghost=null;drag=null;},{passive:true,signal:controller.signal});
  view.addEventListener('click',e=>{
   if(dragJustEnded){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();dragJustEnded=false;}
  },{capture:true,signal:controller.signal});
