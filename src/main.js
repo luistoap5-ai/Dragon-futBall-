@@ -140,7 +140,7 @@ if(step===1){pane.innerHTML=`<div class="choice-row"><button class="choice ${sta
 if(step===2){
  const u=UNIVERSES.find(x=>x.id===state.universe),clubs=generateUniverseClubs(state.universe);
  const divisions=[1,2];
- pane.innerHTML=`<div class="divine-summary"><span class="eyebrow">${u.name} · LIGA UNIVERSAL</span><h3>Elige tu club</h3><p>Dos divisiones para todo el universo. Solo aparecen equipos construidos con personajes identificados de Dragon Ball; no se generan clubes ni jugadores de relleno.</p></div>
+ pane.innerHTML=`<div class="divine-summary"><span class="eyebrow">${u.name} · LIGA UNIVERSAL</span><h3>Elige tu club</h3><p>16 clubes en dos divisiones de ocho. Los nombres de los clubes son propios del modo carrera y sus 18 jugadores son personajes existentes de Dragon Ball.</p></div>
  <div class="club-picker">
  <div class="club-picker-hero"><div><span class="eyebrow">${u.name.toUpperCase()} · GALACTIC LEAGUE</span><h3>Elige tu próximo proyecto</h3><p>16 clubes · 8 por división · 18 personajes canon por plantilla</p></div><div class="club-picker-total"><b>16</b><small>CLUBES</small></div></div>
  <div class="picker-filter"><span>EXPLORAR CLUBES <b class="team-count">16 EQUIPOS</b></span><select id="division-filter"><option value="1">Primera división · 8 clubes</option><option value="2">Segunda división · 8 clubes</option></select><input id="club-search" type="search" placeholder="Buscar club o planeta..." autocomplete="off"/><select id="club-sort"><option value="rating">Mayor reputación</option><option value="name">Nombre A–Z</option><option value="planet">Planeta</option></select></div>
