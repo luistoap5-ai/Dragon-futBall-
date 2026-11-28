@@ -182,7 +182,7 @@ app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;r
  const universeIds=['U2','U3','U4','U6','U7','U9','U10','U11'];
  const representatives=universeIds.map(uid=>{
   const clubs=(uid===active.universeId?careerLeagueClubs():generateUniverseClubs(uid)).filter(c=>c.division===1);
-  const chosen=uid===active.universeId?active.club:clubs[0];
+  const chosen=uid===active.universeId&&active.club.division===1?active.club:clubs[0];
   if(!chosen)return null;
   return {universeId:uid,universeName:UNIVERSES.find(u=>u.id===uid)?.name||uid,club:chosen.name,power:Math.round((chosen.reputation||65)*.55+(chosen.players?.length||8)*2.5)};
  }).filter(Boolean);
@@ -203,7 +203,7 @@ app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;r
 }
 function interuniversalPreview(){
  const ids=['U2','U3','U4','U6','U7','U9','U10','U11'];
- return ids.map(uid=>{const club=uid===active.universeId?active.club:generateUniverseClubs(uid).find(c=>c.division===1);return club?{club:club.name,universeName:UNIVERSES.find(u=>u.id===uid)?.name||uid,power:club.reputation}:null;}).filter(Boolean);
+ return ids.map(uid=>{const clubs=uid===active.universeId?careerLeagueClubs():generateUniverseClubs(uid),club=uid===active.universeId&&active.club.division===1?active.club:clubs.find(c=>c.division===1);return club?{club:club.name,universeName:UNIVERSES.find(u=>u.id===uid)?.name||uid,power:club.reputation}:null;}).filter(Boolean);
 }
 function careerLeagueClubs(){const overrides=active?.league?.divisionOverrides||{};return generateUniverseClubs(active.universeId).map(c=>({...c,division:overrides[c.id]||c.division}));}
 function buildLeagueTable(division=active.club.division){
@@ -245,7 +245,7 @@ function startUniverseCup(){
  putCareer(active).then(()=>{renderView();toast('Copa del Universo finalizada.');});
 }
 function startZenoSupercup(){
- const table=buildLeagueTable(),champion=table[0],cupWinner=active.tournaments?.universeCup?.winner;
+ const table=buildLeagueTable(1),champion=table[0],cupWinner=active.tournaments?.universeCup?.winner;
  const finalist=cupWinner&&cupWinner!==champion?.club?cupWinner:table[1]?.club;
  if(!champion||!finalist){toast('Todavía no hay dos participantes disponibles.');return;}
  const home={club:champion.club,power:champion.reputation},awayClub=generateUniverseClubs(active.universeId).find(c=>c.name===finalist)||{name:finalist,reputation:65},away={club:finalist,power:awayClub.reputation||65};
