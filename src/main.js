@@ -26,11 +26,39 @@ function cacheCharacterArt(name,url){
  const alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];
  if(alias)characterArt[normalizeCharacterName(alias)]=src;
  try{localStorage.setItem('galactic-career-art-v24',JSON.stringify(characterArt));}catch{}
+ document.querySelectorAll('[data-codex-player]').forEach(card=>{
+  if(normalizeCharacterName(card.dataset.codexPlayer)===key){
+   const portrait=card.querySelector('.portrait');
+   if(portrait)portrait.outerHTML=portraitHTML({name},true);
+  }
+ });
  return true;
 }
 function characterArtUrl(name){
  const alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];
  return characterArt[normalizeCharacterName(name)]||(alias&&characterArt[normalizeCharacterName(alias)])||characterArt[String(name||'').toLowerCase()]||'';
+}
+async function resolveCharacterPortrait(name){
+ if(characterArtUrl(name))return characterArtUrl(name);
+ const form=CHARACTER_FORMS.find(item=>normalizeCharacterName(item.name)===normalizeCharacterName(name));
+ const base=form?.base||name;
+ const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
+ const key=normalizeCharacterName(name);
+ for(const lang of ['es','en']){
+  try{
+   const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent('"'+name+'"')+'&gsrnamespace=0&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=900';
+   const response=await fetch(url,{headers:{Accept:'application/json'}});
+   if(!response.ok)continue;
+   const pages=Object.values((await response.json())?.query?.pages||{});
+   const candidates=pages.map(page=>({page,title:normalizeCharacterName(page.title)}))
+    .filter(item=>item.page?.thumbnail?.source)
+    .map(item=>({...item,score:item.title===key?1000:item.title.startsWith(key+'dragonball')?900:item.title.startsWith(key)?800:item.title.includes(key)&&key.length>=7?600:0}))
+    .filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
+   const image=candidates[0]?.page?.thumbnail?.source;
+   if(image){cacheCharacterArt(name,image);return image;}
+  }catch{}
+ }
+ return '';
 }
 const CHARACTER_ALIASES={
  'goku':'Son Goku','son goku':'Son Goku','daima goku':'Son Goku','goku (gt)':'Son Goku',
@@ -829,7 +857,12 @@ function showCodexCharacter(name){
     if(record.originPlanet?.name)modal.querySelector('[data-dossier-planet]').textContent=record.originPlanet.name;
     if(record.ki)modal.querySelector('[data-dossier-ki]').textContent=record.ki;
     paintPortrait();
+    if(!characterArtUrl(name))resolveCharacterPortrait(name).then(paintPortrait);
    }).catch(error=>console.warn('No se pudo recuperar la ficha de '+name,error));
+  // Los personajes fuera del catálogo comunitario también buscan un retrato exacto en la Wiki.
+  if(needsPortrait)resolveCharacterPortrait(name).then(()=>{
+   if(modal.isConnected){const image=characterArtUrl(name);if(image)modal.querySelector('[data-dossier-portrait]').innerHTML=portraitHTML({name},true);}
+  });
  }
 }
 function showPlayer(id){const p=active.roster.find(x=>x.id===id);if(!p)return;const modal=document.createElement('div');modal.className='modal-backdrop';modal.innerHTML=`<div class="player-modal"><button class="modal-close">✕</button><div class="player-modal-art" style="--player-hue:${(p.rating*4)%360}">${portraitHTML(p,true)}<div><small>${p.position} · ${p.race}</small><h2>${safe(p.name)}</h2><strong class="modal-ovr ${p.tier?.toLowerCase()||'bronze'}">${p.rating}<small>${p.tier||'BRONCE'}</small></strong></div></div><div class="player-modal-body"><div class="player-meta"><span>EDAD<b>${p.age}</b></span><span>POTENCIAL<b>${p.potential}</b></span><span>VALOR<b>${money(p.value)}</b></span><span>CONTRATO<b>${p.contract} años</b></span></div><h3>Atributos futbolísticos</h3>${[['Ritmo',p.pace],['Tiro',p.shooting],['Pase',p.passing],['Regate',p.dribbling],['Defensa',p.defending],['Físico',p.physical],['Resistencia',p.stamina],['Control de Ki',p.ki]].map(([n,val])=>`<div class="attribute"><span>${n}</span><div><i style="width:${val}%"></i></div><b>${val}</b></div>`).join('')}<h3>Transformaciones</h3><div class="tag-list">${(Array.isArray(p.transformations)?p.transformations:[]).map(t=>`<span>${safe(t)}</span>`).join('')}</div><h3>Gestión de plantilla</h3><div class="player-actions"><button class="btn secondary" id="toggle-starter">${(active.starterIds||active.roster.slice(0,11).map(x=>x.id)).includes(p.id)?'Mandar al banquillo':'Añadir al 11 titular'}</button><button class="btn ghost" id="close-player">CERRAR</button></div></div></div>`;document.body.append(modal);modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.querySelector('#close-player').onclick=()=>modal.remove();modal.querySelector('#toggle-starter').onclick=()=>{const roster=active.roster||[];if(!Array.isArray(active.starterIds))active.starterIds=roster.slice(0,11).map(x=>x.id);const ids=active.starterIds.slice();while(ids.length<11)ids.push(null);const isStarter=ids.includes(p.id);if(isStarter){ids[ids.indexOf(p.id)]=null;active.starterIds=ids;}else{const empty=ids.findIndex(id=>!id);if(empty>=0){ids[empty]=p.id;active.starterIds=ids;}else{const same=ids.map(id=>roster.find(x=>x.id===id)).filter(Boolean);const replace=same.find(x=>x.position===p.position)||same.slice().sort((a,b)=>(a.rating||0)-(b.rating||0))[0];active.starterIds=ids.map(id=>id===replace?.id?p.id:id);}}putCareer(active).then(()=>{modal.remove();renderView();toast(isStarter?'Jugador enviado al banquillo.':'¡Jugador incorporado al once!');});};modal.onclick=e=>{if(e.target===modal)modal.remove();};}
