@@ -63,22 +63,25 @@ function loadCharacterArt(){
    if(src)storeArt(name,src);
   }catch{}
  };
- const resolveCategoryImage=async(lang,name)=>{
+ const resolveCategoryIndex=async(lang)=>{
   try{
-   const title=canonical(name),categories=[(lang==='es'?'Categoría:Imágenes de ':'Category:Images of ')+title,(lang==='es'?'Categoría:Imágenes de ':'Category:Images of ')+name];
-   for(const category of [...new Set(categories)]){
-    const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&list=categorymembers&cmtype=file&cmlimit=40&cmtitle='+encodeURIComponent(category);
-    const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)continue;
-    const items=(await response.json())?.query?.categorymembers||[];if(!items.length)continue;
-    const keys=variants(name),score=file=>{const f=normalizeCharacterName(file);return keys.reduce((best,k)=>Math.max(best,k&&f.includes(k)?k.length:0),0);};
-    const candidates=items.map(x=>x.title).filter(file=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|grupo)/i.test(file)).sort((x,y)=>score(y)-score(x));
-    const selected=candidates.filter(file=>score(file)>0).slice(0,5);if(!selected.length)continue;
-    const infoUrl=endpoint(lang)+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=800&titles='+encodeURIComponent(selected.join('|'));
-    const infoResponse=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!infoResponse.ok)continue;
-    const imagePages=pages(await infoResponse.json()),best=imagePages.map(p=>({p,score:score(p.title||'')})).sort((x,y)=>y.score-x.score)[0];
-    const info=best?.p?.imageinfo?.[0],src=info?.thumburl||info?.url;
-    if(src&&best.score>0){storeArt(name,src);return;}
-   }
+   const category=lang==='es'?'Categoría:Imágenes por personajes':'Category:Images by character';
+   const url=endpoint(lang)+'?action=query&format=json&origin=*&list=categorymembers&cmtype=subcat&cmlimit=500&cmtitle='+encodeURIComponent(category);
+   const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)return [];
+   return (await response.json())?.query?.categorymembers?.map(x=>x.title)||[];
+  }catch{return [];}
+ };
+ const resolveCategoryImage=async(lang,name,categories)=>{
+  try{
+   const keys=variants(name),category=categories.find(title=>{const label=String(title).replace(/^(Categoría|Category):/i,'').replace(/^(Imágenes de|Images of|Imágenes por|Images by)\s*/i,'');const normalized=normalizeCharacterName(label);return keys.some(k=>k===normalized||normalized===k+'dbz'||normalized===k+'dragonball'||normalized.startsWith(k+''));});
+   if(!category)return;
+   const url=endpoint(lang)+'?action=query&format=json&origin=*&generator=categorymembers&gcmtitle='+encodeURIComponent(category)+'&gcmtype=file&gcmlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=800';
+   const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)return;
+   const candidates=pages(await response.json()).filter(p=>p?.imageinfo?.[0]?.thumburl||p?.imageinfo?.[0]?.url).filter(p=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|grupo)/i.test(p.title||''));
+   const score=file=>{const f=normalizeCharacterName(file);return keys.reduce((best,k)=>Math.max(best,k&&f.includes(k)?k.length:0),0);};
+   candidates.sort((x,y)=>score(y.title)-score(x.title));
+   const selected=candidates[0],info=selected?.imageinfo?.[0],src=info?.thumburl||info?.url;
+   if(src)storeArt(name,src);
   }catch{}
  };
  const resolveDragonApi=async()=>{
@@ -107,14 +110,14 @@ function loadCharacterArt(){
    for(let i=0;i<missing.length;i+=8)await Promise.all(missing.slice(i,i+8).map(name=>resolveSearch(lang,name).catch(()=>{})));
    persist();missing=names.filter(name=>!characterArt[normalizeCharacterName(name)]);if(!missing.length)break;
   }
-  const divineSet=new Set(divineNames.map(normalizeCharacterName));
   const pending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
-  for(let i=0;i<pending.length;i+=5){
-   await Promise.all(pending.slice(i,i+5).map(async name=>{
-    const lang='es';await resolveCategoryImage(lang,name);
-    if(!characterArt[normalizeCharacterName(name)])await resolveGalleryImage(lang,name);
+  const categories=await resolveCategoryIndex('es');
+  for(let i=0;i<pending.length;i+=6){
+   await Promise.all(pending.slice(i,i+6).map(async name=>{
+    await resolveCategoryImage('es',name,categories);
+    if(!characterArt[normalizeCharacterName(name)]&&divineNames.some(d=>normalizeCharacterName(d)===normalizeCharacterName(name)))await resolveGalleryImage('es',name);
    }));
-   if(i%25===0){persist();if(['squad','divine','market','codex'].includes(tab))renderView();}
+   if(i%24===0){persist();if(['squad','divine','market','codex'].includes(tab))renderView();}
   }
   persist();
   if(['squad','divine','market','codex'].includes(tab))renderView();
