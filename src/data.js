@@ -539,14 +539,15 @@ const LEAGUE_TEAM_NAMES = {
  U11:['Tropas del Orgullo','Patrulla del Orgullo','Justicia de Vermoud','Orgullo Estelar','Once Guardianes','Centinelas de Kai','Vanguardia de la Justicia','Pride Nova','Orden Suprema','Escudo del Once','Fuerza de Vermoud','Legado del Orgullo'],
  U12:['Innovadores del Doce','Futuro United','Giin Galaxy','Ag Academy','Doceava Dimension','Horizonte Futuro','Nova Evolution','Vanguardia del Tiempo','Cosmos 12','Innovacion FC','Estrellas del Manana','Legado del Futuro']
 };
+const rosterKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const DIVINE_PLAYER_EXCLUSIONS = new Set([
  'zeno','zenodelfuturo','reydetodo','sumosacerdote','gransacerdote','grandpriest','daishinkan',
- 'iwen','jerez','mosco','quitela','araq','champa','beerus','bills','liquiir','sidra','rumoosh','vermoud','giin','geen',
- 'anat','peru','ea','kur','ogma','fuwa','shin','iru','roh','gowasu','khai','ugg',
- 'awamo','sour','camparri','camparli','conic','cucatail','vados','whis','korn','mojito','kus','marcarita','martinu',
- 'dende','guru','bulma','drbrief','panchy','pilaf','mai','shu','puar','oolong'
+ 'iwen','jerez','mosco','mule','quitela','araq','champa','beerus','bills','liquiir','sidra','rumoosh','rhumoushi','vermoud','giin','geen','geene',
+ 'anato','anat','peru','ea','kur','ogma','fuwa','shin','iru','ill','lou','roh','gowasu','gowas','khai','ugg','ag',
+ 'awamo','sour','camparri','camparli','campahri','conic','cucatail','vados','whis','korn','mojito','kus','marcarita','martinu',
+ 'dende','guru','bulma','drbrief','panchy','pilaf','mai','shu','puar','oolong',
+ ...DIVINE_AUTHORITIES.rulers.map(rosterKey),rosterKey(DIVINE_AUTHORITIES.supreme),...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel].map(rosterKey))
 ]);
-const rosterKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 function buildUniverseLeagueTeams(universeId){
  const base=(UNIVERSE_TEAMS[universeId]||[]).map(t=>({...t,players:[...(t.players||[])]}));
  const universeIndex=Math.max(0,UNIVERSES.findIndex(u=>u.id===universeId));
