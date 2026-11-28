@@ -1,5 +1,5 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.0.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.0.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},calendarMonth=null,marketPlayers=[],competitionSelection='overview';
 const ART_CACHE_KEY='galactic-career-art-v20';
@@ -108,6 +108,36 @@ function loadCharacterArt(){
    if(src)storeArt(name,src);
   }catch{}
  };
+
+ const resolveTransformationGalleryImage=async(name)=>{
+  try{
+   const form=CHARACTER_FORMS.find(x=>normalizeCharacterName(x.name)===normalizeCharacterName(name));
+   if(!form)return;
+   const keys=variants(name),base=String(form.base||'');
+   for(const lang of ['es','en']){
+    const pageTitle=lang==='es'?canonical(base):base;
+    const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&prop=images&imlimit=100&titles='+encodeURIComponent(pageTitle);
+    const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)continue;
+    const page=pages(await response.json()).find(p=>p?.images?.length);if(!page)continue;
+    const files=page.images.map(x=>x.title).filter(file=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|group)/i.test(file));
+    const score=file=>{
+     const f=normalizeCharacterName(file);
+     let best=0;
+     for(const k of keys){if(!k||k===normalizeCharacterName(base))continue;if(f===k||f.includes(k))best=Math.max(best,k.length+100);}
+     const formWords=normalizeCharacterName(form.name).replace(normalizeCharacterName(base),'');
+     if(formWords.length>=4&&f.includes(normalizeCharacterName(base))&&f.includes(formWords))best=Math.max(best,formWords.length+100);
+     return best;
+    };
+    files.sort((a,b)=>score(b)-score(a));
+    const selected=files[0];if(!selected||!score(selected))continue;
+    const infoUrl=endpoint(lang)+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=900&titles='+encodeURIComponent(selected);
+    const infoResponse=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!infoResponse.ok)continue;
+    const imagePage=pages(await infoResponse.json())[0],info=imagePage?.imageinfo?.[0],src=info?.thumburl||info?.url;
+    if(src){storeArt(name,src);persist();return;}
+   }
+  }catch{}
+ };
+
  const resolveCategoryIndex=async(lang)=>{
   try{
    const category=lang==='es'?'Categoría:Imágenes por personajes':'Category:Images by character';
@@ -177,7 +207,10 @@ function loadCharacterArt(){
    for(let i=0;i<missing.length;i+=8)await Promise.all(missing.slice(i,i+8).map(name=>resolveSearch(lang,name).catch(()=>{})));
    persist();missing=names.filter(name=>!characterArt[normalizeCharacterName(name)]);if(!missing.length)break;
   }
-  const pending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
+  let pending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
+  const missingForms=pending.filter(name=>CHARACTER_FORMS.some(form=>normalizeCharacterName(form.name)===normalizeCharacterName(name)));
+  for(let i=0;i<missingForms.length;i+=5)await Promise.all(missingForms.slice(i,i+5).map(resolveTransformationGalleryImage));
+  persist();pending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
   const categories=await resolveCategoryIndex('es');
   for(let i=0;i<pending.length;i+=6){
    await Promise.all(pending.slice(i,i+6).map(async name=>{
