@@ -61,14 +61,11 @@ async function fetchCharacterPortrait(name){
     CHARACTER_API_CACHE.set(apiKey,request);
    }
    const record=await request;
-   const canonical=value=>normalizeCharacterName(value).replace(/supersaiyan1/g,'supersaiyan').replace(/ssj1/g,'ssj').replace(/freezer/g,'frieza').replace(/kaiokenx20/g,'kaiokenx20');
+   const canonical=value=>normalizeCharacterName(value).replace(/supersaiyan1/g,'supersaiyan').replace(/ssj1/g,'ssj').replace(/freezer|frieza/g,'').replace(/ultrainstinto/g,'ultrainstinct').replace(/senal/g,'sign');
    const baseKey=normalizeCharacterName(form.base);
    const target=canonical(key.startsWith(baseKey)?key.slice(baseKey.length):key);
    const transformations=Array.isArray(record?.transformations)?record.transformations:[];
-   const exact=transformations.find(item=>{
-    const candidate=canonical(item.name||'');
-    return candidate===target||(target.length>4&&candidate.includes(target))||(candidate.length>4&&target.includes(candidate));
-   });
+   const exact=transformations.find(item=>canonical(item.name||'')===target);
    if(exact?.image){cacheCharacterArt(name,exact.image,true);return exact.image;}
   }catch{}
   const aliases=[];
