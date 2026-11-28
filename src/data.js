@@ -701,7 +701,7 @@ for(const form of CHARACTER_FORMS){
 
 const BALANCED_OVR={
  // Escala de juego (35-99), ordenada por hazañas y etapa narrativa; no son cifras oficiales.
- 'goku':91,'son goku':91,'vegeta':90,'gohan':88,'piccolo':85,'goten':70,'trunks':82,'future trunks':84,
+ 'goku':91,'son goku':91,'goku base':91,'goku gt':91,'vegeta':90,'vegeta base':90,'vegeta gt':90,'gohan':88,'gohan gt':82,'piccolo':85,'goten':70,'goten base':70,'goten gt':70,'trunks':82,'future trunks':84,'trunks gt':82,'pan gt':75,'uub gt':85,'majuub':87,'goku jr.':68,'vegeta jr.':68,
  'krillin':66,'yamcha':62,'tien':65,'ten shinhan':65,'roshi':59,'master roshi':59,'videl':48,'mr satan':38,'mr. satan':38,
  'bardock':76,'raditz':62,'nappa':67,'king vegeta':73,'paragus':67,'broly':89,'broly super':89,
  'freezer':89,'frieza':89,'king cold':74,'zarbon':65,'dodoria':63,'ginyu':71,'jeice':64,'burter':65,'recoome':66,'guldo':53,
