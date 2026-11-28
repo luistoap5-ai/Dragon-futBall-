@@ -246,3 +246,123 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .home-table-row strong{font-size:9px;text-align:right;color:#f2d47d}
 .home-table-row.my-club{background:rgba(76,174,207,.14);border-color:rgba(105,228,239,.3)}
 @media(max-width:600px){.home-standings{padding:12px}.home-table-row{grid-template-columns:24px minmax(0,1fr) 42px 52px;gap:6px;padding:9px}.home-table-row>b{font-size:9px}}
+
+
+/* GALACTIC CAREER 1.5 — visual system refresh */
+:root{--bg:#070b14;--panel:#101a2b;--panel2:#14233a;--line:rgba(153,185,225,.16);--cyan:#68e4ed;--blue:#5797ff;--gold:#f2cb72;--muted:#91a3bd}
+body{background:radial-gradient(ellipse at 82% 0%,rgba(54,102,177,.13),transparent 35%),#070b14;color:#f5f7fb}
+.game-shell{min-height:100vh;background:radial-gradient(ellipse at 50% -25%,rgba(61,131,197,.16),transparent 55%),#080e19}
+.topbar{height:68px;min-height:68px;padding:0 clamp(16px,3vw,48px);background:rgba(6,11,20,.96);border-bottom:1px solid rgba(123,173,221,.16)}
+.topbar-brand .brand-emblem{width:39px;height:39px;box-shadow:0 0 24px rgba(104,228,237,.16)}
+.topbar-brand b{font-size:15px;letter-spacing:1.6px}
+.topbar-brand small{font-size:9px;letter-spacing:1px}
+.career-nav{height:66px;padding:7px clamp(12px,2.7vw,44px);gap:5px;background:rgba(13,23,39,.97);border-bottom:1px solid rgba(123,173,221,.18)}
+.career-nav .nav-item{min-width:76px;max-width:118px;border-radius:7px;padding:6px 12px;gap:5px}
+.career-nav .nav-item span{font-size:19px}
+.career-nav .nav-item small{font-size:8px;letter-spacing:.55px;font-weight:800}
+.career-nav .nav-item.active{background:linear-gradient(180deg,rgba(74,177,218,.19),rgba(74,177,218,.035));box-shadow:inset 0 -3px var(--cyan),0 0 18px rgba(70,174,208,.07)}
+.view{max-width:1720px;margin:0 auto;padding:30px clamp(16px,3.2vw,54px) 72px}
+.view-heading{margin-bottom:26px;align-items:flex-end}
+.view-heading h1{font-size:clamp(34px,3.8vw,52px);letter-spacing:-.7px}
+.view-heading p{max-width:760px;font-size:12px;line-height:1.65;color:#a6b5cb}
+.eyebrow{letter-spacing:2px;font-size:9px}
+.panel,.squad-pitch-panel,.squad-side,.squad-all,.market-filters,.market-results,.calendar-app,.calendar-agenda{border:1px solid rgba(142,181,225,.17);border-radius:12px;background:linear-gradient(145deg,rgba(19,33,54,.96),rgba(10,18,31,.98));box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.panel{padding:20px}
+.panel h3{font:800 21px var(--display);letter-spacing:.25px}
+.panel-heading{margin-bottom:17px}
+.panel-heading h3{font-size:21px}
+.dashboard-hero{min-height:270px;padding:clamp(24px,4vw,48px);border-radius:13px;border:1px solid rgba(104,228,237,.28);background:radial-gradient(ellipse at 82% 50%,rgba(66,125,203,.34),transparent 32%),linear-gradient(112deg,#142c49,#151c38 58%,#241c42);box-shadow:0 22px 48px rgba(0,0,0,.25)}
+.dashboard-hero:before{content:"";position:absolute;right:5%;top:12%;width:260px;height:260px;border:1px solid rgba(143,197,245,.13);border-radius:50%;box-shadow:0 0 0 24px rgba(143,197,245,.025),0 0 0 52px rgba(143,197,245,.02)}
+.dashboard-hero:after{background:linear-gradient(90deg,rgba(8,12,23,.22),transparent 75%),repeating-linear-gradient(130deg,transparent 0 36px,rgba(255,255,255,.025) 37px 38px)}
+.hero-copy h2{font-size:clamp(42px,5vw,64px);letter-spacing:-.8px}
+.hero-copy p{font-size:12px}
+.hero-pills span{padding:8px 11px;font-size:8px;border-color:rgba(184,216,248,.22);background:rgba(4,11,22,.35)}
+.planet-art{width:220px;height:220px;right:9%}
+.planet-ball{box-shadow:inset -24px -16px 38px rgba(0,0,0,.45),0 0 70px rgba(91,177,242,.28)}
+.metric-grid{gap:12px;margin:18px 0}
+.metric-card{min-height:118px;padding:18px 19px;border:1px solid rgba(140,179,222,.16);border-radius:10px;background:linear-gradient(145deg,#172944,#101a2b);box-shadow:0 10px 24px rgba(0,0,0,.13);transition:transform .2s,border-color .2s}
+.metric-card:hover{transform:translateY(-3px);border-color:rgba(104,228,237,.4)}
+.metric-card small{font-size:8px;letter-spacing:1.4px;color:#91aac9}
+.metric-card b{font:900 32px var(--display);margin:7px 0 2px}
+.metric-card span{font-size:10px;color:#a3b4cb}
+.two-col{gap:16px}
+.news-line{padding:13px 0;border-top:1px solid rgba(142,181,225,.11)}
+.objective{padding:13px 0;border-top:1px solid rgba(142,181,225,.11)}
+.home-standings{padding:20px;border-radius:12px}
+.home-table-row{padding:12px 14px;border-radius:7px;background:rgba(20,37,59,.76)}
+.home-table-row.my-club{box-shadow:inset 3px 0 var(--cyan);border-color:rgba(104,228,237,.38)}
+.competition-hub{gap:16px}
+.competition-link{min-height:218px;padding:21px;border:1px solid rgba(135,180,224,.19);border-radius:12px;background:linear-gradient(150deg,#172c48,#11192b 68%,#171c36);box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.competition-link>span{display:grid;place-items:center;width:45px;height:45px;border:1px solid rgba(104,228,237,.25);border-radius:10px;background:rgba(104,228,237,.09);font-size:22px;margin-bottom:12px}
+.competition-link small{font-size:8px;letter-spacing:1.7px;color:var(--cyan)}
+.competition-link b{display:block;font:800 24px var(--display);margin:7px 0}
+.competition-link p{font-size:10px;line-height:1.55;color:#a2b2c8}
+.competition-link em{font-size:8px;font-style:normal;letter-spacing:.8px;font-weight:900}
+.competition-summary>div{border-radius:9px;background:linear-gradient(145deg,#192c47,#111b2d)}
+.competition-panel{border-radius:12px;background:linear-gradient(145deg,#14243a,#0d1728)}
+.participant-card{border-radius:8px;background:rgba(24,43,68,.76)}
+/* Divine council */
+.divine-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0 22px}
+.divine-supreme-card{position:relative;display:grid;grid-template-columns:100px minmax(0,1fr);grid-template-rows:auto auto 1fr;align-content:center;align-items:center;column-gap:17px;min-height:154px;padding:20px;border:1px solid rgba(224,195,124,.28);border-radius:13px;background:radial-gradient(ellipse at 12% 50%,rgba(230,197,126,.13),transparent 58%),linear-gradient(140deg,#1b2b43,#111827 70%);box-shadow:0 15px 32px rgba(0,0,0,.22);overflow:hidden}
+.divine-supreme-card:after{content:"";position:absolute;right:-42px;bottom:-75px;width:180px;height:180px;border:1px solid rgba(234,207,146,.12);border-radius:50%;box-shadow:0 0 0 20px rgba(234,207,146,.025),0 0 0 42px rgba(234,207,146,.018);pointer-events:none}
+.divine-supreme-card .portrait{grid-row:1/4;width:100px;height:116px;flex:none;border-radius:10px;border:1px solid rgba(245,213,147,.55);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.divine-supreme-card>small{align-self:end;color:#e7ca83;font-size:8px;letter-spacing:1.2px;font-weight:900}
+.divine-supreme-card h2{font:900 25px var(--display);margin:4px 0}
+.divine-supreme-card p{align-self:start;margin:0;color:#aab8ca;font-size:10px;line-height:1.5}
+.divine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.divine-universe{padding:17px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 38%,transparent);background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 55%),linear-gradient(150deg,#17263b,#0d1727 72%);box-shadow:0 12px 28px rgba(0,0,0,.17)}
+.divine-universe>header{padding-bottom:11px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:5px}
+.divine-universe>header b{font:800 22px var(--display)}
+.divine-person{gap:13px;padding:11px 0}
+.divine-person .portrait{width:70px;height:78px;min-width:70px;border-radius:9px;border:1px solid color-mix(in srgb,var(--accent) 48%,transparent);background:#101a2b}
+.divine-person .portrait img{object-fit:contain;object-position:center;background:linear-gradient(145deg,rgba(255,255,255,.04),transparent)}
+.divine-person small{font-size:8px;letter-spacing:.8px}
+.divine-person b{font:800 17px var(--display)}
+.divine-person p{font-size:9px;line-height:1.45}
+.portrait{background:linear-gradient(145deg,#1b2e49,#10192a);border:1px solid rgba(190,213,240,.3);box-shadow:0 5px 16px rgba(0,0,0,.28)}
+.portrait img{object-fit:contain;object-position:center;background:linear-gradient(145deg,rgba(255,255,255,.025),transparent)}
+.portrait.large{width:112px;height:126px;flex-basis:112px;border-radius:11px}
+.portrait-pending{background:linear-gradient(145deg,#223653,#121b2c);border:1px dashed rgba(160,188,222,.35)}
+/* Squad and player cards */
+.squad-layout{grid-template-columns:minmax(0,1.5fr) minmax(280px,.78fr);gap:16px}
+.squad-pitch-panel,.squad-side,.squad-all{padding:20px;border-radius:12px}
+.fifa-pitch{height:690px;border-radius:9px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 70px,transparent 70px 140px),linear-gradient(90deg,#145b42,#1c8058 50%,#145b42);box-shadow:inset 0 0 50px rgba(0,0,0,.17)}
+.pitch-player{width:112px;min-height:95px;gap:3px}
+.pitch-player .portrait{width:48px;height:52px;flex-basis:52px;border-radius:8px;border:1px solid rgba(245,216,151,.9);background:rgba(8,18,28,.8)}
+.pitch-player b{font-size:10px;font-weight:900;max-width:110px;text-shadow:0 2px 4px #07111c}
+.pitch-player small{font-size:9px;font-weight:800;background:rgba(5,14,24,.75);padding:3px 6px;border-radius:4px}
+.pitch-player.empty-slot{width:92px;opacity:.65}
+.pitch-legend{font-size:9px}
+.squad-summary{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 16px}
+.squad-summary>span{padding:10px 14px;border:1px solid rgba(142,181,225,.17);border-radius:7px;background:rgba(20,36,57,.8);font-size:9px;color:#9eb2cc}
+.squad-summary b{margin-left:7px;color:#fff;font:800 17px var(--display)}
+.squad-side-head h3{font:800 22px var(--display)}
+.bench-player{padding:9px;border:1px solid transparent;border-radius:7px;background:rgba(18,34,54,.65);transition:.18s}
+.bench-player:hover{border-color:rgba(104,228,237,.35);background:rgba(31,57,84,.75)}
+.player-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
+.player-card{border:1px solid rgba(142,181,225,.18);border-radius:10px;background:linear-gradient(150deg,#172840,#101828);box-shadow:0 9px 22px rgba(0,0,0,.17)}
+.player-card>.portrait.large{width:100%;height:164px;flex:none;border:0;border-bottom:1px solid rgba(142,181,225,.15);border-radius:0;background:radial-gradient(ellipse at 50% 80%,hsl(var(--player-hue) 50% 35% / .35),transparent 60%),#14233a}
+.player-card>.portrait.large img{object-fit:contain;object-position:center bottom}
+.player-data{padding:12px}
+.player-data>b{font:800 17px var(--display)}
+.player-data>small{font-size:8px;letter-spacing:.9px}
+.player-rating strong{font:900 26px var(--display)}
+/* Navigation, filters and cards */
+.market-shell{grid-template-columns:245px minmax(0,1fr);gap:16px}
+.market-filters{top:144px;border-radius:11px}
+.market-results{padding:17px;border-radius:11px;background:linear-gradient(145deg,#14243a,#0c1727)}
+.calendar-app,.calendar-agenda{padding:20px}
+.club-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.club-option{min-height:78px;border:1px solid rgba(142,181,225,.16);border-radius:9px;background:linear-gradient(145deg,#172b45,#101a2b)}
+.club-option.selected{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(104,228,237,.25),0 8px 22px rgba(0,0,0,.18)}
+.modal-backdrop{backdrop-filter:blur(9px);background:rgba(2,7,14,.82)}
+.player-modal{border:1px solid rgba(104,228,237,.25);border-radius:14px;background:linear-gradient(145deg,#172840,#0c1422);box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.player-modal-art{border-bottom:1px solid rgba(142,181,225,.16)}
+.btn{border-radius:6px;clip-path:none;letter-spacing:1px}
+.btn.primary{background:linear-gradient(115deg,#55dce7,#4c92f8);box-shadow:0 9px 26px rgba(70,163,227,.2)}
+.btn.ghost,.btn.secondary{border-radius:6px}
+.text-btn:hover{color:var(--cyan)}
+@media(max-width:1250px){.divine-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.player-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.divine-top{grid-template-columns:repeat(3,minmax(0,1fr))}.divine-supreme-card{grid-template-columns:82px minmax(0,1fr);padding:15px}.divine-supreme-card .portrait{width:82px;height:100px}}
+@media(max-width:900px){.squad-layout{grid-template-columns:1fr}.fifa-pitch{height:650px}.market-shell{grid-template-columns:1fr}.market-filters{position:relative;top:auto;grid-template-columns:repeat(2,minmax(0,1fr))}.market-filter-head,.market-filter-search{grid-column:1/-1}.club-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.player-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.divine-top{grid-template-columns:1fr}.divine-supreme-card{grid-template-columns:90px minmax(0,1fr)}.divine-supreme-card .portrait{width:90px;height:105px}}
+@media(max-width:650px){.topbar{height:58px;min-height:58px;padding:0 10px}.topbar-brand .brand-emblem{width:31px;height:31px}.topbar-brand b{font-size:11px}.topbar-brand small{font-size:7px;max-width:38vw}.topbar-meta{gap:8px}.topbar-meta>div{display:none}.career-nav{height:57px;padding:5px 5px;gap:2px}.career-nav .nav-item{min-width:59px;padding:4px 5px}.career-nav .nav-item span{font-size:15px}.career-nav .nav-item small{font-size:7px}.view{padding:19px 12px 40px}.view-heading{align-items:flex-start;flex-direction:column;gap:12px}.view-heading h1{font-size:35px}.dashboard-hero{min-height:230px;padding:20px}.hero-copy h2{font-size:35px;max-width:75%}.planet-art{width:125px;height:125px;right:-4%;opacity:.75}.hero-pills span{font-size:7px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric-card{min-height:98px;padding:12px}.metric-card b{font-size:25px}.two-col{grid-template-columns:1fr}.competition-hub{grid-template-columns:1fr 1fr;gap:8px}.competition-link{min-height:176px;padding:13px}.competition-link>span{width:36px;height:36px;font-size:18px}.competition-link b{font-size:19px}.competition-link p{font-size:9px}.divine-grid{grid-template-columns:1fr}.divine-supreme-card{min-height:124px;grid-template-columns:74px minmax(0,1fr);padding:12px;column-gap:12px}.divine-supreme-card .portrait{width:74px;height:88px}.divine-supreme-card h2{font-size:21px}.divine-person .portrait{width:60px;height:68px;min-width:60px}.divine-person b{font-size:16px}.fifa-pitch{height:570px}.pitch-player{width:83px;min-height:83px}.pitch-player .portrait{width:38px;height:42px;flex-basis:42px}.pitch-player b{font-size:8px;max-width:82px}.pitch-player small{font-size:7px;padding:2px 4px}.player-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.player-card>.portrait.large{height:135px}.player-data{padding:9px}.player-data>b{font-size:15px}.market-filters{grid-template-columns:1fr;padding:13px}.market-filter-head,.market-filter-search{grid-column:auto}.club-grid{grid-template-columns:1fr}.competition-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.participant-grid{grid-template-columns:1fr}.calendar-app,.calendar-agenda{padding:12px}.supercup-score{gap:10px}.squad-summary{gap:6px}.squad-summary>span{padding:8px;font-size:8px}}
+@media(prefers-reduced-motion:reduce){.metric-card,.bench-player,.player-card,.competition-link{transition:none}}
