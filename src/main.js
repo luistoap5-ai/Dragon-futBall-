@@ -1,9 +1,10 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.8.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.9.0';
 const $=s=>document.querySelector(s); const app=$('#app');
-let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview';
+let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
 const ART_CACHE_KEY='galactic-career-art-v28';
 const LORE_CACHE_KEY='galactic-career-lore-v1';
+const CHARACTER_API_CACHE=new Map(),CHARACTER_ART_PENDING=new Map();
 try{characterLore=JSON.parse(localStorage.getItem(LORE_CACHE_KEY)||'{}')||{};}catch{}
 try{characterArt=JSON.parse(localStorage.getItem(ART_CACHE_KEY)||'{}')||{};}catch{}
 const money=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n||0);
@@ -39,12 +40,34 @@ function characterArtUrl(name){
  const alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];
  return characterArt[normalizeCharacterName(name)]||(alias&&characterArt[normalizeCharacterName(alias)])||characterArt[String(name||'').toLowerCase()]||'';
 }
-async function resolveCharacterPortrait(name){
+async function fetchCharacterPortrait(name){
  if(characterArtUrl(name))return characterArtUrl(name);
  const form=CHARACTER_FORMS.find(item=>normalizeCharacterName(item.name)===normalizeCharacterName(name));
  const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
  const key=normalizeCharacterName(name);
  if(form){
+  // La API ofrece retratos por transformación; solo se acepta una coincidencia de forma, nunca la imagen del estado base.
+  try{
+   const apiKey=normalizeCharacterName(form.base);
+   let request=CHARACTER_API_CACHE.get(apiKey);
+   if(!request){
+    request=fetch('https://dragonball-api.com/api/characters?name='+encodeURIComponent(form.base),{headers:{Accept:'application/json'}})
+     .then(response=>response.ok?response.json():null).then(async payload=>{
+      const entries=Array.isArray(payload)?payload:(payload?.items||[]);
+      let record=entries.find(item=>normalizeCharacterName(item.name)===apiKey)||entries[0];
+      if(record?.id){try{const detail=await fetch('https://dragonball-api.com/api/characters/'+record.id,{headers:{Accept:'application/json'}});if(detail.ok)record=await detail.json();}catch{}}
+      return record||null;
+     }).catch(()=>null);
+    CHARACTER_API_CACHE.set(apiKey,request);
+   }
+   const record=await request;
+   const canonical=value=>normalizeCharacterName(value).replace(/supersaiyan1/g,'supersaiyan').replace(/ssj1/g,'ssj').replace(/freezer|frieza/g,'').replace(/ultrainstinto/g,'ultrainstinct').replace(/senal/g,'sign');
+   const baseKey=normalizeCharacterName(form.base);
+   const target=canonical(key.startsWith(baseKey)?key.slice(baseKey.length):key);
+   const transformations=Array.isArray(record?.transformations)?record.transformations:[];
+   const exact=transformations.find(item=>canonical(item.name||'')===target);
+   if(exact?.image){cacheCharacterArt(name,exact.image,true);return exact.image;}
+  }catch{}
   const aliases=[];
   const terms=[name,...aliases];
   const strictKeys=[...new Set(terms.map(term=>normalizeCharacterName(term).replace(/^(son|adult|future|kid)/,'' )).filter(Boolean))];
@@ -80,6 +103,14 @@ async function resolveCharacterPortrait(name){
   }catch{}
  }
  return '';
+}
+function resolveCharacterPortrait(name){
+ const key=normalizeCharacterName(name);
+ if(characterArtUrl(name))return Promise.resolve(characterArtUrl(name));
+ if(CHARACTER_ART_PENDING.has(key))return CHARACTER_ART_PENDING.get(key);
+ const task=fetchCharacterPortrait(name).finally(()=>CHARACTER_ART_PENDING.delete(key));
+ CHARACTER_ART_PENDING.set(key,task);
+ return task;
 }
 async function resolveCharacterWikiDescription(name,modal){
  const form=CHARACTER_FORMS.find(item=>normalizeCharacterName(item.name)===normalizeCharacterName(name));
@@ -496,6 +527,24 @@ function loadCharacterArt(){
   if(['squad','divine','market','codex'].includes(tab))renderView();
  })();
 }
+function updateCodexPortraitCount(){
+ const counter=document.querySelector('#codex-count');
+ if(counter?.isConnected){const cards=[...document.querySelectorAll('[data-codex-player]')],ready=cards.filter(card=>!!characterArtUrl(card.dataset.codexPlayer)).length;counter.textContent=cards.length+' personajes · '+ready+' retratos';}
+}
+function loadCodexPortraits(names){
+ if(codexPortraitObserver){codexPortraitObserver.disconnect();codexPortraitObserver=null;}
+ const cards=[...document.querySelectorAll('[data-codex-player]')].filter(card=>!characterArtUrl(card.dataset.codexPlayer));
+ const load=card=>resolveCharacterPortrait(card.dataset.codexPlayer).catch(()=> '').finally(updateCodexPortraitCount);
+ if(typeof IntersectionObserver!=='undefined'){
+  codexPortraitObserver=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{if(entry.isIntersecting){codexPortraitObserver.unobserve(entry.target);load(entry.target);}});
+  },{rootMargin:'360px 0px'});
+  cards.forEach(card=>codexPortraitObserver.observe(card));
+ }else{
+  let cursor=0;const workers=Array.from({length:3},async()=>{while(cursor<cards.length){const card=cards[cursor++];await load(card);}});
+  Promise.all(workers);
+ }
+}
 function portraitHTML(p,large=false){
  const src=characterArtUrl(p.name);
  const initials=String(p.name||'?').split(' ').map(x=>x[0]).join('').slice(0,2);
@@ -772,7 +821,8 @@ if(tab==='stats')v.innerHTML=`<div class="view-heading"><div><div class="eyebrow
   const renderCodex=(query='')=>{
    const q=query.trim().toLocaleLowerCase('es'),found=allNames.filter(name=>name.toLocaleLowerCase('es').includes(q));
    $('#codex-count').textContent=`${found.length} / ${allNames.length} · ${found.filter(name=>!!characterArtUrl(name)).length} RETRATOS`;
-   $('#codex-grid').innerHTML=found.map(name=>{const form=CHARACTER_FORMS.find(x=>normalizeCharacterName(x.name)===normalizeCharacterName(name)),rating=powerRating(name);return `<button type="button" class="codex-card codex-open" data-codex-player="${safe(name)}"><span class="codex-card-name">${safe(name)}</span><small class="codex-card-type">${form?'TRANSFORMACIÓN DE '+safe(form.base.toUpperCase()):'PERSONAJE DEL MULTIVERSO'}</small>${portraitHTML({name},true)}<span class="codex-card-rating"><b>${rating}</b><small>MEDIA</small></span></button>`;}).join('')||'<div class="market-empty">No se han encontrado personajes.</div>';
+   $('#codex-grid').innerHTML=found.map(name=>{const form=CHARACTER_FORMS.find(x=>normalizeCharacterName(x.name)===normalizeCharacterName(name)),rating=powerRating(name);return `<button type="button" class="codex-card codex-open" data-codex-player="${safe(name)}"><span class="codex-card-name">${safe(name)}</span><small class="codex-card-type">${form?'TRANSFORMACIÓN DE '+safe(form.base.toUpperCase()):'PERSONAJE DEL MULTIVERSO'}</small>${form?'<small class="codex-card-saga">'+safe(form.saga||'Saga no asignada')+'</small>':''}${portraitHTML({name},true)}<span class="codex-card-rating"><b>${rating}</b><small>MEDIA</small></span></button>`;}).join('')||'<div class="market-empty">No se han encontrado personajes.</div>';
+   if(found.length)loadCodexPortraits(found);
   };
   $('#codex-search').addEventListener('input',e=>renderCodex(e.target.value));
   $('#codex-grid').addEventListener('click',e=>{const card=e.target.closest('[data-codex-player]');if(card)showCodexCharacter(card.dataset.codexPlayer);});
@@ -939,7 +989,7 @@ function showCodexCharacter(name){
   : name+' forma parte del universo Dragon Ball. Su ficha de juego recoge su valoración futbolística y sus datos de personaje.');
  const source='https://dragonball.fandom.com/es/wiki/'+encodeURIComponent(name.replace(/ /g,'_'));
  const modal=document.createElement('div');modal.className='modal-backdrop codex-modal-backdrop';
- modal.innerHTML=`<article class="codex-detail-modal codex-dossier"><button class="modal-close" aria-label="Cerrar">✕</button><div class="codex-detail-hero"><div class="codex-detail-portrait" data-dossier-portrait>${portraitHTML({name},true)}</div><div class="codex-detail-heading"><span class="eyebrow">${form?'ARCHIVO DE TRANSFORMACIONES':'ENCICLOPEDIA GALÁCTICA'}</span><h2>${safe(name)}</h2><p>${form?'Evolución de '+safe(base):'Ficha oficial del personaje'}</p><div class="codex-detail-rating ${tier.toLowerCase()}"><b>${rating}</b><span>MEDIA EN EL JUEGO · ${tier}</span></div><div class="codex-rating-context">Valoración global de GALACTIC CAREER, calculada según su escala de poder</div></div></div><section class="codex-biography"><div class="codex-section-kicker">PERFIL DEL PERSONAJE</div><p data-dossier-description>${safe(description)}</p></section><div class="codex-detail-facts"><div><small>PERSONAJE BASE</small><b>${safe(base)}</b></div><div><small>POSICIÓN EN EL CAMPO</small><b>${safe(position)}</b></div><div><small>RAZA</small><b data-dossier-race>${safe(race)}</b></div><div><small>AFILIACIÓN</small><b data-dossier-affiliation>${safe(lore.affiliation||'No especificada')}</b></div><div><small>PLANETA DE ORIGEN</small><b data-dossier-planet>${safe(lore.planet||'No especificado')}</b></div><div><small>KI REGISTRADO</small><b data-dossier-ki>${safe(lore.ki||'No disponible')}</b></div><div><small>POTENCIAL DE JUEGO</small><b>${player?.potential??Math.min(99,rating+3)}</b></div><div><small>FORMA</small><b>${form?'Evolución '+form.form:'Estado base / personaje'}</b></div></div><section class="codex-detail-section"><h3>Transformaciones relacionadas</h3><div class="codex-form-list">${related.length?related.map(f=>`<button type="button" data-codex-form="${safe(f.name)}" class="${normalizeCharacterName(f.name)===normalizeCharacterName(name)?'selected':''}">${safe(f.name)}</button>`).join(''):'<span class="codex-no-forms">No hay evoluciones registradas para este personaje.</span>'}</div></section><div class="codex-detail-footer"><a href="${source}" target="_blank" rel="noopener noreferrer">CONSULTAR DRAGON BALL WIKI ↗</a><button type="button" class="btn secondary" data-codex-close>CERRAR FICHA</button></div><small class="codex-disclaimer">La media y el potencial son valores de equilibrio del juego, no estadísticas oficiales de Dragon Ball. La descripción procede de la base de datos comunitaria cuando está disponible.</small></article>`;
+ modal.innerHTML=`<article class="codex-detail-modal codex-dossier"><button class="modal-close" aria-label="Cerrar">✕</button><div class="codex-detail-hero"><div class="codex-detail-portrait" data-dossier-portrait>${portraitHTML({name},true)}</div><div class="codex-detail-heading"><span class="eyebrow">${form?'ARCHIVO DE TRANSFORMACIONES':'ENCICLOPEDIA GALÁCTICA'}</span><h2>${safe(name)}</h2><p>${form?'Evolución de '+safe(base):'Ficha oficial del personaje'}</p><div class="codex-detail-rating ${tier.toLowerCase()}"><b>${rating}</b><span>MEDIA EN EL JUEGO · ${tier}</span></div><div class="codex-rating-context">Escala comparativa propia del juego, ajustada a la etapa de saga indicada; no son cifras oficiales</div></div></div><section class="codex-biography"><div class="codex-section-kicker">PERFIL DEL PERSONAJE</div><p data-dossier-description>${safe(description)}</p></section><div class="codex-detail-facts"><div><small>PERSONAJE BASE</small><b>${safe(base)}</b></div><div><small>POSICIÓN EN EL CAMPO</small><b>${safe(position)}</b></div><div><small>RAZA</small><b data-dossier-race>${safe(race)}</b></div><div><small>AFILIACIÓN</small><b data-dossier-affiliation>${safe(lore.affiliation||'No especificada')}</b></div><div><small>PLANETA DE ORIGEN</small><b data-dossier-planet>${safe(lore.planet||'No especificado')}</b></div><div><small>KI REGISTRADO</small><b data-dossier-ki>${safe(lore.ki||'No disponible')}</b></div><div><small>POTENCIAL DE JUEGO</small><b>${player?.potential??Math.min(99,rating+3)}</b></div><div><small>SAGA / CONTINUIDAD</small><b>${safe(form?.saga||'Ficha de personaje')}</b></div><div><small>FORMA</small><b>${form?'Evolución '+form.form:'Estado base / personaje'}</b></div></div><section class="codex-detail-section"><h3>Transformaciones relacionadas</h3><div class="codex-form-list">${related.length?related.map(f=>`<button type="button" data-codex-form="${safe(f.name)}" class="${normalizeCharacterName(f.name)===normalizeCharacterName(name)?'selected':''}" >${safe(f.name)} · ${powerRating(f.name)} · ${safe(f.saga||'Saga no asignada')}</button>`).join(''):'<span class="codex-no-forms">No hay evoluciones registradas para este personaje.</span>'}</div></section><div class="codex-detail-footer"><a href="${source}" target="_blank" rel="noopener noreferrer">CONSULTAR DRAGON BALL WIKI ↗</a><button type="button" class="btn secondary" data-codex-close>CERRAR FICHA</button></div><small class="codex-disclaimer">La media y el potencial son valores de equilibrio del juego, no estadísticas oficiales de Dragon Ball. La descripción procede de la base de datos comunitaria cuando está disponible.</small></article>`;
  document.body.append(modal);
  const close=()=>modal.remove();modal.querySelector('.modal-close').onclick=close;modal.querySelector('[data-codex-close]').onclick=close;
  modal.querySelectorAll('[data-codex-form]').forEach(button=>button.onclick=()=>{close();showCodexCharacter(button.dataset.codexForm);});

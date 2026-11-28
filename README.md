@@ -1,8 +1,13 @@
-# DRAGON BALL: GALACTIC CAREER v1.2
+# DRAGON BALL: GALACTIC CAREER v1.3
 
 Actualización del centro de transferencias para acercarlo al mercado de EA SPORTS FC.
 
 ## Cambios de esta versión
+- Enciclopedia ampliada con evoluciones de Dragon Ball Z, GT y Super, clasificadas por saga/continuidad.
+- Valoraciones OVR explícitas por transformación (35–99) para evitar incrementos automáticos incoherentes; no son cifras oficiales.
+- Retratos de formas: búsqueda de imagen de la transformación exacta mediante Dragon Ball API y Dragon Ball Wiki; una forma nunca hereda el retrato del estado base.
+- Carga progresiva de retratos en la enciclopedia y contador de imágenes disponibles.
+- Se excluyen Moro y Granolah del catálogo.
 - Nuevo mercado multiversal con panel lateral de filtros.
 - Búsqueda por nombre y filtros por universo, planeta conocido, posición, categoría ORO/PLATA/BRONCE, media mínima, potencial mínimo, precio máximo y edad máxima.
 - Ordenación por media, potencial, precio, edad y nombre.
@@ -21,4 +26,4 @@ El sistema de negociación sigue siendo una compra directa al confirmar una ofer
 Sustituye el contenido de tu repositorio GitHub Pages por esta carpeta y recarga con Ctrl+F5.
 
 ## Imágenes
-Los retratos siguen consultando Dragon Ball Wiki Hispano y Dragon Ball API en tiempo de ejecución. La disponibilidad depende de CORS y de que los proveedores mantengan sus endpoints; esta versión no incluye un paquete local completo de retratos, por lo que no se puede afirmar que todas las imágenes pendientes estén resueltas.
+Los retratos se consultan en Dragon Ball API y Dragon Ball Wiki en tiempo de ejecución. Para una transformación se exige una imagen de esa forma concreta: nunca se sustituye por el retrato del personaje base. La carga del códice es progresiva y guarda las imágenes encontradas en el navegador. La disponibilidad depende de CORS y de que los proveedores mantengan sus endpoints; por eso algunas formas pueden seguir mostrando el marcador de imagen pendiente.
