@@ -558,7 +558,7 @@ export const CHARACTER_EVOLUTIONS = {
  'Goku':['Goku Super Saiyan 1','Goku Super Saiyan 2','Goku Super Saiyan 3','Goku Super Saiyan 4','Goku Super Saiyan God','Goku Super Saiyan Blue','Goku Ultra Instinto'],
  'Vegeta':['Vegeta Super Saiyan','Vegeta Super Saiyan 2','Vegeta Majin','Vegeta Super Saiyan God','Vegeta Super Saiyan Blue','Vegeta Blue Evolution','Vegeta Ultra Ego','Vegeta Super Saiyan 4'],
  'Broly':['Broly Wrathful','Broly Super Saiyan','Broly Super Saiyan Legendario','Broly Full Power','Bio-Broly'],
- 'Freezer':['Freezer Segunda Forma','Freezer Tercera Forma','Freezer Forma Final','Freezer 100 Por Ciento','Freezer Golden','Freezer Black'],
+ 'Freezer':['Freezer Segunda Forma','Freezer Tercera Forma','Freezer Forma Final','Freezer 100 Por Ciento','Freezer Golden','Black Freezer'],
  'Cell':['Cell Primera Forma','Cell Segunda Forma','Cell Perfecto','Cell Super Perfecto','Cell Max'],
  'Trunks':['Trunks Super Saiyan','Trunks Ultra Super Saiyan','Trunks Super Saiyan 2','Trunks Rage','Trunks Super Saiyan 4'],
  'Gohan':['Gohan Super Saiyan','Gohan Super Saiyan 2','Gohan Definitivo','Gohan Bestia'],
@@ -601,7 +601,7 @@ export const CHARACTER_EVOLUTIONS = {
  'Broly (Z)':['Broly Z Legendary Super Saiyan'],
  'Cooler':['Cooler Quinta Forma','Cooler Final','Cooler Metal'],
  'Cell':['Cell Primera Forma','Cell Segunda Forma','Cell Perfecto','Cell Super Perfecto','Cell Max'],
- 'Freezer':['Freezer Segunda Forma','Freezer Tercera Forma','Freezer Forma Final','Freezer 100 Por Ciento','Freezer Golden','Freezer Black']
+ 'Freezer':['Freezer Segunda Forma','Freezer Tercera Forma','Freezer Forma Final','Freezer 100 Por Ciento','Freezer Golden','Black Freezer']
 };
 
 const addEvolutions=(base,forms)=>{CHARACTER_EVOLUTIONS[base]=[...new Set([...(CHARACTER_EVOLUTIONS[base]||[]),...forms])];};
@@ -651,7 +651,7 @@ const FORM_SAGAS={
  'Goku Super Saiyan God':'Dragon Ball Super · Batalla de los Dioses','Vegeta Super Saiyan God':'Dragon Ball Super · Anime','Goku Super Saiyan Blue':'Dragon Ball Super · Resurrección de Freezer','Vegeta Super Saiyan Blue':'Dragon Ball Super · Resurrección de Freezer','Goku Super Saiyan Blue Kaio-ken x20':'Dragon Ball Super · Anime','Goku Super Saiyan Blue Perfeccionado':'Dragon Ball Super · Manga','Vegeta Blue Evolution':'Dragon Ball Super · Torneo del Poder','Goku Black Super Saiyan Rosé':'Dragon Ball Super · Trunks del Futuro',
  'Goku Ultra Instinto Señal':'Dragon Ball Super · Torneo del Poder','Goku Ultra Instinto':'Dragon Ball Super · Torneo del Poder','Goku Verdadero Ultra Instinto':'Dragon Ball Super · Manga','Vegeta Ultra Ego':'Dragon Ball Super · Manga','Gohan Bestia':'Dragon Ball Super · Super Hero','Gohan Beast':'Dragon Ball Super · Super Hero','Piccolo Potencial Desatado':'Dragon Ball Super · Super Hero','Orange Piccolo':'Dragon Ball Super · Super Hero','Trunks Rage':'Dragon Ball Super · Trunks del Futuro',
  'Broly Ikari':'Dragon Ball Super · Broly','Broly Super Saiyan Full Power':'Dragon Ball Super · Broly','Kale Super Saiyan Berserker':'Dragon Ball Super · Torneo del Poder','Kale Super Saiyan Controlada':'Dragon Ball Super · Torneo del Poder','Kefla Super Saiyan':'Dragon Ball Super · Torneo del Poder','Kefla Super Saiyan 2':'Dragon Ball Super · Torneo del Poder',
- 'Freezer Golden':'Dragon Ball Super · Resurrección de Freezer','True Golden Freezer':'Dragon Ball Super · Manga','Freezer Black':'Dragon Ball Super · Manga','Zamas Fusionado':'Dragon Ball Super · Trunks del Futuro','Zamas Fusionado Corrupto':'Dragon Ball Super · Trunks del Futuro','Jiren Full Power':'Dragon Ball Super · Torneo del Poder','Toppo Modo Destructor':'Dragon Ball Super · Torneo del Poder','Gas Instinto Desatado':'Dragon Ball Super · Manga','Gas Forma Adulta':'Dragon Ball Super · Manga','Gas Forma Envejecida':'Dragon Ball Super · Manga',
+ 'Freezer Golden':'Dragon Ball Super · Resurrección de Freezer','True Golden Freezer':'Dragon Ball Super · Manga','Black Freezer':'Dragon Ball Super · Manga','Zamas Fusionado':'Dragon Ball Super · Trunks del Futuro','Zamas Fusionado Corrupto':'Dragon Ball Super · Trunks del Futuro','Jiren Full Power':'Dragon Ball Super · Torneo del Poder','Toppo Modo Destructor':'Dragon Ball Super · Torneo del Poder','Gas Instinto Desatado':'Dragon Ball Super · Manga','Gas Forma Adulta':'Dragon Ball Super · Manga','Gas Forma Envejecida':'Dragon Ball Super · Manga',
  'Goku Oozaru Dorado':'Dragon Ball GT · Saga Baby','Goku Super Saiyan 4':'Dragon Ball GT','Goku Super Saiyan 4 Full Power':'Dragon Ball GT','Vegeta Oozaru Dorado':'Dragon Ball GT · Saga Super 17','Vegeta Super Saiyan 4':'Dragon Ball GT','Gogeta Super Saiyan 4':'Dragon Ball GT · Dragones Oscuros',
  'Baby Vegeta':'Dragon Ball GT · Saga Baby','Super Baby 1':'Dragon Ball GT · Saga Baby','Super Baby 2':'Dragon Ball GT · Saga Baby','Golden Great Ape Baby':'Dragon Ball GT · Saga Baby','Super 17':'Dragon Ball GT · Saga Super 17','Omega Shenron':'Dragon Ball GT · Dragones Oscuros','Omega Shenron Full Power':'Dragon Ball GT · Dragones Oscuros'
 };
@@ -764,7 +764,7 @@ const BALANCED_OVR={
  'jiren':94,'toppo':88,'dyspo':85,'hit':90,'kefla':94,'caulifla':80,'kale':82,'cabba':78,'frost':79,
  'goku black':89,'zamasu':83,'fused zamasu':95,'zamas pothala':95,
  'beerus':98,'bills':98,'champa':94,'whis':99,'vados':99,'grand priest':99,'gran sacerdote':99,'sumo sacerdote':99,'daishinkan':99,'zeno':99,'zeno del futuro':99,
- 'gogeta':98,'vegito':98,'vegetto':98,'orange piccolo':94,'gohan beast':98,'broly full power':98,
+ 'gogeta':98,'vegito':98,'vegetto':98,'orange piccolo':94,'gohan beast':98,'gohan bestia':98,'broly full power':98,
  'omega shenron':98,'syn shenron':92,'baby':84,'super 17':92,'gas':95,'merus':93,
  'gamma 1':84,'gamma 2':84,'saonel':74,'pilina':74,'bergamo':77,'lavender':71,'basil':71,'ribrianne':68,'anilaza':89,
  'obuni':73,'kakunsa':65,'rozie':66,'botamo':61,'magetta':69,'monaka':42,'dende':45,'bulma':35,'pan':73,'uub':82,
