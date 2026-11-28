@@ -552,6 +552,52 @@ export const CHARACTERS = [...new Set([
  'Marcarita',
  'Martinu' ])];
 
+
+/* Transformaciones jugables: cada estado es un futbolista independiente. */
+export const CHARACTER_EVOLUTIONS = {
+ 'Goku':['Goku Super Saiyan 1','Goku Super Saiyan 2','Goku Super Saiyan 3','Goku Super Saiyan 4','Goku Super Saiyan God','Goku Super Saiyan Blue','Goku Ultra Instinto'],
+ 'Vegeta':['Vegeta Super Saiyan','Vegeta Super Saiyan 2','Vegeta Majin','Vegeta Super Saiyan God','Vegeta Super Saiyan Blue','Vegeta Blue Evolution','Vegeta Ultra Ego','Vegeta Super Saiyan 4'],
+ 'Broly':['Broly Wrathful','Broly Super Saiyan','Broly Super Saiyan Legendario','Broly Full Power','Bio-Broly'],
+ 'Freezer':['Freezer Segunda Forma','Freezer Tercera Forma','Freezer Forma Final','Freezer 100 Por Ciento','Freezer Golden','Freezer Black'],
+ 'Cell':['Cell Primera Forma','Cell Segunda Forma','Cell Perfecto','Cell Super Perfecto','Cell Max'],
+ 'Trunks':['Trunks Super Saiyan','Trunks Ultra Super Saiyan','Trunks Super Saiyan 2','Trunks Rage','Trunks Super Saiyan 4'],
+ 'Gohan':['Gohan Super Saiyan','Gohan Super Saiyan 2','Gohan Definitivo','Gohan Beast'],
+ 'Piccolo':['Piccolo Potencial Desatado','Orange Piccolo'],
+ 'Boo':['Boo Super','Boo Gotenks Absorbido','Boo Gohan Absorbido','Boo Kid'],
+ 'Goten':['Goten Super Saiyan','Gotenks','Gotenks Super Saiyan 3'],
+ 'Kale':['Kale Super Saiyan','Kale Berserker','Kale Controlada'],
+ 'Caulifla':['Caulifla Super Saiyan','Caulifla Super Saiyan 2'],
+ 'Zamas':['Zamas Fusionado','Zamas Fusionado Corrupto'],
+ 'Baby':['Baby Vegeta','Super Baby 2'],
+ 'Shenron':['Syn Shenron','Omega Shenron'],
+ 'Goku Black':['Goku Black Super Saiyan Rosé','Goku Black Rosé 2'],
+ 'Cooler':['Cooler Quinta Forma','Cooler Final'],
+ 'Janemba':['Janemba Super'],
+ 'Android 21':['Android 21 Malvada','Android 21 Majin'],
+ 'Moro':['Moro Absorción','Moro Planeta'],
+ 'Gas':['Gas Desatado']
+};
+export const CHARACTER_FORMS = Object.entries(CHARACTER_EVOLUTIONS).flatMap(([base,forms])=>forms.map((name,index)=>({base,name,form:index+1})));
+CHARACTERS.push(...CHARACTER_FORMS.map(x=>x.name));
+const FORM_OVR = {
+ 'goku super saiyan 1':91,'goku super saiyan 2':93,'goku super saiyan 3':94,'goku super saiyan 4':96,'goku super saiyan god':96,'goku super saiyan blue':98,'goku ultra instinto':99,
+ 'vegeta super saiyan':90,'vegeta super saiyan 2':93,'vegeta majin':94,'vegeta super saiyan god':95,'vegeta super saiyan blue':97,'vegeta blue evolution':98,'vegeta ultra ego':99,'vegeta super saiyan 4':96,
+ 'broly wrathful':91,'broly super saiyan':94,'broly super saiyan legendario':97,'broly full power':99,'bio-broly':88,
+ 'freezer segunda forma':84,'freezer tercera forma':87,'freezer forma final':91,'freezer 100 por ciento':93,'freezer golden':97,'freezer black':99,
+ 'cell primera forma':78,'cell segunda forma':82,'cell perfecto':88,'cell super perfecto':91,'cell max':94,
+ 'trunks super saiyan':88,'trunks ultra super saiyan':90,'trunks super saiyan 2':92,'trunks rage':96,'trunks super saiyan 4':94,
+ 'gohan super saiyan':90,'gohan super saiyan 2':95,'gohan definitivo':96,'gohan beast':99,
+ 'piccolo potencial desatado':91,'orange piccolo':96,
+ 'boo super':91,'boo gotenks absorbido':95,'boo gohan absorbido':97,'boo kid':92,
+ 'goten super saiyan':83,'gotenks':90,'gotenks super saiyan 3':94,
+ 'kale super saiyan':90,'kale berserker':95,'kale controlada':93,
+ 'caulifla super saiyan':88,'caulifla super saiyan 2':92,
+ 'zamas fusionado':95,'zamas fusionado corrupto':98,'baby vegeta':92,'super baby 2':96,
+ 'syn shenron':93,'omega shenron':98,'goku black super saiyan rose':96,'goku black rose 2':98,
+ 'cooler quinta forma':94,'cooler final':96,'janemba super':95,'android 21 malvada':92,'android 21 majin':95,
+ 'moro absorcion':97,'moro planeta':99,'gas desatado':98
+};
+
 export const RACES=['Saiyan','Humano','Namekiano','Androide','Majin','Demonio del frío','Raza extraterrestre'];
 export const POSITIONS=['POR','DFC','LI','LD','MCD','MC','MCO','EI','ED','DC'];
 export const FORMATIONS=['4-3-3','4-2-3-1','4-4-2','3-5-2','5-3-2'];
@@ -619,7 +665,7 @@ const POWER_OVR={
  'broly':95
 };
 const normalizePowerKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[()]/g,'').trim();
-export function powerRating(name,r){const key=normalizePowerKey(name);let value=POWER_OVR[key];if(value==null){const normalized=key.replace(/^(android|androide)\s*/,'').replace(/[^a-z0-9]/g,'');const hit=Object.entries(POWER_OVR).find(([k])=>k.replace(/[^a-z0-9]/g,'')===normalized);value=hit?.[1]??(54+normalizePowerKey(key).split('').reduce((h,c)=>(Math.imul(h^c.charCodeAt(0),16777619)>>>0),2166136261)%23);}return Math.max(35,Math.min(99,value));}
+export function powerRating(name,r){const key=normalizePowerKey(name);let value=FORM_OVR[key]??POWER_OVR[key];if(value==null){const normalized=key.replace(/^(android|androide)\s*/,'').replace(/[^a-z0-9]/g,'');const hit=Object.entries(POWER_OVR).find(([k])=>k.replace(/[^a-z0-9]/g,'')===normalized);value=hit?.[1]??(54+normalizePowerKey(key).split('').reduce((h,c)=>(Math.imul(h^c.charCodeAt(0),16777619)>>>0),2166136261)%23);}return Math.max(35,Math.min(99,value));}
 export function ratingTier(rating){return rating>=80?'ORO':rating>=65?'PLATA':'BRONCE';}
 export function makePlayer(name,seed,index=0){const r=seeded(seed+index*977);const pos=POSITIONS[Math.floor(r()*POSITIONS.length)];const rating=powerRating(name,r),tier=ratingTier(rating);const stat=(base,spread=12)=>Math.max(30,Math.min(99,Math.round(rating-8+r()*spread)));return {id:`pl-${seed}-${index}`,name,age:Math.floor(17+r()*18),position:playerRole(name),rating,tier,potential:Math.min(99,rating+Math.floor(r()*Math.max(2,12+(95-rating)*.3))),pace:stat(),shooting:stat(),passing:stat(),dribbling:stat(),defending:stat(),physical:stat(),stamina:stat(),ki:Math.min(99,Math.max(30,rating+Math.floor(r()*9))),morale:70,fitness:100,energy:100,value:Math.round((rating*rating*1300)/1000)*1000,salary:Math.round(rating*1700/100)*100,contract:Math.floor(1+r()*4),race:RACES[Math.floor(r()*RACES.length)],transformations:r()<.38?['Estado base','Super Saiyan']:['Estado base'],injury:null,goals:0,assists:0,apps:0,origin:'Personaje canon'};}
 
@@ -742,8 +788,9 @@ const DIVINE_POSITION_MAP={
 };
 for(const [name,role] of Object.entries(DIVINE_POSITION_MAP))CHARACTER_POSITION_MAP[rosterKey(name)]=role;
 const POSITION_BALANCE_BUCKET=['DFC','DFC','DFC','LI','LD','MCD','MCD','MC','MC','MCO','MCO','EI','EI','ED','ED','DC','DC'];
+const FORM_POSITION_BASE = Object.fromEntries(CHARACTER_FORMS.map(form=>[rosterKey(form.name),rosterKey(form.base)]));
 function playerRole(name){
- const key=rosterKey(name),fixed=CHARACTER_POSITION_MAP[key];if(fixed)return fixed;
+ const key=rosterKey(name),fixed=CHARACTER_POSITION_MAP[key];if(fixed)return fixed;const base=FORM_POSITION_BASE[key];if(base&&CHARACTER_POSITION_MAP[base])return CHARACTER_POSITION_MAP[base];
  let hash=2166136261;for(const char of key)hash=Math.imul(hash^char.charCodeAt(0),16777619)>>>0;
  return POSITION_BALANCE_BUCKET[hash%POSITION_BALANCE_BUCKET.length];
 }
