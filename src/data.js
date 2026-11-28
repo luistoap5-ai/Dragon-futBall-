@@ -566,7 +566,11 @@ const POWER_OVR={
  'goku':96,'son goku':96,'vegeta':95,'gohan':94,'gohan beast':98,'piccolo':88,'orange piccolo':93,'broly':95,'broly (super)':95,'gogeta':99,'vegito':99,'vegetto':99,'jiren':96,'beerus':99,'bills':99,'whis':99,'vados':99,'champa':96,'hit':91,'toppo':90,'dyspo':87,'freezer':96,'frieza':96,'golden freezer':97,'black freezer':99,'cell':86,'cell max':91,'majin buu':88,'boo':88,'kid buu':89,'super buu':90,'android 17':88,'androide 17':88,'androide 18':82,'krillin':73,'krillin':73,'yamcha':68,'tien':72,'ten shinhan':72,'roshi':66,'master roshi':66,'trunks':87,'future trunks':89,'goten':79,'caulifla':85,'kale':88,'kefla':94,'cabba':82,'frost':82,'zamasu':90,'goku black':94,'fused zamasu':97,'zamas pothala':97,'raditz':65,'nappa':70,'bardock':76,'king vegeta':74,'paragus':68,'zarbon':65,'dodoria':64,'ginyu':72,'jeice':66,'burter':67,'recoome':68,'guldo':55,'king cold':77,'cooler':91,'janemba':91,'omega shenron':96,'baby':89,'super 17':91,'moro':96,'granolah':94,'gas':95,'merus':92,'gamma 1':84,'gamma 2':84,'cell jr':68,'saonel':76,'pilina':76,'bergamo':78,'lavender':73,'basil':73,'ribrianne':70,'anilaza':89,'obuni':75,'kakunsa':67,'rozie':68,'botamo':63,'magetta':71,'monaka':45,'mr satan':40,'mr. satan':40,'yamcha':68,'dende':48,'bulma':35,'videl':49,'pan':78,'uub':84,'nail':72,'kami':65,'king kai':62,'supreme kai':74,'shin':74,'kibito':68,'kibitoshin':78,'grand priest':99,'zeno':99,'rey de todo':99,'porunga':88,'shenron':85,
  'pikkon':83,'tapion':78,'hirudegarn':89,'bojack':87,'turles':78,'slug':78,'garlic jr.':70,'android 16':77,'android 19':61,'dr gero':63,'dr. gero':63,'mercenary tao':61,'king piccolo':74,'tambourine':57,'nam':50,'jaco':58,'arale':95,'shallot':82,'giblet':84,'cumber':92,'hearts':94,'mira':89,'towa':55,'fu':90,'demigra':90,'chronoa':80,
  'sumo sacerdote':99,
+ 'gran sacerdote':99,
  'grand priest':99,
+ 'great priest':99,
+ 'supreme kai':86,
+ 'kaio shin':86,
  'daishinkan':99,
  'zeno':99,
  'zeno del futuro':99,
@@ -731,7 +735,7 @@ const POSITION_GROUPS={
 const CHARACTER_POSITION_MAP=Object.fromEntries(Object.entries(POSITION_GROUPS).flatMap(([role,names])=>names.map(name=>[rosterKey(name),role])));
 const DIVINE_POSITION_MAP={
  'Goku':'DC','Vegeta':'DC','Freezer':'DC','Frieza':'DC','Jiren':'DC','Broly':'DC',
- 'Sumo Sacerdote':'MCO','Zeno':'DC','Zeno del Futuro':'MCO',
+ 'Sumo Sacerdote':'MCO','Gran Sacerdote':'MCO','Grand Priest':'MCO','Daishinkan':'MCO','Zeno':'DC','Zeno del Futuro':'MCO',
  'Iwen':'DC','Araq':'DC','Vermoud':'DC','Rhumou-shi':'DC','Liquier':'EI','Jerez':'EI','Mosco':'DC','Quitela':'ED','Arak':'DC','Champa':'DC','Beerus':'DC','Liquiir':'EI','Sidra':'DC','Belmod':'DC','Rumsshi':'DC','Geene':'MC',
  'Anat':'MCO','Perú':'MCO','Ea':'MCO','Kur':'MCO','Ogma':'MC','Huwa':'MC','Shin':'MCO','Ill':'MC','Lou':'MCO','Gowas':'MCO','Kai':'MC','Ugg':'MCO',
  'Awamo':'ED','Sour':'EI','Camparli':'ED','Conic':'EI','Cucatail':'ED','Vados':'ED','Whis':'EI','Korn':'ED','Mojito':'EI','Kus':'ED','Marcarita':'EI','Martinu':'ED'
