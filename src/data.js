@@ -252,8 +252,73 @@ export const CHARACTERS = [
  'Cheelai',
  'Lemo',
  'Broly (Super)',
- 'Shin (Daima)'
-];
+ 'Shin (Daima)',
+ 'Baby Vegeta',
+ 'Baby Janemba',
+ 'Hatchiyack',
+ 'Dr. Myuu',
+ 'Dr. Kochin',
+ 'Wheelo',
+ 'Android 8',
+ 'Bacterian',
+ 'King Chappa',
+ 'Pamput',
+ 'Fasha',
+ 'Tora',
+ 'Borgos',
+ 'Shugesh',
+ 'Carmine',
+ 'Magenta',
+ 'Hedo',
+ 'Maron',
+ 'West Supreme Kai',
+ 'South Supreme Kai',
+ 'North Supreme Kai',
+ 'East Supreme Kai',
+ 'Kibito Kai',
+ 'Panchy',
+ 'Dr. Brief',
+ 'Ox-King',
+ 'Colonel Violet',
+ 'Giran',
+ 'Ranfan',
+ 'King Gurumes',
+ 'Lucifer',
+ 'Shen',
+ 'Marcarita',
+ 'Korn',
+ 'Cognac',
+ 'Cukatail',
+ 'Kusu',
+ 'Awamo',
+ 'Martinu',
+ 'Camparri',
+ 'Mojito',
+ 'Sour',
+ 'Daima Goku',
+ 'Daima Vegeta',
+ 'Arinsu',
+ 'Kuu',
+ 'Duu',
+ 'Tamagami Uno',
+ 'Tamagami Dos',
+ 'Tamagami Tres',
+ 'Goku (GT)',
+ 'Vegeta (GT)',
+ 'Gohan (GT)',
+ 'Trunks (GT)',
+ 'Pan (GT)',
+ 'Goten (GT)',
+ 'Uub (GT)',
+ 'Majuub',
+ 'Gir',
+ 'Ryu Shenron',
+ 'Zunama',
+ 'Don Kia',
+ 'Para Brothers',
+ 'Sugoro',
+ 'Goku Jr.',
+ 'Vegeta Jr.'];
 export const RACES=['Saiyan','Humano','Namekiano','Androide','Majin','Demonio del frío','Raza extraterrestre'];
 export const POSITIONS=['POR','DFC','LI','LD','MCD','MC','MCO','EI','ED','DC'];
 export const FORMATIONS=['4-3-3','4-2-3-1','4-4-2','3-5-2','5-3-2'];
@@ -279,9 +344,10 @@ export function makeRoster(club,managerName){
  const out=[];
  const hash=[...String(club.id)].reduce((a,c)=>a+c.charCodeAt(0),0);
  const startingRoles=['POR','LI','DFC','DFC','LD','MC','MCD','MC','EI','DC','ED'];
- const namedCount=12;
+ const namedCount=22;
+ const characterPool=[...new Set(CHARACTERS)];
  for(let i=0;i<namedCount;i++){
-  const name=CHARACTERS[(hash*7+i*13)%CHARACTERS.length];
+  const name=characterPool[(hash*7+i*13)%characterPool.length];
   const p=makePlayer(name,hash*177+i*37,i);
   p.origin='Personaje Dragon Ball';p.isCanonCharacter=true;if(i<startingRoles.length)p.position=startingRoles[i];
   out.push(p);

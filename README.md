@@ -36,10 +36,21 @@ Todavía no equivale al alcance final completo acordado: la simulación integral
 HTML, CSS, JavaScript ES modules, IndexedDB, Canvas 2D y Service Worker para PWA.
 
 
-## Mejoras de plantilla y clubes (v0.2)
+## Mejoras de plantilla y clubes (v0.3)
 - Cada planeta incluido en la base de datos tiene 20 clubes en cada una de sus 3 divisiones (60 por planeta).
 - Los calendarios de liga se generan con rivales del mismo planeta y división.
 - La selección de universo cambia automáticamente al primer planeta de ese universo, evitando planetas incompatibles.
 - La plantilla muestra once titular sobre un campo táctico, suplentes y los 25 jugadores.
 - Se ha ampliado el catálogo interno a más de 200 personajes y personajes secundarios de Dragon Ball.
 - Los retratos disponibles se cargan desde la API pública Dragon Ball API (58 personajes según su documentación); si no hay imagen o no hay conexión, aparece un retrato gráfico de respaldo. Se necesita conexión a internet para descargar las imágenes.
+
+
+## v0.3 — Squad & Club Selection Overhaul
+- Fixed the team selection click handler: it previously referenced a panel variable outside its scope, preventing club selection.
+- Club selector now clearly advertises and displays 20 clubs per division; each planet has three generated divisions (60 clubs).
+- FIFA-style pitch lineup has larger character portraits and improved player cards.
+- Player detail panel can swap a player between the starting XI and substitutes.
+- Character portraits are loaded across multiple API pages with normalized name matching.
+- Expanded the Dragon Ball character catalogue to 300+ names across original Dragon Ball, Z, Super, GT, Daima, films and related stories.
+- Squads now start with 22 named Dragon Ball characters and 3 generated prospects.
+- Transfer market includes the complete unique character catalogue and supports search/filtering.

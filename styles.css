@@ -47,3 +47,42 @@
 .selected-club-banner b{font-size:10px;color:#8fcaff;letter-spacing:1px}.selected-club-banner span{font-weight:800}.selected-club-banner small{color:#9cb2ca}
 @media(max-width:1050px){.squad-layout{grid-template-columns:1fr}.fifa-pitch{height:590px}.bench-list{max-height:360px}}
 @media(max-width:600px){.fifa-pitch{height:490px}.pitch-player{width:66px}.pitch-player .portrait{width:32px;height:32px;flex-basis:32px}.pitch-player b{font-size:8px;max-width:68px}.pitch-player small{font-size:8px}.squad-pitch-panel,.squad-side,.squad-all{padding:12px}.squad-all .player-grid{grid-template-columns:1fr 1fr}.squad-all .player-card{padding:9px;min-height:125px;gap:8px}.squad-all .player-card .portrait{width:64px;height:78px;flex-basis:64px}}
+
+
+/* GALACTIC CAREER v0.3 — visual squad & selector overhaul */
+.team-count{display:inline-flex;margin-left:10px;padding:5px 8px;border-radius:20px;background:rgba(78,211,255,.12);color:#72ddff;font-size:9px;letter-spacing:.8px}
+.club-picker{margin-top:18px;padding:16px;border:1px solid rgba(115,170,220,.2);border-radius:16px;background:linear-gradient(145deg,rgba(17,29,50,.96),rgba(8,15,29,.96))}
+.club-grid{max-height:560px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:5px 6px 5px 0}
+.club-option{min-height:70px;border-radius:12px;padding:12px;background:linear-gradient(135deg,rgba(27,43,69,.9),rgba(12,21,38,.96));transition:transform .18s,border-color .18s,background .18s;cursor:pointer}
+.club-option:hover{transform:translateY(-2px);border-color:rgba(92,214,255,.55)}
+.club-option.selected{border:1px solid #65dcff;background:linear-gradient(135deg,rgba(26,91,125,.42),rgba(19,35,59,.98));box-shadow:0 0 0 1px rgba(89,210,255,.12),0 8px 24px rgba(0,0,0,.2)}
+.club-option .club-crest{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:12px;background:linear-gradient(145deg,#173e62,#111a31);border:1px solid rgba(118,210,255,.35);font-size:10px;color:#b9edff;font-weight:900}
+.club-option b{font-size:12px}.club-option small{font-size:10px}
+.picker-filter{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.picker-filter>span{display:flex;align-items:center;gap:8px;font-weight:900;font-size:11px;letter-spacing:1px}
+.picker-filter select{min-width:190px}
+.squad-pitch-panel{background:linear-gradient(145deg,rgba(17,29,49,.98),rgba(7,13,25,.99));box-shadow:0 18px 50px rgba(0,0,0,.18)}
+.fifa-pitch{height:740px;border-radius:16px;box-shadow:inset 0 0 60px rgba(0,0,0,.22),0 12px 30px rgba(0,0,0,.22);background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 74px,transparent 74px 148px),linear-gradient(90deg,#14583e,#207c54 50%,#14583e)}
+.pitch-player{width:112px;min-height:105px;padding:7px 5px;border-radius:12px;background:linear-gradient(180deg,rgba(5,15,27,.88),rgba(5,15,27,.45));border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(4px);text-shadow:0 2px 5px #000}
+.pitch-player .portrait{width:56px;height:56px;flex-basis:56px;border-width:2px;border-color:#f3d37e;box-shadow:0 4px 14px rgba(0,0,0,.55)}
+.pitch-player b{font-size:11px;max-width:108px}
+.pitch-player small{font-size:10px;color:#ffe9aa;font-weight:800}
+.pitch-player:hover{background:rgba(4,17,31,.96);border-color:#ffe08b;box-shadow:0 8px 25px rgba(0,0,0,.35)}
+.portrait img{object-position:center 20%}
+.player-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.player-modal{max-height:90vh;overflow:auto}
+.squad-summary{border-radius:14px;background:linear-gradient(110deg,rgba(22,39,65,.95),rgba(11,19,34,.95));border:1px solid rgba(122,171,222,.18)}
+.bench-player{border-radius:12px;padding:10px}
+.player-card{border-radius:14px}
+@media(max-width:700px){
+ .club-grid{grid-template-columns:1fr;max-height:520px}
+ .fifa-pitch{height:610px}
+ .pitch-player{width:70px;min-height:80px;padding:4px 2px}
+ .pitch-player .portrait{width:38px;height:38px;flex-basis:38px}
+ .pitch-player b{font-size:9px;max-width:70px}
+ .pitch-player small{font-size:8px}
+}
+
+.market-list{max-height:calc(100vh - 280px);overflow:auto;padding-right:5px;display:grid;gap:7px}
+.market-row .portrait{width:42px;height:42px;flex:0 0 42px;border-radius:10px}
+@media(max-width:650px){.market-row{gap:7px;padding:8px}.market-row>span{min-width:60px}.market-row .portrait{width:34px;height:34px;flex-basis:34px}}
