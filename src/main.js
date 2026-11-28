@@ -10,35 +10,95 @@ function save(){if(!active)return;active.updatedAt=new Date().toISOString();putC
 function normalizeCharacterName(value){
  return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/^(android|androide)\\s*/,'').replace(/[^a-z0-9]/g,'');
 }
+const CHARACTER_ALIASES={
+ 'goku':'Son Goku','son goku':'Son Goku','daima goku':'Son Goku','goku (gt)':'Son Goku',
+ 'vegeta':'Vegeta','daima vegeta':'Vegeta','vegeta (gt)':'Vegeta',
+ 'gohan':'Son Gohan','gohan (gt)':'Son Gohan','grandpa gohan':'Son Gohan (abuelo)',
+ 'krillin':'Krilin','androide 18':'Androide Número 18','androide 17':'Androide Número 17',
+ 'freezer':'Freezer','frieza':'Freezer','king cold':'Rey Cold','majin buu':'Boo',
+ 'maj in buu':'Boo','tien':'Ten Shinhan','yamcha':'Yamcha','piccolo':'Piccolo',
+ 'cell jr.':'Cell Jr.','mr. satan':'Mr. Satán','roshi':'Ermitaño Tortuga',
+ 'king piccolo':'Rey Demonio Piccolo','grand priest':'Gran Sacerdote','zeno':'Rey de Todo',
+ 'beerus':'Bills','whis':'Whis','jiren':'Jiren','dyspo':'Dispo','toppo':'Toppo',
+ 'cabba':'Cabba','caulifla':'Caulifla','kale':'Kale','kefla':'Kefla',
+ 'goku black':'Goku Black','fused zamasu':'Zamas Pothala','zamasu':'Zamas',
+ 'broly (super)':'Broly','broly':'Broly','gogeta':'Gogeta','vegito':'Vegetto',
+ 'daima goku':'Son Goku','glorio':'Glorio','panzy':'Pansy','gomah':'Gomah',
+ 'king gurumes':'Gurumes','launch':'Lunch','chaoz':'Chaoz','tien shinhan':'Ten Shinhan'
+};
 function loadCharacterArt(){
- const pages=[1,2,3,4,5];
- Promise.all(pages.map(page=>fetch(`https://dragonball-api.com/api/characters?page=${page}&limit=100`).then(r=>r.ok?r.json():null).catch(()=>null))).then(results=>{
-  results.forEach(data=>{
-   const items=Array.isArray(data)?data:(data?.items||[]);
-   items.forEach(c=>{
-    if(!c?.name||!c?.image)return;
-    const key=normalizeCharacterName(c.name);characterArt[key]=c.image;
-    if(key==='frieza')characterArt.freezer=c.image;
-    if(key==='tien')characterArt.tien=c.image;
-    if(key==='krillin')characterArt.krillin=c.image;
-    if(key==='majinbuu')characterArt.majinbuu=c.image;
-   });
-  });
-  if(active&&tab==='squad')renderView();
- }).catch(()=>{});
+ const names=[...new Set(CHARACTERS)];
+ const chunks=[];for(let i=0;i<names.length;i+=40)chunks.push(names.slice(i,i+40));
+ const resolveWiki=async batch=>{
+  const titles=batch.map(n=>CHARACTER_ALIASES[n.toLowerCase()]||n).join('|');
+  const url='https://dragonball.fandom.com/es/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=420&redirects=1&titles='+encodeURIComponent(titles);
+  try{
+   const response=await fetch(url,{headers:{'Accept':'application/json'}});
+   if(!response.ok)throw new Error('Fandom API unavailable');
+   const data=await response.json();
+   for(const page of Object.values(data?.query?.pages||{})){
+    const image=page?.thumbnail?.source;
+    if(!image||!page?.title)continue;
+    const key=normalizeCharacterName(page.title);
+    characterArt[key]=image;
+    // Aliases in our roster resolve to the canonical wiki page title.
+    for(const name of batch){
+     const canonical=CHARACTER_ALIASES[name.toLowerCase()]||name;
+     if(normalizeCharacterName(canonical)===key)characterArt[normalizeCharacterName(name)]=image;
+    }
+   }
+  }catch(e){/* fallback API below */}
+ };
+ const resolveDragonApi=async()=>{
+  for(let page=1;page<=8;page++){
+   try{
+    const response=await fetch(`https://dragonball-api.com/api/characters?page=${page}&limit=100`);
+    if(!response.ok)continue;
+    const data=await response.json();
+    const items=Array.isArray(data)?data:(data?.items||[]);
+    for(const c of items){
+     if(!c?.name||!c?.image)continue;
+     const key=normalizeCharacterName(c.name);characterArt[key]=characterArt[key]||c.image;
+     if(key==='frieza')characterArt.freezer=characterArt.freezer||c.image;
+    }
+   }catch(e){}
+  }
+ };
+ (async()=>{
+  // Consultar primero la wiki solicitada; la API secundaria solo cubre huecos.
+  for(const batch of chunks)await resolveWiki(batch);
+  await resolveDragonApi();
+  if(tab==='squad')renderView();
+ })();
 }
 function portraitFallbackSVG(p){
  const name=String(p.name||'Guerrero');
  let h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))>>>0;
- const hue=h%360, hue2=(hue+65)%360, hair=h%3, faceY=hair===1?42:38;
- const hairPath=hair===0?'M18 45 Q12 8 50 8 Q88 8 82 48 L73 34 Q58 43 50 28 Q40 44 26 35 Z':hair===1?'M15 48 L22 14 L36 27 L45 4 L56 26 L72 10 L84 49 L72 38 Q50 48 28 38 Z':'M17 48 Q13 12 50 10 Q88 12 83 48 L74 32 L65 5 L57 30 L46 4 L37 31 L25 27 Z';
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="hsl(${hue},75%,45%)"/><stop offset="1" stop-color="#10182d"/></linearGradient></defs><rect width="100" height="120" rx="12" fill="url(#g)"/><circle cx="50" cy="42" r="29" fill="rgba(255,255,255,.12)"/><path d="M12 120 Q15 78 50 76 Q85 78 88 120" fill="hsl(${hue2},55%,28%)" stroke="rgba(255,255,255,.35)" stroke-width="2"/><ellipse cx="50" cy="${faceY+12}" rx="21" ry="27" fill="#d99a72"/><path d="${hairPath}" fill="#171522" stroke="#f4d36b" stroke-width="1.5"/><path d="M37 53h7m12 0h7" stroke="#241b25" stroke-width="3" stroke-linecap="round"/><path d="M45 67q5 4 10 0" fill="none" stroke="#7b3330" stroke-width="2" stroke-linecap="round"/><path d="M22 100l28 12 28-12" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/><text x="50" y="115" font-family="Arial" font-size="7" text-anchor="middle" fill="#fff" opacity=".8">${name.replace(/[<>&]/g,'').slice(0,18)}</text></svg>`;
- return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
+ const hue=h%360, hue2=(hue+42)%360;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300">
+ <defs>
+  <linearGradient id="bg" x2="0.8" y2="1"><stop stop-color="#172b55"/><stop offset=".55" stop-color="#10172d"/><stop offset="1" stop-color="#080d1b"/></linearGradient>
+  <radialGradient id="a"><stop stop-color="hsl(${hue},100%,75%)" stop-opacity=".85"/><stop offset="1" stop-color="hsl(${hue},100%,50%)" stop-opacity="0"/></radialGradient>
+  <linearGradient id="armor" x2="0" y2="1"><stop stop-color="hsl(${hue2},80%,60%)"/><stop offset="1" stop-color="#15203d"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="7"/></filter>
+ </defs>
+ <rect width="240" height="300" rx="18" fill="url(#bg)"/>
+ <ellipse cx="120" cy="142" rx="103" ry="130" fill="url(#a)" filter="url(#glow)"/>
+ <path d="M25 280 Q35 205 83 190 L120 177 157 190 Q205 205 215 280Z" fill="url(#armor)" stroke="#f4d36b" stroke-width="3"/>
+ <path d="M83 193 L120 230 157 193" fill="none" stroke="#f4d36b" stroke-width="4"/>
+ <path d="M74 174 Q52 128 67 83 Q77 34 120 31 Q165 34 174 83 Q188 128 166 174 Q145 202 120 202 Q95 202 74 174Z" fill="#18213a" stroke="#f4d36b" stroke-width="3"/>
+ <path d="M65 104 L42 58 83 77 92 20 119 63 148 15 155 77 199 47 176 112 158 89 143 119 120 91 98 120 81 91Z" fill="#101321" stroke="#f4d36b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M92 137 L108 137 M132 137 L148 137" stroke="#f7e6bf" stroke-width="5" stroke-linecap="round"/>
+ <path d="M108 161 Q120 170 132 161" fill="none" stroke="#f7e6bf" stroke-width="3" stroke-linecap="round"/>
+ <path d="M25 218 Q5 165 27 120 M215 218 Q235 165 213 120" fill="none" stroke="hsl(${hue},100%,70%)" stroke-width="5" opacity=".8"/>
+ <text x="120" y="286" fill="#d9e8ff" font-family="Arial,sans-serif" font-size="12" text-anchor="middle" letter-spacing="2">ARTE PENDIENTE</text>
+ </svg>`;
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
 function portraitHTML(p,large=false){
  const src=characterArt[normalizeCharacterName(p.name)]||characterArt[String(p.name||'').toLowerCase()];
  const fallback=portraitFallbackSVG(p);
- return `<div class="portrait ${large?'large':''} ${src?'':'generated-portrait'}"><img src="${safe(src||fallback)}" alt="Retrato de ${safe(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'"><span>${safe(p.name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span></div>`;
+ return `<div class="portrait ${large?'large':''} ${src?'wiki-portrait':'generated-portrait'}"><img src="${safe(src||fallback)}" alt="Retrato de ${safe(p.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallback}'"><span>${safe(p.name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span>${src?'<small class="portrait-credit">Dragon Ball Wiki</small>':''}</div>`;
 }
 function boot(){loadCharacterArt();getCareers().then(list=>{careers=list;renderHome();}).catch(()=>{app.innerHTML='<div class="fatal">Tu navegador no permite guardar partidas. Prueba con Chrome, Edge o Firefox.</div>';});}
 function renderHome(){active=null;tab='home';app.innerHTML=`<div class="landing"><div class="landing-grid"></div><header class="brand"><div class="brand-emblem">GC</div><div><div class="brand-name">DRAGON BALL <b>GALACTIC CAREER</b></div><div class="brand-tag">THE MULTIVERSE FOOTBALL EXPERIENCE</div></div><span class="build-tag">CAREER MODE</span></header><main class="hero"><div class="eyebrow">A NEW ERA OF MULTIVERSAL FOOTBALL</div><h1>YOUR CLUB.<br><span>YOUR UNIVERSE.</span></h1><p>Construye una dinastía, descubre nuevas estrellas y conquista el fútbol de los doce universos.</p><div class="hero-actions"><button class="btn primary" id="new-career">＋ NUEVA CARRERA</button><button class="btn ghost" id="import-home">⇧ IMPORTAR PARTIDA</button></div><div class="hero-stats"><div><b>12</b><span>UNIVERSOS</span></div><div><b>1080</b><span>CLUBES</span></div><div><b>3</b><span>DIVISIONES</span></div><div><b>∞</b><span>HISTORIAS</span></div></div></main><aside class="saved-panel"><div class="panel-heading"><div><div class="eyebrow">TU MULTIVERSO</div><h2>Mis carreras</h2></div><span class="count">${careers.length} GUARDADAS</span></div>${careers.length?careers.map(c=>`<div class="career-row"><div class="club-crest">${safe(c.club?.short||'GC')}</div><div class="career-info"><b>${safe(c.name||c.club?.name)}</b><span>${safe(c.club?.name)} · Temporada ${c.season||1} · ${safe(c.universeName||'Universo 7')}</span><small>Guardada: ${dateFmt(c.updatedAt||c.createdAt)}</small></div><button class="btn small" data-load="${c.id}">CONTINUAR</button><button class="icon-btn danger" data-delete="${c.id}" title="Eliminar">✕</button></div>`).join(''):'<div class="empty-saves"><span>◈</span><b>Aún no hay carreras guardadas</b><small>Tu próxima leyenda empieza aquí.</small></div>'}</aside><footer class="landing-footer">FAN-MADE CONCEPT · NO OFICIAL · PROGRESO GUARDADO EN ESTE DISPOSITIVO</footer></div>`;

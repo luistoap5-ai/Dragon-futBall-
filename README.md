@@ -78,3 +78,12 @@ HTML, CSS, JavaScript ES modules, IndexedDB, Canvas 2D y Service Worker para PWA
 - Se elimina la dependencia de la delegación de eventos para seleccionar equipos.
 - El club seleccionado se guarda en el estado del asistente, se resalta y habilita Continuar.
 - Service Worker actualizado a galactic-career-v6, con skipWaiting/clients.claim y eliminación de cachés anteriores para evitar que GitHub Pages siga sirviendo JavaScript antiguo.
+
+
+## v0.7 — sistema de retratos
+- La app consulta primero la API de imágenes de Dragon Ball Wiki Hispano (pageimages) en lotes, con redirecciones y miniaturas.
+- Se incorporan alias para nombres localizados y variantes comunes del roster.
+- Se mantiene Dragon Ball API como fuente secundaria cuando la wiki no ofrece miniatura.
+- Se elimina el avatar genérico de cara humana como fallback: los personajes sin imagen reciben una ilustración placeholder de guerrero anime original, claramente marcada como arte pendiente.
+- Se añade atribución visual a Dragon Ball Wiki cuando se muestra una imagen procedente de la wiki.
+- Caché y recursos versionados a v0.7.
