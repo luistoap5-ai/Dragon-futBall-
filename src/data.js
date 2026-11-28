@@ -538,7 +538,8 @@ const LEAGUE_TEAM_NAMES = {
  U11:['Tropas del Orgullo','Patrulla del Orgullo','Justicia de Vermoud','Orgullo Estelar','Once Guardianes','Centinelas de Kai','Vanguardia de la Justicia','Pride Nova','Orden Suprema','Escudo del Once','Fuerza de Vermoud','Legado del Orgullo'],
  U12:['Innovadores del Doce','Futuro United','Giin Galaxy','Ag Academy','Doceava Dimension','Horizonte Futuro','Nova Evolution','Vanguardia del Tiempo','Cosmos 12','Innovacion FC','Estrellas del Manana','Legado del Futuro','Vanguardia de Geene','Innovación de Iru','Futuro de Ugg','Constelación de Martinu']
 };
-const rosterKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const ROSTER_KEY_ALIASES={frieza:'freezer',krilin:'krillin',tien:'tenshinhan',dyspo:'dispo',pilina:'pirina',vegetto:'vegito',songoku:'goku',gokugt:'goku',daimagoku:'goku',songohan:'gohan',gohangt:'gohan',brolysuper:'broly',lordslug:'slug',android17:'android17',androide17:'android17',android18:'android18',androide18:'android18',tamagamiuno:'tamagami1',tamagaminumerouno:'tamagami1',tamagamidos:'tamagami2',tamagaminumerodos:'tamagami2',tamagamitres:'tamagami3',tamagaminumerotres:'tamagami3'};
+const rosterKey=value=>{const key=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');return ROSTER_KEY_ALIASES[key]||key;};
 const DIVINE_PLAYER_EXCLUSIONS = new Set([
  'zeno','zenodelfuturo','reydetodo','sumosacerdote','gransacerdote','grandpriest','daishinkan',
  'iwen','iwan','jerez','heles','mosco','mule','quitela','araq','champa','beerus','bills','liquier','liquiir','liquir','sidra','lou','roh','rhumou-shi','rhumoushi','rumoosh','rumsshi','vermoud','belmod','giin','geen','geene',
