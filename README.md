@@ -54,3 +54,11 @@ HTML, CSS, JavaScript ES modules, IndexedDB, Canvas 2D y Service Worker para PWA
 - Expanded the Dragon Ball character catalogue to 300+ names across original Dragon Ball, Z, Super, GT, Daima, films and related stories.
 - Squads now start with 22 named Dragon Ball characters and 3 generated prospects.
 - Transfer market includes the complete unique character catalogue and supports search/filtering.
+
+
+## Actualización v0.4 — selección de club y retratos
+- Selector de clubes reforzado: cada tarjeta tiene acción explícita, estado accesible `aria-pressed`, confirmación visible y selección conservada al avanzar.
+- La lista muestra los 20 clubes de la división elegida sin ocultarlos detrás de una caja de altura fija.
+- Cada planeta incluido en los datos genera 60 clubes (20 por división); en la selección se muestran los 20 de la división elegida.
+- Los retratos disponibles en la API se muestran cuando existe coincidencia. Para el resto se genera un retrato ilustrado original de reserva; no debe confundirse con una imagen oficial ni con una representación canónica exacta.
+- El catálogo sigue siendo una selección amplia, no una lista exhaustiva de absolutamente todos los personajes publicados.

@@ -86,3 +86,19 @@
 .market-list{max-height:calc(100vh - 280px);overflow:auto;padding-right:5px;display:grid;gap:7px}
 .market-row .portrait{width:42px;height:42px;flex:0 0 42px;border-radius:10px}
 @media(max-width:650px){.market-row{gap:7px;padding:8px}.market-row>span{min-width:60px}.market-row .portrait{width:34px;height:34px;flex-basis:34px}}
+
+/* GALACTIC CAREER v0.4 — selección accesible y retratos */
+.club-grid{max-height:none;min-height:180px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));overflow:visible;padding:4px 2px 12px}
+.club-option{min-height:66px;transition:border-color .16s,background .16s,transform .16s;cursor:pointer;position:relative}
+.club-option:hover{border-color:rgba(91,227,244,.65);transform:translateY(-1px)}
+.club-option.selected{border:2px solid var(--cyan);background:linear-gradient(110deg,rgba(43,160,193,.25),rgba(22,39,65,.95));box-shadow:0 0 0 2px rgba(91,227,244,.12),0 0 22px rgba(91,227,244,.12)}
+.club-option.selected:after{content:'✓';position:absolute;right:9px;top:7px;color:var(--green);font-weight:900}
+.team-count{margin-left:8px;color:var(--gold)}
+.selected-club-banner{display:grid;gap:5px;margin-top:14px;padding:14px 16px;border:1px solid rgba(91,227,244,.35);border-radius:6px;background:linear-gradient(100deg,rgba(32,116,143,.17),rgba(17,25,45,.9))}
+.selected-club-banner b{font-size:9px;letter-spacing:1.6px;color:var(--cyan)}
+.selected-club-banner span{font:800 22px var(--display);color:#fff}
+.selected-club-banner small{font-size:10px;color:var(--muted)}
+.portrait{overflow:hidden;position:relative;background:#17233b}
+.portrait img{display:block;width:100%;height:100%;object-fit:cover}
+.portrait.generated-portrait img{filter:saturate(1.12)}
+@media(max-width:720px){.club-grid{grid-template-columns:1fr}.picker-filter{align-items:flex-start;gap:10px;flex-direction:column}.club-option{min-height:70px}}
