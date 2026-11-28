@@ -71,3 +71,10 @@ HTML, CSS, JavaScript ES modules, IndexedDB, Canvas 2D y Service Worker para PWA
 - Validación adicional antes de crear la carrera.
 - Mejoras de accesibilidad y diseño adaptable.
 - El catálogo de personajes sigue siendo ampliable y no se presenta como exhaustivo.
+
+
+## v0.6 — hotfix de selección y caché
+- Cada tarjeta de club recibe un listener de clic directo.
+- Se elimina la dependencia de la delegación de eventos para seleccionar equipos.
+- El club seleccionado se guarda en el estado del asistente, se resalta y habilita Continuar.
+- Service Worker actualizado a galactic-career-v6, con skipWaiting/clients.claim y eliminación de cachés anteriores para evitar que GitHub Pages siga sirviendo JavaScript antiguo.

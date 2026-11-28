@@ -57,30 +57,36 @@ function wireClubs(){
  const grid=$('#club-grid');
  if(!grid)return;
  const division=+($('#division-filter')?.value||1);
- const visibleClubs=generateUniverseClubs(state.universe).filter(c=>c.planet===state.planet&&c.division===division);
- const clubById=new Map(visibleClubs.map(c=>[String(c.id),c]));
- grid.querySelectorAll('button[data-club]').forEach(b=>{
-  b.type='button';
-  b.setAttribute('aria-pressed',String(state.club?.id)===String(b.dataset.club)?'true':'false');
-  b.classList.toggle('selected',String(state.club?.id)===String(b.dataset.club));
+ const clubs=generateUniverseClubs(state.universe);
+ grid.querySelectorAll('button[data-club]').forEach(button=>{
+  button.type='button';
+  button.disabled=false;
+  button.style.pointerEvents='auto';
+  button.setAttribute('aria-pressed',String(state.club?.id)===String(button.dataset.club)?'true':'false');
+  button.classList.toggle('selected',String(state.club?.id)===String(button.dataset.club));
+  // Listener directo en cada tarjeta: no depende de bubbling ni de delegación.
+  button.addEventListener('click',function selectClub(event){
+   event.preventDefault();
+   event.stopPropagation();
+   const club=clubs.find(c=>String(c.id)===String(button.dataset.club)
+     && c.planet===state.planet && c.division===division);
+   if(!club){
+    toast('No se ha podido identificar este equipo. Recarga la página y vuelve a probar.');
+    return;
+   }
+   state.club=club;
+   grid.querySelectorAll('button[data-club]').forEach(card=>{
+    const selected=String(card.dataset.club)===String(club.id);
+    card.classList.toggle('selected',selected);
+    card.setAttribute('aria-pressed',selected?'true':'false');
+   });
+   const banner=$('#selected-club-banner');
+   if(banner)banner.innerHTML=`<b>✓ CLUB SELECCIONADO</b><span>${safe(club.name)}</span><small>${safe(club.planet)} · División ${club.division} · Reputación ${club.reputation}</small>`;
+   const nextButton=$('#next');
+   if(nextButton)nextButton.disabled=false;
+   toast(`✓ ${club.name} seleccionado`);
+  },{once:true});
  });
- grid.onclick=e=>{
-  const button=e.target.closest('button[data-club]');
-  if(!button||!grid.contains(button))return;
-  e.preventDefault();
-  const club=clubById.get(String(button.dataset.club));
-  if(!club){toast('No se ha podido cargar este club. Cambia de división y vuelve a intentarlo.');return;}
-  state.club=club;
-  grid.querySelectorAll('button[data-club]').forEach(x=>{
-   const selected=String(x.dataset.club)===String(club.id);
-   x.classList.toggle('selected',selected);
-   x.setAttribute('aria-pressed',selected?'true':'false');
-  });
-  const banner=$('#selected-club-banner');
-  if(banner)banner.innerHTML=`<b>✓ CLUB SELECCIONADO</b><span>${safe(club.name)}</span><small>${safe(club.planet)} · División ${club.division} · Reputación ${club.reputation}</small>`;
-  const nextButton=$('#next');if(nextButton)nextButton.disabled=false;
-  toast(`${club.name} seleccionado`);
- };
 }
 function next(){if(step===1){if(state.managerType==='create'){state.managerName=$('#manager-name').value.trim();if(!state.managerName){toast('Escribe el nombre del entrenador.');return;}state.managerRace=$('#manager-race').value;state.managerAge=+$('#manager-age').value;}else{state.managerName=$('#manager-character').value;state.managerRace='Saiyan';}}
 if(step===2){if(state.clubMode==='existing'&&!state.club){toast('Selecciona un equipo pulsando su tarjeta antes de continuar.');return;}if(state.clubMode==='create'){const planet=$('#custom-planet').value.trim(),name=$('#custom-club').value.trim();if(!planet||!name){toast('Escribe el nombre del planeta y del club.');return;}state.club={id:'custom-'+Date.now(),name,planet,universeId:state.universe,division:3,reputation:35,budget:7000000,fans:8000,stadium:'Estadio '+planet,capacity:16000,colors:['#55d8ff','#f2c56a'],philosophy:$('#custom-philosophy').value,customRace:$('#custom-race').value};}}
