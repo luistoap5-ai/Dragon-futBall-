@@ -554,7 +554,7 @@ function buildUniverseLeagueTeams(universeId){
  const source=[...new Set([...CHARACTERS,...base.flatMap(t=>t.players||[])])].filter(name=>!DIVINE_PLAYER_EXCLUSIONS.has(rosterKey(name)));
  const offset=(universeIndex*19)%source.length;
  const pool=[...source.slice(offset),...source.slice(0,offset)];
- const used=new Set(),counts={1:base.filter(t=>t.division===1).length,2:base.filter(t=>t.division===2).length};
+ const used=new Set(),reservedOriginal=new Set(base.flatMap(t=>t.players||[]).map(rosterKey)),counts={1:base.filter(t=>t.division===1).length,2:base.filter(t=>t.division===2).length};
  const teams=[];
  for(let i=0;i<12;i++){
   const original=base[i];
@@ -565,7 +565,7 @@ function buildUniverseLeagueTeams(universeId){
   let cursor=0;
   while(players.length<18&&cursor<pool.length){
    const name=pool[cursor++],key=rosterKey(name);
-   if(key&&!used.has(key)&&!DIVINE_PLAYER_EXCLUSIONS.has(key)){players.push(name);used.add(key);}
+   if(key&&!used.has(key)&&!reservedOriginal.has(key)&&!DIVINE_PLAYER_EXCLUSIONS.has(key)){players.push(name);used.add(key);}
   }
   teams.push({
    id:universeId+'-canon-'+(i+1),
