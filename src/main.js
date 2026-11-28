@@ -487,7 +487,7 @@ function buildMarketCatalogue(){
   if(!affiliation.has(name))affiliation.set(name,{universeId,planet:PLANETS.some(p=>p.name===team.planet)?team.planet:''});
  })));
  // La base del mercado parte de los personajes canon que ya tienen ficha deportiva en los clubes.
- UNIVERSES.forEach(u=>{for(const name of [u.kaioshin,u.destroyer,u.angel])if(!affiliation.has(name))affiliation.set(name,{universeId:u.id,planet:'Mundo Sagrado'});});[DIVINE_AUTHORITIES.supreme,...DIVINE_AUTHORITIES.rulers].forEach(name=>{if(!affiliation.has(name))affiliation.set(name,{universeId:'U7',planet:'Mundo de los Dioses'});});const names=[...new Set([...CHARACTERS,...affiliation.keys()])];
+ UNIVERSES.forEach(u=>{for(const name of [u.kaioshin,u.destroyer,u.angel])if(!affiliation.has(name))affiliation.set(name,{universeId:u.id,planet:'Mundo Sagrado'});});[DIVINE_AUTHORITIES.supreme,...DIVINE_AUTHORITIES.rulers].forEach(name=>{if(!affiliation.has(name))affiliation.set(name,{universeId:'U7',planet:'Mundo de los Dioses'});});const names=[...new Set([...CHARACTERS.filter(isPlayableCharacter),...affiliation.keys()].filter(isPlayableCharacter))];
  marketPlayers=names.map((name,i)=>{
   const origin=affiliation.get(name)||{universeId:'U7',planet:'Planeta desconocido'},p=makePlayer(name,713+i*819,i);
   p.id=`market-${slug(name)}`;p.value=Math.round((p.rating*p.rating*950)/1000)*1000;
