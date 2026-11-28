@@ -1,23 +1,17 @@
-# DRAGON BALL: GALACTIC CAREER — v1.0
+# DRAGON BALL: GALACTIC CAREER v1.1
 
-Fan-made juego de gestión futbolística ambientado en Dragon Ball. No oficial ni afiliado a los titulares de la franquicia.
+Actualización centrada en interfaz de modo carrera, cartas por rareza y gestión del once.
 
-## Novedades v1.0
-- Plantilla con once titular sobre el campo y suplentes seleccionables. Abre la ficha de cualquier suplente y pulsa **Añadir al 11 titular** para intercambiarlo con un jugador de la misma posición (o con el último puesto disponible).
-- Fichas de jugador con atributos, potencial, contrato y transformaciones.
-- Calendario mensual en cuadrícula real, con navegación entre meses, fecha actual, jornadas y acceso al partido desde el evento.
-- Mercado de fichajes rediseñado con filtros, valores estimados y ventana de oferta/negociación.
-- Carga de retratos por lotes desde Dragon Ball Wiki Hispano, búsqueda secundaria y Dragon Ball API, con caché local para evitar repetir consultas.
-- Nueva versión de caché del service worker para que GitHub Pages actualice los archivos.
-
-## Imágenes
-La aplicación intenta resolver los retratos desde las fuentes remotas en el navegador. La disponibilidad depende de que las APIs externas permitan la consulta CORS y de que cada personaje tenga una imagen asociada. Si la fuente no proporciona un retrato o bloquea la petición, se muestra una ficha de ausencia clara en lugar de una cara genérica. Por tanto, no se puede prometer que el 100% de imágenes remotas carguen en todos los navegadores.
+## Cambios
+- Valoraciones OVR más coherentes con el nivel de poder relativo de los personajes canon.
+- Rarezas: ORO (80–99), PLATA (65–79), BRONCE (40–64). Son categorías del juego, no estadísticas oficiales de Dragon Ball.
+- Once titular persistente mediante IDs, selección de jugador y sustitución automática por posición (o por la media más baja si no hay coincidencia).
+- Permite dejar posiciones vacías cuando el club no tiene suficientes personajes; no inventa jugadores.
+- Interfaz renovada: navegación, paneles, cartas, pitch, mercado y calendario.
+- Caché del service worker actualizada a v1.1.
 
 ## Instalación
-1. Descomprime el ZIP.
-2. Sube el contenido de `galactic-career/` a la raíz del repositorio de GitHub Pages (o sustituye los archivos anteriores).
-3. Espera a que Pages publique los cambios.
-4. Haz una recarga completa (Ctrl+F5). Si la app conserva recursos antiguos, cierra y vuelve a abrir la pestaña para que se active el nuevo service worker.
+Sustituye el contenido de tu repositorio GitHub Pages por esta carpeta y recarga con Ctrl+F5.
 
-## Guardado
-Las carreras se guardan en IndexedDB del navegador. Exporta una copia desde **Gestión de datos** antes de cambiar de dispositivo o borrar datos del navegador.
+## Imágenes
+La carga de retratos sigue consultando Dragon Ball Wiki Hispano y Dragon Ball API en tiempo de ejecución. La disponibilidad depende de CORS y de que los proveedores mantengan sus endpoints; esta versión no incluye un paquete local completo de retratos, por lo que no se puede afirmar que todas las imágenes pendientes estén resueltas.
