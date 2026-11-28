@@ -637,7 +637,7 @@ addEvolutions('Vegeta Jr.',['Vegeta Jr. Super Saiyan']);
 addEvolutions('Cooler',['Metal Cooler']);
 addEvolutions('Bojack',['Bojack 100% de poder']);
 addEvolutions('Janemba',['Janemba Super']);
-addEvolutions('Hildegarn',['Hildegarn Forma Final']);
+addEvolutions('Hirudegarn',['Hildegarn Forma Final']);
 addEvolutions('Turles',['Turles Great Ape']);
 CHARACTER_EVOLUTIONS.Goten=(CHARACTER_EVOLUTIONS.Goten||[]).filter(name=>!['Gotenks','Gotenks Super Saiyan 3'].includes(name));
 const FORM_SAGAS={
@@ -657,8 +657,8 @@ const FORM_SAGAS={
 };
 const sagaForForm=name=>FORM_SAGAS[name]||'Otras películas y continuidades';
 export const CHARACTER_FORMS = Object.entries(CHARACTER_EVOLUTIONS).flatMap(([base,forms])=>forms.map((name,index)=>({base,name,form:index+1,saga:sagaForForm(name)})));
-CHARACTERS.splice(0,CHARACTERS.length,...CHARACTERS.filter(name=>!['moro','granolah','baby vegeta'].includes(String(name).toLowerCase())));
-CHARACTERS.push(...['Gotenks','Hyper Meta-Rilldo','Eis Shenron','Oceanus Shenron','Rage Shenron','Naturon Shenron'].filter(name=>!CHARACTERS.includes(name)),...CHARACTER_FORMS.map(x=>x.name));
+CHARACTERS.splice(0,CHARACTERS.length,...CHARACTERS.filter(name=>!['baby vegeta'].includes(String(name).toLowerCase())));
+CHARACTERS.push(...['Gotenks','Boo','Broly (Z)','Hyper Meta-Rilldo','Eis Shenron','Oceanus Shenron','Rage Shenron','Naturon Shenron'].filter(name=>!CHARACTERS.includes(name)),...CHARACTER_FORMS.map(x=>x.name));
 const FORM_OVR = {
  'goku super saiyan 1':91,'goku super saiyan 2':93,'goku super saiyan 3':94,'goku super saiyan 4':96,'goku super saiyan god':96,'goku super saiyan blue':98,'goku ultra instinto':99,
  'vegeta super saiyan':90,'vegeta super saiyan 2':93,'vegeta majin':94,'vegeta super saiyan god':95,'vegeta super saiyan blue':97,'vegeta blue evolution':98,'vegeta ultra ego':99,'vegeta super saiyan 4':96,
