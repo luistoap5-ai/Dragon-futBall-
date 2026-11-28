@@ -1,8 +1,11 @@
-# DRAGON BALL: GALACTIC CAREER v1.3
+# DRAGON BALL: GALACTIC CAREER v1.4
 
 Actualización del centro de transferencias para acercarlo al mercado de EA SPORTS FC.
 
 ## Cambios de esta versión
+- Reconstrucción integral de las plantillas al abrir una carrera guardada: se generan de nuevo los 18 jugadores desde el catálogo actual, sin arrastrar atributos, estadísticas individuales, titulares ni jugadores archivados.
+- Se conserva el progreso general de cada carrera (temporada, resultados, calendario, presupuesto, club y competiciones), pero se reinician los historiales individuales de plantilla.
+- Caché de retratos renovada para volver a resolver las imágenes desde las fuentes actuales.
 - Enciclopedia ampliada con evoluciones de Dragon Ball Z, GT y Super, clasificadas por saga/continuidad.
 - Valoraciones OVR explícitas por transformación (35–99) para evitar incrementos automáticos incoherentes; no son cifras oficiales.
 - Retratos de formas: búsqueda de imagen de la transformación exacta mediante Dragon Ball API y Dragon Ball Wiki; una forma nunca hereda el retrato del estado base.
