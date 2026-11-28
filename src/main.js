@@ -396,9 +396,9 @@ function wireSquadDrag(){
  view.addEventListener('pointerdown',e=>{
   const source=e.target.closest('.pitch-player[data-player],.bench-player[data-player],.player-card[data-player]');
   if(!source||e.button!==0||!e.isPrimary)return;
-  drag={id:source.dataset.player,x:e.clientX,y:e.clientY,started:false,source};
+  drag={id:source.dataset.player,x:e.clientX,y:e.clientY,started:false,source,pointerId:e.pointerId};try{source.setPointerCapture(e.pointerId);}catch{}
  },{passive:true});
- document.addEventListener('pointermove',e=>{
+ view.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pointerId)return;
   if(!drag)return;
   if(!drag.started&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
   if(!drag.started){
@@ -410,8 +410,8 @@ function wireSquadDrag(){
   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.pitch-player[data-slot]');
   if(target!==over){clearTarget();over=target;if(over)over.classList.add('drag-over');}
  },{passive:true});
- document.addEventListener('pointerup',async e=>{
-  if(!drag)return;
+ view.addEventListener('pointerup',async e=>{
+  if(!drag||e.pointerId!==drag.pointerId)return;
   const current=drag,target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.pitch-player[data-slot]');
   if(current.started){
    dragJustEnded=true;current.source.classList.remove('is-dragging');clearTarget();document.body.classList.remove('squad-dragging');ghost?.remove();ghost=null;
@@ -419,6 +419,7 @@ function wireSquadDrag(){
   }
   drag=null;
  },{passive:true});
+ view.addEventListener('pointercancel',e=>{if(!drag||e.pointerId!==drag.pointerId)return;drag.source.classList.remove('is-dragging');clearTarget();document.body.classList.remove('squad-dragging');ghost?.remove();ghost=null;drag=null;},{passive:true});
  view.addEventListener('click',e=>{
   if(dragJustEnded){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();dragJustEnded=false;}
  },true);
