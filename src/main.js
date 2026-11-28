@@ -60,6 +60,37 @@ async function resolveCharacterPortrait(name){
  }
  return '';
 }
+async function resolveCharacterWikiDescription(name,modal){
+ const form=CHARACTER_FORMS.find(item=>normalizeCharacterName(item.name)===normalizeCharacterName(name));
+ const base=form?.base||name;
+ const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
+ const terms=form?[name,base]:[name];
+ for(const lang of ['es','en']){
+  for(const term of terms){
+   try{
+    const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent('"'+term+'"')+'&gsrnamespace=0&gsrlimit=8&prop=pageimages|extracts&piprop=thumbnail&pithumbsize=900&exintro=1&explaintext=1&exchars=1400';
+    const response=await fetch(url,{headers:{Accept:'application/json'}});
+    if(!response.ok)continue;
+    const pages=Object.values((await response.json())?.query?.pages||{});
+    const key=normalizeCharacterName(term);
+    const candidates=pages.map(page=>({page,title:normalizeCharacterName(page.title)}))
+     .map(item=>({...item,score:item.title===key?1000:item.title==='son'+key?950:item.title.startsWith(key+'dragonball')?900:item.title.startsWith(key)?800:item.title.includes(key)&&key.length>=7?600:0}))
+     .filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
+    const page=candidates[0]?.page;
+    if(!page)continue;
+    if(page.thumbnail?.source&&!characterArtUrl(name))cacheCharacterArt(name,page.thumbnail.source);
+    if(page.extract){
+     const description=form&&term===base?'Transformación de '+base+'. '+page.extract:page.extract;
+     characterLore[normalizeCharacterName(name)]={...(characterLore[normalizeCharacterName(name)]||{}),description};
+     try{localStorage.setItem(LORE_CACHE_KEY,JSON.stringify(characterLore));}catch{}
+     if(modal?.isConnected)modal.querySelector('[data-dossier-description]').textContent=description;
+     return description;
+    }
+   }catch{}
+  }
+ }
+ return '';
+}
 const CHARACTER_ALIASES={
  'goku':'Son Goku','son goku':'Son Goku','daima goku':'Son Goku','goku (gt)':'Son Goku',
  'vegeta':'Vegeta','daima vegeta':'Vegeta','vegeta (gt)':'Vegeta',
@@ -863,6 +894,7 @@ function showCodexCharacter(name){
   if(needsPortrait)resolveCharacterPortrait(name).then(()=>{
    if(modal.isConnected){const image=characterArtUrl(name);if(image)modal.querySelector('[data-dossier-portrait]').innerHTML=portraitHTML({name},true);}
   });
+  if(!lore.description)resolveCharacterWikiDescription(name,modal);
  }
 }
 function showPlayer(id){const p=active.roster.find(x=>x.id===id);if(!p)return;const modal=document.createElement('div');modal.className='modal-backdrop';modal.innerHTML=`<div class="player-modal"><button class="modal-close">✕</button><div class="player-modal-art" style="--player-hue:${(p.rating*4)%360}">${portraitHTML(p,true)}<div><small>${p.position} · ${p.race}</small><h2>${safe(p.name)}</h2><strong class="modal-ovr ${p.tier?.toLowerCase()||'bronze'}">${p.rating}<small>${p.tier||'BRONCE'}</small></strong></div></div><div class="player-modal-body"><div class="player-meta"><span>EDAD<b>${p.age}</b></span><span>POTENCIAL<b>${p.potential}</b></span><span>VALOR<b>${money(p.value)}</b></span><span>CONTRATO<b>${p.contract} años</b></span></div><h3>Atributos futbolísticos</h3>${[['Ritmo',p.pace],['Tiro',p.shooting],['Pase',p.passing],['Regate',p.dribbling],['Defensa',p.defending],['Físico',p.physical],['Resistencia',p.stamina],['Control de Ki',p.ki]].map(([n,val])=>`<div class="attribute"><span>${n}</span><div><i style="width:${val}%"></i></div><b>${val}</b></div>`).join('')}<h3>Transformaciones</h3><div class="tag-list">${(Array.isArray(p.transformations)?p.transformations:[]).map(t=>`<span>${safe(t)}</span>`).join('')}</div><h3>Gestión de plantilla</h3><div class="player-actions"><button class="btn secondary" id="toggle-starter">${(active.starterIds||active.roster.slice(0,11).map(x=>x.id)).includes(p.id)?'Mandar al banquillo':'Añadir al 11 titular'}</button><button class="btn ghost" id="close-player">CERRAR</button></div></div></div>`;document.body.append(modal);modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.querySelector('#close-player').onclick=()=>modal.remove();modal.querySelector('#toggle-starter').onclick=()=>{const roster=active.roster||[];if(!Array.isArray(active.starterIds))active.starterIds=roster.slice(0,11).map(x=>x.id);const ids=active.starterIds.slice();while(ids.length<11)ids.push(null);const isStarter=ids.includes(p.id);if(isStarter){ids[ids.indexOf(p.id)]=null;active.starterIds=ids;}else{const empty=ids.findIndex(id=>!id);if(empty>=0){ids[empty]=p.id;active.starterIds=ids;}else{const same=ids.map(id=>roster.find(x=>x.id===id)).filter(Boolean);const replace=same.find(x=>x.position===p.position)||same.slice().sort((a,b)=>(a.rating||0)-(b.rating||0))[0];active.starterIds=ids.map(id=>id===replace?.id?p.id:id);}}putCareer(active).then(()=>{modal.remove();renderView();toast(isStarter?'Jugador enviado al banquillo.':'¡Jugador incorporado al once!');});};modal.onclick=e=>{if(e.target===modal)modal.remove();};}
