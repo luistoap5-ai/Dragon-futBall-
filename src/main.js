@@ -73,7 +73,7 @@ function loadCharacterArt(){
   }catch{}
  };
  (async()=>{
-  for(const lang of ['es','en']){for(let i=0;i<names.length;i+=18){try{await resolveTitles(lang,names.slice(i,i+18));}catch{}}persist();}
+  for(const lang of ['es','en']){for(let i=0;i<names.length;i+=40){try{await resolveTitles(lang,names.slice(i,i+40));}catch{}persist();if(i===0&&tab==='divine')renderView();}persist();}
   await resolveDragonApi();persist();
   const divineNames=[DIVINE_AUTHORITIES.supreme,...DIVINE_AUTHORITIES.rulers,...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel])];
   for(const lang of ['es','en']){const missingDivine=divineNames.filter(name=>!characterArt[normalizeCharacterName(name)]);for(let i=0;i<missingDivine.length;i+=3)await Promise.all(missingDivine.slice(i,i+3).map(name=>resolveGalleryImage(lang,name)));persist();}
@@ -109,7 +109,7 @@ if(step===2){
 }
 if(step===2){const nextButton=$('#next');if(nextButton)nextButton.disabled=(state.clubMode==='existing'&&!state.club);}
  if(step===3){pane.innerHTML=`<div class="difficulty-grid">${[['sport','Dificultad deportiva','Rivales y resultados'],['economy','Economía','Ingresos y gastos'],['market','Mercado','Precios y negociaciones'],['injuries','Lesiones','Frecuencia y gravedad'],['development','Desarrollo','Evolución de jugadores'],['ai','IA de clubes','Decisiones de equipos rivales']].map(([k,t,d])=>`<label class="range-card"><span><b>${t}</b><small>${d}</small></span><output id="out-${k}">${state.difficulty[k]}</output><input data-diff="${k}" type="range" min="0" max="100" value="${state.difficulty[k]}" /></label>`).join('')}</div><div class="note-card">Las opciones se podrán modificar desde una nueva carrera. La simulación usará estos valores como multiplicadores, no como garantías de resultados.</div>`;pane.querySelectorAll('[data-diff]').forEach(inp=>inp.oninput=()=>{state.difficulty[inp.dataset.diff]=+inp.value;$('#out-'+inp.dataset.diff).textContent=inp.value;});}}
-function clubCard(c){return `<button type="button" class="club-option ${state.club?.id===c.id?'selected':''}" data-club="${safe(c.id)}" aria-pressed="${state.club?.id===c.id?'true':'false'}"><span class="club-crest">${safe(c.name.split(' ').map(x=>x[0]).slice(0,3).join(''))}</span><span><b>${safe(c.name)}</b><small>${safe(c.planet)} · División ${c.division}</small></span><strong>${c.reputation}</strong></button>`;}
+function clubCard(c){return `<button type="button" class="club-option ${state.club?.id===c.id?'selected':''}" data-club="${safe(c.id)}" aria-pressed="${state.club?.id===c.id?'true':'false'}"><span class="club-crest">${safe(c.name.split(' ').map(x=>x[0]).slice(0,3).join(''))}</span><span><b>${safe(c.name)}</b><small>${c.players.length} jugadores · ${safe(c.planet)} · División ${c.division}</small></span><strong>${c.reputation}</strong></button>`;}
 function wireClubs(){
  const grid=$('#club-grid');
  if(!grid)return;
