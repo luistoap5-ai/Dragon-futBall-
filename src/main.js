@@ -199,7 +199,7 @@ function startUniverseCup(){
  if(!participants.some(x=>x.club===active.club.name))participants.push({club:active.club.name,planet:active.club.planet,power:active.club.reputation});
  let pool=participants.slice(),rng=seeded(active.season*7717+active.played*101+participants.length*37),results=[],roundNo=1,eliminated=[];
  while(pool.length>1){
-  const next=[];for(let i=0;i<pool.length;i+=2){if(!pool[i+1]){next.push(pool[i]);continue;}const match=simulateTournamentMatch(pool[i],pool[i+1],rng,'Ronda '+roundNo);results.push(match);eliminated.push(match.loser);next.push(pool[i].club===match.winner?pool[i]:pool[i+1]);}pool=next;roundNo++;
+  const next=[];for(let i=0;i<pool.length;i+=2){if(!pool[i+1]){next.push(pool[i]);continue;}const match=simulateTournamentMatch(pool[i],pool[i+1],rng,'Ronda '+roundNo);results.push(match);const winner=pool[i].club===match.winner?pool[i]:pool[i+1],loser=pool[i].club===match.loser?pool[i]:pool[i+1];eliminated.push(loser);next.push(winner);}pool=next;roundNo++;
  }
  const ranking=[pool[0],...eliminated.reverse()].map((t,i)=>({club:t.club,planet:t.planet,clubId:t.club===active.club.name?active.club.id:t.club,pj:0,w:i===0?1:0,d:0,l:i===0?0:1,gf:0,gc:0,pts:i===0?3:0}));
  active.tournaments=active.tournaments||{};active.tournaments.universeCup={name:'Copa del Universo',status:'Finalizada',participants,results,ranking,winner:pool[0]?.club||'Sin campeón',season:active.season};
