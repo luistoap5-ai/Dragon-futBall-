@@ -606,7 +606,7 @@ const POWER_OVR={
  'mojito':97,
  'kus':97,
  'marcarita':98,
- 'martinu':97,
+ 'martinu':97,'araq':90,'vermoud':95,'rhumou-shi':92,'rhumoushi':92,'liquier':91,'liquiir':91,
  'goku':96,
  'vegeta':95,
  'freezer':96,
@@ -732,7 +732,7 @@ const CHARACTER_POSITION_MAP=Object.fromEntries(Object.entries(POSITION_GROUPS).
 const DIVINE_POSITION_MAP={
  'Goku':'DC','Vegeta':'DC','Freezer':'DC','Frieza':'DC','Jiren':'DC','Broly':'DC',
  'Sumo Sacerdote':'MCO','Zeno':'DC','Zeno del Futuro':'DC',
- 'Iwen':'DC','Jerez':'EI','Mosco':'DC','Quitela':'ED','Arak':'DC','Champa':'DC','Beerus':'DC','Liquiir':'EI','Sidra':'DC','Belmod':'DC','Rumsshi':'DC','Geene':'DC',
+ 'Iwen':'DC','Araq':'DC','Vermoud':'DC','Rhumou-shi':'DC','Liquier':'EI','Jerez':'EI','Mosco':'DC','Quitela':'ED','Arak':'DC','Champa':'DC','Beerus':'DC','Liquiir':'EI','Sidra':'DC','Belmod':'DC','Rumsshi':'DC','Geene':'DC',
  'Anat':'MCO','Perú':'MCO','Ea':'MCO','Kur':'MCO','Ogma':'MC','Huwa':'MC','Shin':'MCO','Ill':'MC','Lou':'MCO','Gowas':'MCO','Kai':'MC','Ugg':'MCO',
  'Awamo':'ED','Sour':'EI','Camparli':'ED','Conic':'EI','Cucatail':'ED','Vados':'ED','Whis':'EI','Korn':'ED','Mojito':'EI','Kus':'ED','Marcarita':'EI','Martinu':'ED'
 };
