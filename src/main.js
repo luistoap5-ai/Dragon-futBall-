@@ -45,7 +45,7 @@ async function resolveCharacterPortrait(name){
  const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
  const key=normalizeCharacterName(name);
  if(form){
-  const aliases=FORM_ART_ALIASES[String(name||'').toLowerCase()]||[];
+  const aliases=[];
   const terms=[name,...aliases];
   const strictKeys=[...new Set(terms.map(term=>normalizeCharacterName(term).replace(/^(son|adult|future|kid)/,'' )).filter(Boolean))];
   for(const lang of ['es','en']){
