@@ -290,8 +290,10 @@ function loadCharacterArt(){
   }catch(error){console.warn('No se pudieron cargar todos los datos de Dragon Ball API',error);}
  };
  (async()=>{
-  for(const lang of ['es','en']){for(let i=0;i<names.length;i+=40){try{await resolveTitles(lang,names.slice(i,i+40));}catch{}persist();if(i===0&&tab==='divine')renderView();}persist();}
+  // Load the dedicated character and transformation image catalog first; Wiki fallbacks continue afterwards.
   await resolveDragonApi();persist();
+  if(tab==='codex'||tab==='divine')renderView();
+  for(const lang of ['es','en']){for(let i=0;i<names.length;i+=40){try{await resolveTitles(lang,names.slice(i,i+40));}catch{}persist();if(i===0&&tab==='divine')renderView();}persist();}
   await resolveCharacterListArt();persist();
   const divineNames=[DIVINE_AUTHORITIES.supreme,...DIVINE_AUTHORITIES.rulers,...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel])];
   for(const lang of ['es','en']){const missingDivine=divineNames.filter(name=>!characterArt[normalizeCharacterName(name)]);for(let i=0;i<missingDivine.length;i+=3)await Promise.all(missingDivine.slice(i,i+3).map(name=>resolveGalleryImage(lang,name)));persist();}
