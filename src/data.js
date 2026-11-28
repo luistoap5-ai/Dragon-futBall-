@@ -544,7 +544,7 @@ const DIVINE_PLAYER_EXCLUSIONS = new Set([
  'iwen','iwan','jerez','heles','mosco','mule','quitela','araq','champa','beerus','bills','liquiir','liquir','sidra','rumoosh','rumsshi','rhumoushi','vermoud','belmod','giin','geen','geene',
  'anato','anat','peru','ea','kur','kuru','ogma','fuwa','shin','iru','ill','lou','roh','gowasu','gowas','khai','ugg','ag',
  'awamo','sour','camparri','camparli','campahri','conic','cucatail','vados','whis','korn','mojito','kus','marcarita','martinu',
- 'dende','guru','bulma','drbrief','panchy','pilaf','mai','shu','puar','oolong',
+ 'dende','guru','bulma','drbrief','panchy','pilaf','mai','shu','puar','oolong','heeters',
  ...DIVINE_AUTHORITIES.rulers.map(rosterKey),rosterKey(DIVINE_AUTHORITIES.supreme),...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel].map(rosterKey))
 ]);
 function buildUniverseLeagueTeams(universeId){
@@ -578,14 +578,14 @@ function buildUniverseLeagueTeams(universeId){
    stadium:'Estadio '+(original?.planet||('Universo '+(universeIndex+1))),
    capacity:division===1?52000:26000,
    philosophy:['Posesión','Contraataque','Presión alta','Juego directo','Ataque por bandas','Control del Ki'][i%6],
-   canon:true
+   canon:false,rosterCanon:true
   });
  }
  return teams;
 }
 export function generateUniverseClubs(universeId){
  const teams=buildUniverseLeagueTeams(universeId);
- return teams.map((t,i)=>({...t,universeId,colors:[UNIVERSES.find(u=>u.id===universeId)?.accent||'#55d8ff','#f3f5ff'],isGenerated:i>=((UNIVERSE_TEAMS[universeId]||[]).length),canon:true,players:t.players.slice()}));
+ return teams.map((t,i)=>({...t,universeId,colors:[UNIVERSES.find(u=>u.id===universeId)?.accent||'#55d8ff','#f3f5ff'],isGenerated:i>=((UNIVERSE_TEAMS[universeId]||[]).length),canon:false,rosterCanon:true,players:t.players.slice()}));
 }
 const CHARACTER_POSITION_MAP = {
  goku:'DC',songoku:'DC',vegeta:'DC',gohan:'MCO',songohan:'MCO',piccolo:'DFC',trunks:'MC',goten:'EI',
