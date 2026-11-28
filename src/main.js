@@ -1,8 +1,8 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=1.9.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.0.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},calendarMonth=null,marketPlayers=[],competitionSelection='overview';
-const ART_CACHE_KEY='galactic-career-art-v19';
+const ART_CACHE_KEY='galactic-career-art-v20';
 try{characterArt=JSON.parse(localStorage.getItem(ART_CACHE_KEY)||'{}')||{};}catch{}
 const money=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n||0);
 const dateFmt=d=>new Date(d).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});
@@ -37,8 +37,52 @@ function loadCharacterArt(){
  const persist=()=>{try{localStorage.setItem(ART_CACHE_KEY,JSON.stringify(characterArt));}catch{}};
  const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
  const pages=data=>Object.values(data?.query?.pages||{});
- const variants=name=>{const key=String(name||'').toLowerCase(),extra=({'sumo sacerdote':['gran sacerdote','grand priest','daishinkan'],'gran sacerdote':['sumo sacerdote','grand priest','daishinkan'],'grand priest':['sumo sacerdote','gran sacerdote','daishinkan'],'daishinkan':['sumo sacerdote','gran sacerdote','grand priest'],'shin':['supreme kai','kaio shin'],'supreme kai':['shin','kaio shin'],'bills':['beerus'],'beerus':['bills'],'cus':['kusu','angel cus'],'kusu':['cus','angel cus'],'gran sacerdote':['sumo sacerdote','grand priest','daishinkan'],'sumo sacerdote':['gran sacerdote','grand priest','daishinkan'],'grand priest':['sumo sacerdote','gran sacerdote','daishinkan'],'daishinkan':['sumo sacerdote','gran sacerdote','grand priest'],'zeno':['rey de todo','zeno sama'],'zeno del futuro':['rey de todo del futuro alternativo','zeno futuro'],'bills':['beerus'],'beerus':['bills'],'liquiir':['liquier','liquir'],'liquir':['liquier','liquiir'],'liquier':['liquiir','liquir'],'iru':['ill','ille'],'ill':['iru','ille'],'campahri':['camparli','camparri'],'camparri':['camparli','campahri'],'camparli':['campahri','camparri'],'anato':['anat'],'peru':['perú'],'fuwa':['huwa'],'huwa':['fuwa'],'roh':['lou'],'lou':['roh'],'gowas':['gowasu'],'gowasu':['gowas'],'khai':['kai'],'kai':['khai'],'rumoosh':['rumsshi','rhumou-shi'],'rhumoushi':['rumoosh','rumsshi'],'rhumou-shi':['rumoosh','rumsshi'],'geen':['geene','giin'],'geene':['geen','giin'],'giin':['geen','geene'],'androide numero 17':['android 17'],'androide numero 18':['android 18'],'son goku':['goku'],'goku':['son goku'],'son gohan':['gohan'],'gohan':['son gohan']}[key]||[]);return [name,canonical(name),...extra].filter(Boolean).map(normalizeCharacterName);};
- const matches=(name,title)=>{const b=normalizeCharacterName(title);return variants(name).some(a=>a===b||b===a+'dragonball'||b===a+'z'||b===a+'dbz'||b===a+'dbs'||b===a+'character'||b.startsWith(a+'dragonball')||(a.length>=6&&b.startsWith(a)&&/character|dragonball|wiki|saga|anime|manga/.test(b.slice(a.length))));};
+
+ const FORM_ART_ALIASES={
+ 'goku super saiyan 1':['son goku super saiyan','goku super saiyan','son goku ssj','goku ssj1'],
+ 'goku super saiyan 2':['son goku super saiyan 2','goku ssj2'],
+ 'goku super saiyan 3':['son goku super saiyan 3','goku ssj3'],
+ 'goku super saiyan 4':['son goku super saiyan 4','goku ssj4','goku gt super saiyan 4'],
+ 'goku super saiyan god':['son goku super saiyan god','goku ssj god','goku dios'],
+ 'goku super saiyan blue':['son goku super saiyan blue','goku ssj blue','goku ssj azul'],
+ 'goku ultra instinto':['goku ultra instinct','son goku ultra instinct','goku migatte no gokui'],
+ 'vegeta super saiyan':['vegeta super saiyan','vegeta ssj'],
+ 'vegeta super saiyan 2':['vegeta ssj2'],
+ 'vegeta majin':['majin vegeta','vegeta majin'],
+ 'vegeta super saiyan god':['vegeta super saiyan god'],
+ 'vegeta super saiyan blue':['vegeta super saiyan blue','vegeta ssj blue'],
+ 'vegeta blue evolution':['vegeta super saiyan blue evolution','vegeta evolved blue'],
+ 'vegeta ultra ego':['ultra ego vegeta'],
+ 'vegeta super saiyan 4':['vegeta ssj4'],
+ 'broly wrathful':['broly wrathful form'],
+ 'broly super saiyan':['broly super saiyan'],
+ 'broly super saiyan legendario':['legendary super saiyan broly','broly legendary super saiyan'],
+ 'broly full power':['broly full power super saiyan'],
+ 'freezer segunda forma':['frieza second form','freezer segunda forma'],
+ 'freezer tercera forma':['frieza third form','freezer tercera forma'],
+ 'freezer forma final':['frieza final form','freezer final form'],
+ 'freezer 100 por ciento':['frieza full power','100% frieza'],
+ 'freezer golden':['golden frieza','golden freezer'],
+ 'freezer black':['black frieza','black freezer'],
+ 'cell primera forma':['imperfect cell','cell first form'],
+ 'cell segunda forma':['semi perfect cell','cell second form'],
+ 'cell perfecto':['perfect cell'],
+ 'cell super perfecto':['super perfect cell'],
+ 'cell max':['cell max'],
+ 'trunks super saiyan':['future trunks super saiyan','trunks ssj'],
+ 'trunks ultra super saiyan':['super trunks','ultra super saiyan trunks'],
+ 'trunks super saiyan 2':['trunks ssj2'],
+ 'trunks rage':['super saiyan rage trunks','trunks rage'],
+ 'gohan definitivo':['ultimate gohan','mystic gohan'],
+ 'gohan beast':['beast gohan','son gohan beast'],
+ 'orange piccolo':['orange piccolo'],
+ 'piccolo potencial desatado':['potential unleashed piccolo','piccolo awakened'],
+ 'kale berserker':['berserk kale','legendary super saiyan kale'],
+ 'zamas fusionado corrupto':['corrupted fused zamasu','fused zamasu corrupted']
+ };
+
+ const variants=name=>{const key=String(name||'').toLowerCase(),extra=({'sumo sacerdote':['gran sacerdote','grand priest','daishinkan'],'gran sacerdote':['sumo sacerdote','grand priest','daishinkan'],'grand priest':['sumo sacerdote','gran sacerdote','daishinkan'],'daishinkan':['sumo sacerdote','gran sacerdote','grand priest'],'shin':['supreme kai','kaio shin'],'supreme kai':['shin','kaio shin'],'bills':['beerus'],'beerus':['bills'],'cus':['kusu','angel cus'],'kusu':['cus','angel cus'],'gran sacerdote':['sumo sacerdote','grand priest','daishinkan'],'sumo sacerdote':['gran sacerdote','grand priest','daishinkan'],'grand priest':['sumo sacerdote','gran sacerdote','daishinkan'],'daishinkan':['sumo sacerdote','gran sacerdote','grand priest'],'zeno':['rey de todo','zeno sama'],'zeno del futuro':['rey de todo del futuro alternativo','zeno futuro'],'bills':['beerus'],'beerus':['bills'],'liquiir':['liquier','liquir'],'liquir':['liquier','liquiir'],'liquier':['liquiir','liquir'],'iru':['ill','ille'],'ill':['iru','ille'],'campahri':['camparli','camparri'],'camparri':['camparli','campahri'],'camparli':['campahri','camparri'],'anato':['anat'],'peru':['perú'],'fuwa':['huwa'],'huwa':['fuwa'],'roh':['lou'],'lou':['roh'],'gowas':['gowasu'],'gowasu':['gowas'],'khai':['kai'],'kai':['khai'],'rumoosh':['rumsshi','rhumou-shi'],'rhumoushi':['rumoosh','rumsshi'],'rhumou-shi':['rumoosh','rumsshi'],'geen':['geene','giin'],'geene':['geen','giin'],'giin':['geen','geene'],'androide numero 17':['android 17'],'androide numero 18':['android 18'],'son goku':['goku'],'goku':['son goku'],'son gohan':['gohan'],'gohan':['son gohan']}[key]||[]);return [name,canonical(name),...(FORM_ART_ALIASES[key]||[]),...extra].filter(Boolean).map(normalizeCharacterName);};
+ const matches=(name,title)=>{const b=normalizeCharacterName(title);const keys=variants(name);return keys.some(a=>a===b||b===a+'dragonball'||b===a+'z'||b===a+'dbz'||b===a+'dbs'||b===a+'character'||b===a+'form'||b.startsWith(a+'dragonball')||(a.length>=7&&b.startsWith(a)&&/character|dragonball|wiki|saga|anime|manga|form/.test(b.slice(a.length))));};
  const resolveTitles=async(lang,batch)=>{
   const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=640&titles='+encodeURIComponent(batch.map(canonical).join('|'));
   const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw Error('Wiki unavailable');
@@ -64,6 +108,36 @@ function loadCharacterArt(){
    if(src)storeArt(name,src);
   }catch{}
  };
+
+ const resolveTransformationGalleryImage=async(name)=>{
+  try{
+   const form=CHARACTER_FORMS.find(x=>normalizeCharacterName(x.name)===normalizeCharacterName(name));
+   if(!form)return;
+   const keys=variants(name),base=String(form.base||'');
+   for(const lang of ['es','en']){
+    const pageTitle=lang==='es'?canonical(base):base;
+    const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&prop=images&imlimit=100&titles='+encodeURIComponent(pageTitle);
+    const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)continue;
+    const page=pages(await response.json()).find(p=>p?.images?.length);if(!page)continue;
+    const files=page.images.map(x=>x.title).filter(file=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|group)/i.test(file));
+    const score=file=>{
+     const f=normalizeCharacterName(file);
+     let best=0;
+     for(const k of keys){if(!k||k===normalizeCharacterName(base))continue;if(f===k||f.includes(k))best=Math.max(best,k.length+100);}
+     const formWords=normalizeCharacterName(form.name).replace(normalizeCharacterName(base),'');
+     if(formWords.length>=4&&f.includes(normalizeCharacterName(base))&&f.includes(formWords))best=Math.max(best,formWords.length+100);
+     return best;
+    };
+    files.sort((a,b)=>score(b)-score(a));
+    const selected=files[0];if(!selected||!score(selected))continue;
+    const infoUrl=endpoint(lang)+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=900&titles='+encodeURIComponent(selected);
+    const infoResponse=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!infoResponse.ok)continue;
+    const imagePage=pages(await infoResponse.json())[0],info=imagePage?.imageinfo?.[0],src=info?.thumburl||info?.url;
+    if(src){storeArt(name,src);persist();return;}
+   }
+  }catch{}
+ };
+
  const resolveCategoryIndex=async(lang)=>{
   try{
    const category=lang==='es'?'Categoría:Imágenes por personajes':'Category:Images by character';
@@ -133,7 +207,10 @@ function loadCharacterArt(){
    for(let i=0;i<missing.length;i+=8)await Promise.all(missing.slice(i,i+8).map(name=>resolveSearch(lang,name).catch(()=>{})));
    persist();missing=names.filter(name=>!characterArt[normalizeCharacterName(name)]);if(!missing.length)break;
   }
-  const pending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
+  let pending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
+  const missingForms=pending.filter(name=>CHARACTER_FORMS.some(form=>normalizeCharacterName(form.name)===normalizeCharacterName(name)));
+  for(let i=0;i<missingForms.length;i+=5)await Promise.all(missingForms.slice(i,i+5).map(resolveTransformationGalleryImage));
+  persist();pending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
   const categories=await resolveCategoryIndex('es');
   for(let i=0;i<pending.length;i+=6){
    await Promise.all(pending.slice(i,i+6).map(async name=>{
