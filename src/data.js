@@ -575,7 +575,33 @@ export const CHARACTER_EVOLUTIONS = {
  'Janemba':['Janemba Super'],
  'Android 21':['Android 21 Malvada','Android 21 Majin'],
  'Moro':['Moro Absorción','Moro Planeta'],
- 'Gas':['Gas Desatado']
+ 'Gas':['Gas Desatado'],
+ 'Bardock':['Bardock Super Saiyan','Bardock Super Saiyan 3','Bardock Super Saiyan 4','Bardock Super Saiyan Blue'],
+ 'Gogeta':['Gogeta Super Saiyan','Gogeta Super Saiyan 4','Gogeta Super Saiyan Blue'],
+ 'Vegito':['Vegito Super Saiyan','Vegito Super Saiyan Blue'],
+ 'Kefla':['Kefla Super Saiyan','Kefla Super Saiyan 2'],
+ 'Android 17':['Android 17 Super','Super 17'],
+ 'Android 18':['Android 18 Limit Breaker'],
+ 'Turles':['Turles Super Saiyan','Turles Great Ape'],
+ 'Zarbon':['Zarbon Transformed'],
+ 'Slug':['Lord Slug Giant Form'],
+ 'Shallot':['Shallot Super Saiyan','Shallot Super Saiyan 2','Shallot Super Saiyan 3','Shallot Super Saiyan God'],
+ 'Giblet':['Giblet Super Saiyan','Giblet Dark Ki'],
+ 'Cumber':['Cumber Super Saiyan','Cumber Super Saiyan 3','Cumber Evil Saiyan'],
+ 'Hearts':['Hearts Godslayer'],
+ 'Janemba':['Janemba Super'],
+ 'Tapion':['Hirudegarn Fusion Tapion'],
+ 'Nuova Shenron':['Nuova Shenron Super'],
+ 'Omega Shenron':['Omega Shenron Full Power'],
+ 'Baby Vegeta':['Baby Vegeta','Super Baby 1','Super Baby 2','Golden Great Ape Baby'],
+ 'Goku Xeno':['Goku Xeno Super Saiyan 3','Goku Xeno Super Saiyan 4'],
+ 'Vegeta Xeno':['Vegeta Xeno Super Saiyan 3','Vegeta Xeno Super Saiyan 4'],
+ 'Trunks Xeno':['Trunks Xeno Super Saiyan','Trunks Xeno Super Saiyan 3'],
+ 'Gohan Xeno':['Gohan Xeno Super Saiyan 4'],
+ 'Broly (Z)':['Broly Z Legendary Super Saiyan'],
+ 'Cooler':['Cooler Quinta Forma','Cooler Final','Cooler Metal'],
+ 'Cell':['Cell Primera Forma','Cell Segunda Forma','Cell Perfecto','Cell Super Perfecto','Cell Max'],
+ 'Freezer':['Freezer Segunda Forma','Freezer Tercera Forma','Freezer Forma Final','Freezer 100 Por Ciento','Freezer Golden','Freezer Black']
 };
 export const CHARACTER_FORMS = Object.entries(CHARACTER_EVOLUTIONS).flatMap(([base,forms])=>forms.map((name,index)=>({base,name,form:index+1})));
 CHARACTERS.push(...CHARACTER_FORMS.map(x=>x.name));
@@ -664,6 +690,13 @@ const POWER_OVR={
  'jiren':96,
  'broly':95
 };
+for(const form of CHARACTER_FORMS){
+ const key=normalizePowerKey(form.name);
+ if(FORM_OVR[key]==null){
+  const baseKey=normalizePowerKey(form.base),base=POWER_OVR[baseKey]??78;
+  FORM_OVR[key]=Math.min(99,Math.max(35,base+Math.min(13,form.form*2)));
+ }
+}
 const normalizePowerKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[()]/g,'').trim();
 export function powerRating(name,r){const key=normalizePowerKey(name);let value=FORM_OVR[key]??POWER_OVR[key];if(value==null){const normalized=key.replace(/^(android|androide)\s*/,'').replace(/[^a-z0-9]/g,'');const hit=Object.entries(POWER_OVR).find(([k])=>k.replace(/[^a-z0-9]/g,'')===normalized);value=hit?.[1]??(54+normalizePowerKey(key).split('').reduce((h,c)=>(Math.imul(h^c.charCodeAt(0),16777619)>>>0),2166136261)%23);}return Math.max(35,Math.min(99,value));}
 export function ratingTier(rating){return rating>=80?'ORO':rating>=65?'PLATA':'BRONCE';}
@@ -789,8 +822,9 @@ const DIVINE_POSITION_MAP={
 for(const [name,role] of Object.entries(DIVINE_POSITION_MAP))CHARACTER_POSITION_MAP[rosterKey(name)]=role;
 const POSITION_BALANCE_BUCKET=['DFC','DFC','DFC','LI','LD','MCD','MCD','MC','MC','MCO','MCO','EI','EI','ED','ED','DC','DC'];
 const FORM_POSITION_BASE = Object.fromEntries(CHARACTER_FORMS.map(form=>[rosterKey(form.name),rosterKey(form.base)]));
+const FORWARD_FORM_BASES=new Set(['goku','vegeta','freezer','frieza','jiren','broly']);
 function playerRole(name){
- const key=rosterKey(name),fixed=CHARACTER_POSITION_MAP[key];if(fixed)return fixed;const base=FORM_POSITION_BASE[key];if(base&&CHARACTER_POSITION_MAP[base])return CHARACTER_POSITION_MAP[base];
+ const key=rosterKey(name),fixed=CHARACTER_POSITION_MAP[key];if(fixed)return fixed;const base=FORM_POSITION_BASE[key];if(base&&FORWARD_FORM_BASES.has(base))return 'DC';if(base&&CHARACTER_POSITION_MAP[base])return CHARACTER_POSITION_MAP[base];
  let hash=2166136261;for(const char of key)hash=Math.imul(hash^char.charCodeAt(0),16777619)>>>0;
  return POSITION_BALANCE_BUCKET[hash%POSITION_BALANCE_BUCKET.length];
 }
