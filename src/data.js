@@ -153,8 +153,6 @@ export const CHARACTERS = [...new Set([
  'Old Kai',
  'Grand Priest',
  'Merus',
- 'Moro',
- 'Granolah',
  'Gas',
  'Elec',
  'Seven-Three',
@@ -574,7 +572,6 @@ export const CHARACTER_EVOLUTIONS = {
  'Cooler':['Cooler Quinta Forma','Cooler Final'],
  'Janemba':['Janemba Super'],
  'Android 21':['Android 21 Malvada','Android 21 Majin'],
- 'Moro':['Moro Absorción','Moro Planeta'],
  'Gas':['Gas Desatado'],
  'Bardock':['Bardock Super Saiyan','Bardock Super Saiyan 3','Bardock Super Saiyan 4','Bardock Super Saiyan Blue'],
  'Gogeta':['Gogeta Super Saiyan','Gogeta Super Saiyan 4','Gogeta Super Saiyan Blue'],
@@ -642,7 +639,6 @@ addEvolutions('Bojack',['Bojack 100% de poder']);
 addEvolutions('Janemba',['Janemba Super']);
 addEvolutions('Hildegarn',['Hildegarn Forma Final']);
 addEvolutions('Turles',['Turles Great Ape']);
-delete CHARACTER_EVOLUTIONS.Moro; delete CHARACTER_EVOLUTIONS.Granolah;
 CHARACTER_EVOLUTIONS.Goten=(CHARACTER_EVOLUTIONS.Goten||[]).filter(name=>!['Gotenks','Gotenks Super Saiyan 3'].includes(name));
 const FORM_SAGAS={
  'Goku Kaioken':'Dragon Ball Z · Saga Saiyan','Goku Kaioken x2':'Dragon Ball Z · Saga Saiyan','Goku Kaioken x3':'Dragon Ball Z · Saga Saiyan','Goku Kaioken x4':'Dragon Ball Z · Saga Saiyan','Goku Kaioken x10':'Dragon Ball Z · Saga de Freezer','Goku Kaioken x20':'Dragon Ball Z · Saga de Freezer','Goku Falso Super Saiyan':'Dragon Ball Z · Películas',
@@ -931,10 +927,10 @@ const POSITION_GROUPS={
  LD:['Dyspo','Dispo','Jeice','Burter','Lavender','Rozie','Zarbon','Rabanra','Zirloin','Fasha','Pan','Pan (GT)','Trunks (GT)','Carmine','Magenta','Ledgic','General Rilldo','Gir'],
  MCD:['Tien','Ginyu','Toppo','Paragus','Koitsukai','Obni','Nink','Roh','Murisam','Dercori','Prum','Kahseral','Tora','Shugesh','Borgos','Gowasu','Kibito','Zamas','Zamasu','Shisami','Tagoma','Sorbet','Kikono'],
  MC:['Trunks','Cabba','Yamcha','Krillin','Nail','Kibitoshin','Moori','Pikkon','Narirama','Xiangca','Majora','Methiop','Kettle','Zarbuto','Tenshinhan','Android 20','Dr. Gero','Dr. Brief','Hedo','Hybis','Olibu','Arqua','King Kai','Grand Kai','North Supreme Kai','South Supreme Kai','East Supreme Kai','West Supreme Kai'],
- MCO:['Goten','Chronoa','Gohan','Hit','Roshi','Guldo','Paparoni','Dium','Mira','Fu','Demigra','Granolah','Gotenks','Panchy','Dr. Arinsu','Glorio','Panzy','Neva','Degesu','Kuu','Duu','Great Saiyaman','Great Saiyaman 2','Shen','Mutaito','Kibito Kai'],
+ MCO:['Goten','Chronoa','Gohan','Hit','Roshi','Guldo','Paparoni','Dium','Mira','Fu','Demigra','Gotenks','Panchy','Dr. Arinsu','Glorio','Panzy','Neva','Degesu','Kuu','Duu','Great Saiyaman','Great Saiyaman 2','Shen','Mutaito','Kibito Kai'],
  EI:['Caulifla','Kakunsa','Android 18','Pan','Launch','Fasha','Videl','Cheelai','Zangya','Kefla','Ribrianne','Kamin','Lagss','Mai','Bra','Pansy','Arale Norimaki','Yurin','Caway','Oceanus Shenron','Rage Shenron','Haze Shenron'],
  ED:['Android 17','Dyspo','Dispo','Jeice','Burter','Lavender','Rozie','Frost','Cooler','Cui','Appule','Blueberry','Chopsui','Malaka','Namole','Raspberry','Chili','Banan','Daiz','Rasin','Rakasei','Amond','Cacao','Shugesh'],
- DC:['Goku','Vegeta','Bardock','Raditz','Broly','Freezer','Frieza','Cell','Majin Buu','Super Buu','Kid Buu','Janemba','Omega Shenron','Syn Shenron','Baby','Goku Black','Gogeta','Vegito','Gotenks','Turles','Cooler','Gas','Moro','Tapion','Baby Vegeta','Garlic Jr.','King Piccolo Jr.','Android 21','Seven-Three','Elec','Hearts','Cumber','Shallot','Giblet','Great Saiyaman','General Rilldo','Luud','Hatchiyack','Cell-X','Bio-Broly','Gokua','Chilled','King Vegeta','Kefla','Majuub','Ryu Shenron','Nuova Shenron','Eis Shenron','Naturon Shenron','Oceanus Shenron','Rage Shenron','Haze Shenron','Shenron','Porunga','Dolltaki','Wheelo','Dr. Myuu','Baby Janemba','Fused Zamasu','Zamas Pothala','Moro','Granolah','Gas','Gomah','Arinsu']
+ DC:['Goku','Vegeta','Bardock','Raditz','Broly','Freezer','Frieza','Cell','Majin Buu','Super Buu','Kid Buu','Janemba','Omega Shenron','Syn Shenron','Baby','Goku Black','Gogeta','Vegito','Gotenks','Turles','Cooler','Gas','Tapion','Baby Vegeta','Garlic Jr.','King Piccolo Jr.','Android 21','Seven-Three','Elec','Hearts','Cumber','Shallot','Giblet','Great Saiyaman','General Rilldo','Luud','Hatchiyack','Cell-X','Bio-Broly','Gokua','Chilled','King Vegeta','Kefla','Majuub','Ryu Shenron','Nuova Shenron','Eis Shenron','Naturon Shenron','Oceanus Shenron','Rage Shenron','Haze Shenron','Shenron','Porunga','Dolltaki','Wheelo','Dr. Myuu','Baby Janemba','Fused Zamasu','Zamas Pothala','Gas','Gomah','Arinsu']
 };
 const CHARACTER_POSITION_MAP=Object.fromEntries(Object.entries(POSITION_GROUPS).flatMap(([role,names])=>names.map(name=>[rosterKey(name),role])));
 const DIVINE_POSITION_MAP={
