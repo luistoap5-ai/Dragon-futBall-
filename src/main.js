@@ -1,8 +1,8 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.7.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.8.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview';
-const ART_CACHE_KEY='galactic-career-art-v27';
+const ART_CACHE_KEY='galactic-career-art-v28';
 const LORE_CACHE_KEY='galactic-career-lore-v1';
 try{characterLore=JSON.parse(localStorage.getItem(LORE_CACHE_KEY)||'{}')||{};}catch{}
 try{characterArt=JSON.parse(localStorage.getItem(ART_CACHE_KEY)||'{}')||{};}catch{}
@@ -164,7 +164,7 @@ function loadCharacterArt(){
   'Trunks Super Saiyan':'https://dragonball-api.com/transformaciones/trunks_ssj-removebg-preview.webp',
   'Trunks Super Saiyan 2':'https://dragonball-api.com/transformaciones/trunks%20ssj2.webp',
   'Trunks Rage':'https://dragonball-api.com/transformaciones/trunks%20ssj%20iracundo.webp',
-  'Gotenks':'https://dragonball-api.com/transformaciones/gotenks%20ssj.webp',
+  'Gotenks Super Saiyan 3':'https://dragonball-api.com/transformaciones/Gotenks_SSJ3.webp',
   'Gotenks Super Saiyan 3':'https://dragonball-api.com/transformaciones/Gotenks_SSJ3.webp',
   'Boo Super':'https://dragonball-api.com/transformaciones/Super_Buu_Artwork.webp',
   'Boo Gotenks Absorbido':'https://dragonball-api.com/transformaciones/Gotenks-Buu-removebg-preview.webp',
