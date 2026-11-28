@@ -626,7 +626,7 @@ const NON_PLAYER_ENTRIES=new Set([
  'escuelatortuga','escuelagrulla','patrullagalactica','ejercitodebabidi'
 ]);
 const ROSTER_PROFILE=[['POR',1],['DFC',3],['LI',1],['LD',1],['MCD',2],['MC',2],['MCO',2],['EI',2],['ED',2],['DC',2]];
-function isPlayableCharacter(name){const key=rosterKey(name);return !!key&&!DIVINE_PLAYER_EXCLUSIONS.has(key)&&!NON_PLAYER_ENTRIES.has(key);}
+export function isPlayableCharacter(name){const key=rosterKey(name);return !!key&&!DIVINE_PLAYER_EXCLUSIONS.has(key)&&!NON_PLAYER_ENTRIES.has(key);}
 function buildUniverseLeagueTeams(universeId){
  const base=(UNIVERSE_TEAMS[universeId]||[]).map(t=>({...t,players:[...(t.players||[])]}));
  const universeIndex=Math.max(0,UNIVERSES.findIndex(u=>u.id===universeId));
@@ -658,7 +658,7 @@ const POSITION_GROUPS={
  POR:['Monaka','Mr. Satan','Bubbles','Gregory','Eighter','Bacterian','King Chappa','Pamput','Oolong','Puar','Shu','Pilaf','Ox-King','Korin','King Yemma','Annin','Yajirobe','Magetta','Botamo','Maron','Fortuneteller Baba','Upa','Android 8','Chaoz'],
  DFC:['Anilaza','Piccolo','Jiren','Nappa','Dodoria','Recoome','Android 16','Android 19','Cell Max','Saonel','Pirina','Bergamo','Kale','Bojack','Hirudegarn','Dabura','King Piccolo','Slug','King Cold','Android 13','Android 14','Android 15','Cell Jr.','Gamisalas','Murichim','Napapa','Tupper','Zoire','Nigrissi','Biarra','Kochiarator','Shantza','Hatchiyack'],
  LI:['Jaco','General Blue','Mercenary Tao','Cocotte','Catopesra','Videl','Cheelai','Zangya','Bikal','Harmira','Launch','Ranfan','Giran','Tao Pai Pai','Yurin','Caway','Jimizu','Kettle','Vewon'],
- LD:['Jaco','General Blue','Mercenary Tao','Dyspo','Dispo','Jeice','Burter','Lavender','Rozie','Zarbon','Rabanra','Zirloin','Fasha','Pan','Pan (GT)','Trunks (GT)','Carmine','Magenta','Ledgic','General Rilldo','Gir'],
+ LD:['Dyspo','Dispo','Jeice','Burter','Lavender','Rozie','Zarbon','Rabanra','Zirloin','Fasha','Pan','Pan (GT)','Trunks (GT)','Carmine','Magenta','Ledgic','General Rilldo','Gir'],
  MCD:['Tien','Ginyu','Toppo','Paragus','Koitsukai','Obni','Nink','Roh','Murisam','Dercori','Prum','Kahseral','Tora','Shugesh','Borgos','Gowasu','Kibito','Zamas','Zamasu','Shisami','Tagoma','Sorbet','Kikono'],
  MC:['Trunks','Cabba','Yamcha','Krillin','Nail','Kibitoshin','Moori','Pikkon','Narirama','Xiangca','Majora','Methiop','Kettle','Zarbuto','Tenshinhan','Android 20','Dr. Gero','Dr. Brief','Hedo','Hybis','Olibu','Arqua','King Kai','Grand Kai','North Supreme Kai','South Supreme Kai','East Supreme Kai','West Supreme Kai'],
  MCO:['Chronoa','Gohan','Hit','Roshi','Guldo','Paparoni','Dium','Mira','Fu','Demigra','Granolah','Goten','Gotenks','Panchy','Dr. Arinsu','Glorio','Panzy','Neva','Degesu','Kuu','Duu','Great Saiyaman','Great Saiyaman 2','Shen','Mutaito','Kibito Kai'],
