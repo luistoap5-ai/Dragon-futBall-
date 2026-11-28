@@ -2,7 +2,7 @@ import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js'
 import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.9.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
-const ART_CACHE_KEY='galactic-career-art-v28';
+const ART_CACHE_KEY='galactic-career-art-v29';
 const LORE_CACHE_KEY='galactic-career-lore-v1';
 const CHARACTER_API_CACHE=new Map(),CHARACTER_ART_PENDING=new Map();
 try{characterLore=JSON.parse(localStorage.getItem(LORE_CACHE_KEY)||'{}')||{};}catch{}
@@ -614,7 +614,7 @@ function next(){if(step===1){if(state.managerType==='create'){state.managerName=
 if(step===2){if(!state.club){toast('Este universo/división no tiene un club canon seleccionado. Elige otro universo o división.');return;}}
 if(step<3){step++;draw();return;}createCareer(state);}
 draw();}
-function createCareer(s){const u=UNIVERSES.find(x=>x.id===s.universe);const club=s.club;const roster=makeRoster(club,s.managerName);const career={id:'career-'+Date.now(),name:`${club.name} · ${s.managerName}`,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),universeId:u.id,universeName:u.name,season:1,leagueVersion:16,rosterVersion:3,day:1,date:'2026-07-01',manager:{name:s.managerName,type:s.managerType,race:s.managerRace,age:s.managerAge||30,style:'Equilibrado',reputation:50},club:{...club,short:club.name.split(' ').map(x=>x[0]).slice(0,3).join('').toUpperCase()},roster,budget:club.budget||7000000,income:0,expenses:0,wageBudget:500000,leaguePoints:0,played:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,formation:'4-3-3',tactic:'Posesión',defence:'Bloque medio',calendar:[],news:[{date:'2026-07-01',title:`${s.managerName} toma las riendas`,body:`${club.name} inicia una nueva etapa en ${u.name}.`,type:'club'}],transfers:[],difficulty:s.difficulty,competitions:[],league:{universeId:u.id,divisions:2,clubDivision:club.division,teamsPerDivision:8,clubsPerUniverse:16,squadSize:18,divisionOverrides:{}},interuniversalCup:{name:'Copa Interuniversal',status:'Pendiente',season:1,participants:[]},training:{focus:'Equilibrado',load:55},stadiumLevel:1};active=career;generateSchedule();career.starterIds=roster.slice(0,11).map(p=>p.id);career.league.teamsPerDivision=8;career.league.clubsPerUniverse=16;career.league.squadSize=18;putCareer(career).then(()=>{careers.push(career);renderGame();toast('Carrera creada. ¡Empieza tu legado!');});}
+function createCareer(s){const u=UNIVERSES.find(x=>x.id===s.universe);const club=s.club;const roster=makeRoster(club,s.managerName);const career={id:'career-'+Date.now(),name:`${club.name} · ${s.managerName}`,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),universeId:u.id,universeName:u.name,season:1,leagueVersion:16,rosterVersion:4,day:1,date:'2026-07-01',manager:{name:s.managerName,type:s.managerType,race:s.managerRace,age:s.managerAge||30,style:'Equilibrado',reputation:50},club:{...club,short:club.name.split(' ').map(x=>x[0]).slice(0,3).join('').toUpperCase()},roster,budget:club.budget||7000000,income:0,expenses:0,wageBudget:500000,leaguePoints:0,played:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,formation:'4-3-3',tactic:'Posesión',defence:'Bloque medio',calendar:[],news:[{date:'2026-07-01',title:`${s.managerName} toma las riendas`,body:`${club.name} inicia una nueva etapa en ${u.name}.`,type:'club'}],transfers:[],difficulty:s.difficulty,competitions:[],league:{universeId:u.id,divisions:2,clubDivision:club.division,teamsPerDivision:8,clubsPerUniverse:16,squadSize:18,divisionOverrides:{}},interuniversalCup:{name:'Copa Interuniversal',status:'Pendiente',season:1,participants:[]},training:{focus:'Equilibrado',load:55},stadiumLevel:1};active=career;generateSchedule();career.starterIds=roster.slice(0,11).map(p=>p.id);career.league.teamsPerDivision=8;career.league.clubsPerUniverse=16;career.league.squadSize=18;putCareer(career).then(()=>{careers.push(career);renderGame();toast('Carrera creada. ¡Empieza tu legado!');});}
 function migrateCareerLeague(career){
  if(career.leagueVersion>=16&&(career.roster||[]).length>=18&&(career.calendar||[]).length===14&&career.league?.clubsPerUniverse===16)return false;
  const clubs=generateUniverseClubs(career.universeId),freshClub=clubs.find(c=>c.id===career.club?.id)||clubs.find(c=>c.name===career.club?.name);
@@ -634,18 +634,22 @@ function migrateCareerLeague(career){
  return true;
 }
 function migrateCareerRoster(career){
- if(career.rosterVersion>=3&&(career.roster||[]).length===18&&(career.roster||[]).every(p=>p.isCanonCharacter&&p.position===playerPosition(p.name)))return false;
- const clubs=generateUniverseClubs(career.universeId),freshClub=clubs.find(c=>c.id===career.club?.id)||clubs.find(c=>c.name===career.club?.name);if(!freshClub)return false;
- const oldRoster=Array.isArray(career.roster)?career.roster:[],oldStarters=new Set((career.starterIds||oldRoster.slice(0,11).map(p=>p.id)).map(id=>oldRoster.find(p=>p.id===id)?.name).filter(Boolean).map(normalizeCharacterName)),oldByName=new Map(oldRoster.map(p=>[normalizeCharacterName(p.name),p]));
- const fresh=makeRoster(freshClub,career.manager?.name||'Entrenador');
- const freshKeys=new Set(fresh.map(p=>normalizeCharacterName(p.name))),archived=oldRoster.filter(p=>!freshKeys.has(normalizeCharacterName(p.name))).map(p=>({...p,archivedAt:career.date,archiveReason:'Reestructuración de plantilla 1.8'}));
- if(archived.length)career.formerPlayers=[...(career.formerPlayers||[]),...archived].slice(-120);
- career.roster=fresh.map(player=>{const old=oldByName.get(normalizeCharacterName(player.name));return old?{...player,...old,id:player.id,name:player.name,position:player.position,origin:'Personaje canon',isCanonCharacter:true}:player;});
- const chosen=career.roster.filter(p=>oldStarters.has(normalizeCharacterName(p.name))).slice(0,11),used=new Set(chosen.map(p=>p.id)),roles=['POR','LI','DFC','DFC','LD','MCD','MC','MCO','EI','DC','ED'];
- for(const role of roles){if(chosen.length>=11)break;const candidate=career.roster.filter(p=>!used.has(p.id)&&p.position===role).sort((a,b)=>b.rating-a.rating)[0];if(candidate){chosen.push(candidate);used.add(candidate.id);}}
- for(const player of career.roster){if(chosen.length>=11)break;if(!used.has(player.id)){chosen.push(player);used.add(player.id);}}
- career.starterIds=chosen.map(p=>p.id);career.club={...freshClub,...career.club,players:freshClub.players.slice()};career.rosterVersion=3;career.news=Array.isArray(career.news)?career.news:[];
- career.news.push({date:career.date,title:'Actualización de plantilla y posiciones',body:'Se ha reorganizado la plantilla con personajes canónicos, posiciones naturales estables y un reparto equilibrado. Se conservan estadísticas y progresos individuales.',type:'club'});return true;
+ // Versión 4: reconstrucción integral de personajes. No se conserva ningún jugador,
+ // estadística individual, titularidad ni historial de plantillas anteriores.
+ if(career.rosterVersion>=4&&(career.roster||[]).length===18&&(career.roster||[]).every(p=>p.isCanonCharacter&&p.position===playerPosition(p.name))&&!(career.formerPlayers||[]).length)return false;
+ const clubs=generateUniverseClubs(career.universeId);
+ const freshClub=clubs.find(c=>c.id===career.club?.id)||clubs.find(c=>c.name===career.club?.name);
+ if(!freshClub)return false;
+ const freshRoster=makeRoster(freshClub,career.manager?.name||'Entrenador');
+ career.roster=freshRoster;
+ career.club={...freshClub,...career.club,players:freshClub.players.slice()};
+ career.starterIds=freshRoster.slice(0,11).map(player=>player.id);
+ career.formerPlayers=[];
+ career.rosterVersion=4;
+ career.ratingVersion=12;
+ career.news=Array.isArray(career.news)?career.news:[];
+ career.news.push({date:career.date,title:'Reconstrucción integral de personajes',body:'Se ha creado una plantilla nueva desde el catálogo actual. Se han retirado los jugadores, estadísticas individuales, titulares e historiales de plantilla anteriores; se conserva el progreso general de la carrera.',type:'club'});
+ return true;
 }
 async function loadCareer(id){active=careers.find(c=>c.id===id)||null;if(!active){careers=await getCareers();active=careers.find(c=>c.id===id)||null;}if(active){
  const migrated=migrateCareerLeague(active),rosterMigrated=migrateCareerRoster(active);
