@@ -675,7 +675,7 @@ const FORM_OVR = {
  'zamas fusionado':95,'zamas fusionado corrupto':98,'baby vegeta':92,'super baby 2':97,
  'syn shenron':93,'omega shenron':98,'goku black super saiyan rose':96,'goku black rose 2':98,
  'cooler quinta forma':94,'cooler final':96,'janemba super':95,'android 21 malvada':92,'android 21 majin':95,
- 'moro absorcion':97,'moro planeta':99,'gas desatado':98
+ 'gas desatado':98
 };
 
 export const RACES=['Saiyan','Humano','Namekiano','Androide','Majin','Demonio del frío','Raza extraterrestre'];
@@ -689,7 +689,7 @@ export function seeded(seed){let x=seed>>>0;return ()=>{x=(x*1664525+1013904223)
 // Valoraciones futbolísticas inspiradas en la escala de poder relativa de Dragon Ball.
 // ORO 80-99 · PLATA 65-79 · BRONCE 40-64. No son niveles oficiales de poder.
 const POWER_OVR={
- 'goku':96,'son goku':96,'vegeta':95,'gohan':94,'gohan beast':98,'gohan bestia':98,'piccolo':88,'orange piccolo':93,'broly':95,'broly (super)':95,'gogeta':99,'vegito':99,'vegetto':99,'jiren':96,'beerus':99,'bills':99,'whis':99,'vados':99,'champa':96,'hit':91,'toppo':90,'dyspo':87,'freezer':96,'frieza':96,'golden freezer':97,'black freezer':99,'cell':86,'cell max':91,'majin buu':88,'boo':88,'kid buu':89,'super buu':90,'android 17':88,'androide 17':88,'androide 18':82,'krillin':73,'krillin':73,'yamcha':68,'tien':72,'ten shinhan':72,'roshi':66,'master roshi':66,'trunks':87,'future trunks':89,'goten':79,'caulifla':85,'kale':88,'kefla':94,'cabba':82,'frost':82,'zamasu':90,'goku black':94,'fused zamasu':97,'zamas pothala':97,'raditz':65,'nappa':70,'bardock':76,'king vegeta':74,'paragus':68,'zarbon':65,'dodoria':64,'ginyu':72,'jeice':66,'burter':67,'recoome':68,'guldo':55,'king cold':77,'cooler':91,'janemba':91,'omega shenron':98,'baby':89,'super 17':91,'moro':96,'granolah':94,'gas':95,'merus':92,'gamma 1':84,'gamma 2':84,'cell jr':68,'saonel':76,'pilina':76,'bergamo':78,'lavender':73,'basil':73,'ribrianne':70,'anilaza':89,'obuni':75,'kakunsa':67,'rozie':68,'botamo':63,'magetta':71,'monaka':45,'mr satan':40,'mr. satan':40,'yamcha':68,'dende':48,'bulma':35,'videl':49,'pan':78,'uub':84,'nail':72,'kami':65,'king kai':62,'supreme kai':74,'shin':74,'kibito':68,'kibitoshin':78,'grand priest':99,'zeno':99,'rey de todo':99,'porunga':88,'shenron':85,
+ 'goku':96,'son goku':96,'vegeta':95,'gohan':94,'gohan beast':98,'gohan bestia':98,'piccolo':88,'orange piccolo':93,'broly':95,'broly (super)':95,'gogeta':99,'vegito':99,'vegetto':99,'jiren':96,'beerus':99,'bills':99,'whis':99,'vados':99,'champa':96,'hit':91,'toppo':90,'dyspo':87,'freezer':96,'frieza':96,'golden freezer':97,'black freezer':99,'cell':86,'cell max':91,'majin buu':88,'boo':88,'kid buu':89,'super buu':90,'android 17':88,'androide 17':88,'androide 18':82,'krillin':73,'krillin':73,'yamcha':68,'tien':72,'ten shinhan':72,'roshi':66,'master roshi':66,'trunks':87,'future trunks':89,'goten':79,'caulifla':85,'kale':88,'kefla':94,'cabba':82,'frost':82,'zamasu':90,'goku black':94,'fused zamasu':97,'zamas pothala':97,'raditz':65,'nappa':70,'bardock':76,'king vegeta':74,'paragus':68,'zarbon':65,'dodoria':64,'ginyu':72,'jeice':66,'burter':67,'recoome':68,'guldo':55,'king cold':77,'cooler':91,'janemba':91,'omega shenron':98,'baby':89,'super 17':91,'gas':95,'merus':92,'gamma 1':84,'gamma 2':84,'cell jr':68,'saonel':76,'pilina':76,'bergamo':78,'lavender':73,'basil':73,'ribrianne':70,'anilaza':89,'obuni':75,'kakunsa':67,'rozie':68,'botamo':63,'magetta':71,'monaka':45,'mr satan':40,'mr. satan':40,'yamcha':68,'dende':48,'bulma':35,'videl':49,'pan':78,'uub':84,'nail':72,'kami':65,'king kai':62,'supreme kai':74,'shin':74,'kibito':68,'kibitoshin':78,'grand priest':99,'zeno':99,'rey de todo':99,'porunga':88,'shenron':85,
  'pikkon':83,'tapion':78,'hirudegarn':89,'bojack':87,'turles':78,'slug':78,'garlic jr.':70,'android 16':77,'android 19':61,'dr gero':63,'dr. gero':63,'mercenary tao':61,'king piccolo':74,'tambourine':57,'nam':50,'jaco':58,'arale':95,'shallot':82,'giblet':84,'cumber':92,'hearts':94,'mira':89,'towa':55,'fu':90,'demigra':90,'chronoa':80,
  'sumo sacerdote':99,
  'gran sacerdote':99,
@@ -776,7 +776,7 @@ const BALANCED_OVR={
  'anat':86,'peru':84,'ea':85,'kur':86,'ogma':86,'huwa':83,'ill':83,'lou':82,'gowas':84,'kai':83,'ugg':86,
  'awamo':97,'sour':96,'camparli':96,'conic':96,'cucatail':96,'korn':96,'mojito':96,'kus':96,'marcarita':97,'martinu':96,
  // Formas concretas: cada una tiene una media propia y nunca se calcula por orden de lista.
- 'goku super saiyan 1':93,'goku super saiyan 2':94,'goku super saiyan 3':95,'goku super saiyan 4':97,'goku super saiyan god':96,'goku super saiyan blue':97,'goku ultra instinto':99,
+ 'goku super saiyan 1':96,'goku super saiyan 2':94,'goku super saiyan 3':95,'goku super saiyan 4':97,'goku super saiyan god':96,'goku super saiyan blue':97,'goku ultra instinto':99,
  'vegeta super saiyan':92,'vegeta super saiyan 2':94,'vegeta majin':94,'vegeta super saiyan god':95,'vegeta super saiyan blue':97,'vegeta blue evolution':97,'vegeta ultra ego':99,'vegeta super saiyan 4':96,
  'broly wrathful':93,'broly super saiyan':95,'broly super saiyan legendario':97,'broly full power':98,'bio-broly':84,
  'freezer segunda forma':80,'freezer tercera forma':83,'freezer forma final':87,'freezer 100 por ciento':89,'freezer golden':96,'freezer black':99,
@@ -784,7 +784,7 @@ const BALANCED_OVR={
  'trunks super saiyan':86,'trunks ultra super saiyan':88,'trunks super saiyan 2':90,'trunks rage':94,'trunks super saiyan 4':92,
  'gohan super saiyan':91,'gohan super saiyan 2':94,'gohan definitivo':96,'gohan beast':98,
  'piccolo potencial desatado':90,'orange piccolo':98,
- 'boo super':89,'boo gotenks absorbido':94,'boo gohan absorbido':96,'boo kid':88,
+ 'boo super':89,'boo gotenks absorbido':94,'boo gohan absorbido':96,'boo kid':93,
  'goten super saiyan':79,'gotenks':92,'gotenks super saiyan 3':95,
  'kale super saiyan':88,'kale berserker':95,'kale controlada':93,
  'caulifla super saiyan':86,'caulifla super saiyan 2':90,
