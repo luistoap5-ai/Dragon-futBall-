@@ -277,7 +277,7 @@ function loadCharacterArt(){
     const formWords=normalizeCharacterName(form.name).replace(normalizeCharacterName(base),'');
     const files=page.images.map(x=>x.title).filter(file=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|group)/i.test(file));
     const strictFileKeys=strictKeys;
-    const score=file=>{const f=normalizeCharacterName(String(file).replace(/^(file|archivo)/i,'').replace(/\\.(png|jpe?g|webp|gif)$/i,''));return strictFileKeys.some(k=>f===k||['dragonball','dragonballz','dragonballsuper','dbz','dbs','character','form'].some(suffix=>f===k+suffix))?formWords.length+100:0;};
+    const score=file=>{const f=normalizeCharacterName(String(file).replace(/^(file|archivo)/i,'').replace(/\.(png|jpe?g|webp|gif)$/i,''));return strictFileKeys.some(k=>f===k||['dragonball','dragonballz','dragonballsuper','dbz','dbs','character','form'].some(suffix=>f===k+suffix))?formWords.length+100:0;};
     files.sort((x,y)=>score(y)-score(x));const selected=files[0];if(!selected||!score(selected))continue;
     const infoUrl=endpoint(lang)+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=900&titles='+encodeURIComponent(selected);
     const ir=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!ir.ok)continue;
