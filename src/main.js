@@ -169,9 +169,11 @@ function migrateCareerLeague(career){
  return true;
 }
 async function loadCareer(id){active=careers.find(c=>c.id===id)||null;if(!active){careers=await getCareers();active=careers.find(c=>c.id===id)||null;}if(active){
- migrateCareerLeague(active);
+ const migrated=migrateCareerLeague(active);
  if(!Array.isArray(active.starterIds))active.starterIds=(active.roster||[]).slice(0,11).map(p=>p.id);
- if(active.ratingVersion!==11){(active.roster||[]).forEach((p,i)=>{const rng=seeded([...String(p.name)].reduce((a,ch)=>a+ch.charCodeAt(0),i+11));p.rating=powerRating(p.name,rng);p.tier=ratingTier(p.rating);p.value=Math.round((p.rating*p.rating*1300)/1000)*1000;});active.ratingVersion=11;putCareer(active); }else{(active.roster||[]).forEach(p=>p.tier=ratingTier(p.rating));}
+ const ratingNeedsUpdate=active.ratingVersion!==11;
+ if(ratingNeedsUpdate){(active.roster||[]).forEach((p,i)=>{const rng=seeded([...String(p.name)].reduce((a,ch)=>a+ch.charCodeAt(0),i+11));p.rating=powerRating(p.name,rng);p.tier=ratingTier(p.rating);p.value=Math.round((p.rating*p.rating*1300)/1000)*1000;});active.ratingVersion=11;}else{(active.roster||[]).forEach(p=>p.tier=ratingTier(p.rating));}
+ if(migrated||ratingNeedsUpdate)await putCareer(active);
  renderGame();}}
 
 function navItems(){return [['home','⌂','Inicio'],['codex','▤','Enciclopedia'],['squad','♙','Plantilla'],['tactics','◈','Tácticas'],['market','⇄','Mercado'],['youth','✧','Cantera'],['calendar','▦','Calendario'],['competitions','♜','Competiciones'],['divine','✧','Consejo divino'],['club','⌂','Estadio y club'],['finance','◉','Finanzas'],['news','▤','Noticias'],['stats','⌁','Estadísticas'],['saves','▣','Gestión de datos']];}
