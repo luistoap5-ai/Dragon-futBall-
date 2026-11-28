@@ -1,14 +1,14 @@
 export const UNIVERSES = [
  ['U1','Universo 1','Iwen','Anato','Awamo','Equilibrio y sabiduría'],
  ['U2','Universo 2','Jerez','Perú','Sour','Belleza y espectáculo'],
- ['U3','Universo 3','Mosco','Ea','Camparri','Tecnología y precisión'],
- ['U4','Universo 4','Quitela','Kuru','Conic','Estrategia y engaño'],
+ ['U3','Universo 3','Mosco','Ea','Campahri','Tecnología y precisión'],
+ ['U4','Universo 4','Quitela','Kur','Conic','Estrategia y engaño'],
  ['U5','Universo 5','Araq','Ogma','Cucatail','Tradición y disciplina'],
  ['U6','Universo 6','Champa','Fuwa','Vados','Talento y rivalidad'],
  ['U7','Universo 7','Beerus','Shin','Whis','Leyendas y contrastes'],
- ['U8','Universo 8','Liquiir','Iru','Korn','Resistencia y fuerza'],
+ ['U8','Universo 8','Liquiir','Ill','Korn','Resistencia y fuerza'],
  ['U9','Universo 9','Sidra','Roh','Mojito','Supervivencia y carácter'],
- ['U10','Universo 10','Rumoosh','Gowasu','Kus','Honor y naturaleza'],
+ ['U10','Universo 10','Rumoosh','Gowas','Kus','Honor y naturaleza'],
  ['U11','Universo 11','Vermoud','Khai','Marcarita','Orden y justicia'],
  ['U12','Universo 12','Geen','Ugg','Martinu','Innovación y futuro']
 ].map(([id,name,destroyer,kaioshin,angel,mood],i)=>({id,name,destroyer,kaioshin,angel,mood,index:i+1,accent:['#5ce1e6','#ed70c5','#8d9cff','#c4a0ff','#e9c46a','#ff965c','#52a7ff','#92d17d','#ed6c74','#b6a2ff','#ffce68','#70c6a5'][i]}));
