@@ -219,27 +219,47 @@ async function loadCareer(id){active=careers.find(c=>c.id===id)||null;if(!active
 function navItems(){return [['home','⌂','Inicio'],['codex','▤','Enciclopedia'],['squad','♙','Plantilla'],['tactics','◈','Tácticas'],['market','⇄','Mercado'],['youth','✧','Cantera'],['calendar','▦','Calendario'],['competitions','♜','Competiciones'],['divine','✧','Consejo divino'],['club','⌂','Estadio y club'],['finance','◉','Finanzas'],['news','▤','Noticias'],['stats','⌁','Estadísticas'],['saves','▣','Gestión de datos']];}
 function renderGame(){if(!active)return renderHome();app.innerHTML=`<div class="game-shell"><main class="game-main"><header class="topbar"><div class="topbar-brand"><div class="brand-emblem">GC</div><div><b>GALACTIC CAREER</b><small>${safe(active.club.name)} · ${safe(active.universeName)} · TEMPORADA ${active.season}</small></div></div><div class="topbar-meta"><div><small>FECHA</small><b>${dateFmt(active.date)}</b></div><div><small>PRESUPUESTO</small><b>${money(active.budget)}</b></div><button class="icon-btn" id="quick-save" title="Guardar carrera">▣</button><button class="icon-btn" id="to-home" title="Volver al menú">↩</button></div></header><nav class="career-nav" aria-label="Navegación de carrera">${navItems().map(([id,ico,label])=>`<button class="nav-item ${tab===id?'active':''}" data-tab="${id}" title="${label}"><span>${ico}</span><small>${label}</small></button>`).join('')}</nav><section class="view" id="view"></section></main></div>`;
 app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderGame();});$('#to-home').onclick=async()=>{await putCareer(active);careers=await getCareers();renderHome();};$('#quick-save').onclick=()=>{putCareer(active).then(()=>toast('Partida guardada.'));};renderView();}function startInteruniversalCup(){
- const universeIds=['U2','U3','U4','U6','U7','U9','U10','U11'];
+ const universeIds=UNIVERSES.map(u=>u.id);
  const representatives=universeIds.map(uid=>{
   const clubs=(uid===active.universeId?careerLeagueClubs():generateUniverseClubs(uid)).filter(c=>c.division===1);
   const chosen=uid===active.universeId&&active.club.division===1?active.club:clubs[0];
   if(!chosen)return null;
-  return {universeId:uid,universeName:UNIVERSES.find(u=>u.id===uid)?.name||uid,club:chosen.name,power:Math.round((chosen.reputation||65)*.55+(chosen.players?.length||8)*2.5)};
+  return {universeId:uid,universeName:UNIVERSES.find(u=>u.id===uid)?.name||uid,club:chosen.name,planet:chosen.planet,power:Math.round((chosen.reputation||65)*.55+(chosen.players?.length||18)*2.5)};
  }).filter(Boolean);
- if(representatives.length!==8){toast('No hay ocho representantes canon disponibles para esta edición.');return;}
+ if(representatives.length!==12){toast('No se han podido preparar los 12 representantes universales.');return;}
  const rand=seeded((active.season*7919)+(active.played*131)+representatives.reduce((a,t)=>a+t.power,0));
- const groups=[{name:'A',teams:representatives.slice(0,4)},{name:'B',teams:representatives.slice(4,8)}];
+ const groups=[{name:'A',teams:representatives.slice(0,4)},{name:'B',teams:representatives.slice(4,8)},{name:'C',teams:representatives.slice(8,12)}];
  const fixtures=[];
- for(const g of groups){g.table=g.teams.map(t=>({club:t.club,universe:t.universeName,pj:0,gf:0,gc:0,pts:0}));for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=g.teams[i],b=g.teams[j];const sa=Math.max(0,Math.round(rand()*3+(a.power-b.power)/28)),sb=Math.max(0,Math.round(rand()*3+(b.power-a.power)/28));fixtures.push({round:'Fase de grupos',stage:`Grupo ${g.name}`,home:a.club,away:b.club,score:`${sa}-${sb}`});const ta=g.table[i],tb=g.table[j];ta.pj++;tb.pj++;ta.gf+=sa;ta.gc+=sb;tb.gf+=sb;tb.gc+=sa;if(sa>sb)ta.pts+=3;else if(sb>sa)tb.pts+=3;else{ta.pts++;tb.pts++;}}
- g.table.sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)||b.gf-a.gf);}
- const winnerOf=(a,b)=>{const sa=Math.max(0,Math.round(rand()*3+(a.power-b.power)/25)),sb=Math.max(0,Math.round(rand()*3+(b.power-a.power)/25));const win=sa===sb?(rand()>.5?a:b):(sa>sb?a:b);return {win,score:`${sa}-${sb}`,a,b};};
- const semi1=winnerOf(groups[0].teams.find(t=>t.club===groups[0].table[0].club),groups[1].teams.find(t=>t.club===groups[1].table[1].club));
- const semi2=winnerOf(groups[1].teams.find(t=>t.club===groups[1].table[0].club),groups[0].teams.find(t=>t.club===groups[0].table[1].club));
- fixtures.push({round:'Semifinal',stage:'Eliminatoria',home:semi1.a.club,away:semi1.b.club,score:semi1.score},{round:'Semifinal',stage:'Eliminatoria',home:semi2.a.club,away:semi2.b.club,score:semi2.score});
- const final=winnerOf(semi1.win,semi2.win);fixtures.push({round:'Final',stage:'Gran final',home:final.a.club,away:final.b.club,score:final.score});
- active.interuniversalCup={name:'Copa Interuniversal',status:'Finalizada',season:active.season,participants:representatives,groups,results:fixtures,winner:final.win.club,winnerUniverse:final.win.universeName,playedAt:active.date};
- active.news.push({date:active.date,title:`${final.win.club} conquista la Copa Interuniversal`,body:`${final.win.universeName} se proclama campeón de la competición multiversal.`,type:'competition'});
- save();toast(`🏆 Copa Interuniversal: campeón ${final.win.club}`);
+ for(const group of groups){
+  group.table=group.teams.map(t=>({club:t.club,universe:t.universeName,planet:t.planet,pj:0,w:0,d:0,l:0,gf:0,gc:0,pts:0}));
+  for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){
+   const home=group.teams[i],away=group.teams[j],hg=Math.max(0,Math.round(rand()*3+(home.power-away.power)/28)),ag=Math.max(0,Math.round(rand()*3+(away.power-home.power)/28));
+   fixtures.push({round:'Fase de grupos',stage:'Grupo '+group.name,home:home.club,away:away.club,score:hg+'-'+ag});
+   const h=group.table[i],a=group.table[j];h.pj++;a.pj++;h.gf+=hg;h.gc+=ag;a.gf+=ag;a.gc+=hg;
+   if(hg>ag){h.w++;h.pts+=3;a.l++;}else if(ag>hg){a.w++;a.pts+=3;h.l++;}else{h.d++;a.d++;h.pts++;a.pts++;}
+  }
+  group.table.sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)||b.gf-a.gf);
+ }
+ const qualified=groups.flatMap(g=>g.table.slice(0,2).map((t,i)=>({...t,group:g.name,groupRank:i+1})));
+ const thirds=groups.flatMap(g=>g.table.slice(2,3).map(t=>({...t,group:g.name,groupRank:3}))).sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)||b.gf-a.gf);
+ qualified.push(...thirds.slice(0,2));
+ qualified.sort((a,b)=>a.groupRank-b.groupRank||b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc));
+ const winnerOf=(a,b,round,stage)=>{
+  const hg=Math.max(0,Math.round(rand()*3+(a.power-b.power)/25)),ag=Math.max(0,Math.round(rand()*3+(b.power-a.power)/25));
+  const winner=hg===ag?(rand()>.5?a:b):(hg>ag?a:b);
+  const loser=winner===a?b:a;
+  const match={round,stage,home:a.club,away:b.club,score:hg+'-'+ag,winner:winner.club,loser:loser.club};
+  fixtures.push(match);return {winner,loser,match};
+ };
+ const quarterFinals=[];
+ for(let i=0;i<qualified.length;i+=2){const a=representatives.find(t=>t.club===qualified[i].club),b=representatives.find(t=>t.club===qualified[i+1].club);if(a&&b)quarterFinals.push(winnerOf(a,b,'Cuartos de final','Eliminatoria'));}
+ const semi1=winnerOf(quarterFinals[0].winner,quarterFinals[3].winner,'Semifinal','Eliminatoria');
+ const semi2=winnerOf(quarterFinals[1].winner,quarterFinals[2].winner,'Semifinal','Eliminatoria');
+ const final=winnerOf(semi1.winner,semi2.winner,'Final','Gran final');
+ const ranking=[final.winner,final.loser,semi1.loser,semi2.loser,...quarterFinals.map(q=>q.loser)].map((t,i)=>({club:t.club,planet:t.planet,universe:t.universeName,position:i+1,pts:i===0?3:i===1?1:0}));
+ active.interuniversalCup={name:'Copa Interuniversal',status:'Finalizada',season:active.season,participants:representatives,groups,results:fixtures,ranking,winner:final.winner.club,winnerUniverse:final.winner.universeName,playedAt:active.date};
+ active.news.push({date:active.date,title:final.winner.club+' conquista la Copa Interuniversal',body:final.winner.universeName+' se proclama campeón entre los 12 universos.',type:'competition'});
+ save();toast('🏆 Copa Interuniversal: campeón '+final.winner.club);
 }
 function interuniversalPreview(){
  const ids=UNIVERSES.map(u=>u.id);
