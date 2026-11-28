@@ -1,0 +1,10 @@
+{
+  "name": "DRAGON BALL: GALACTIC CAREER",
+  "short_name": "Galactic Career",
+  "description": "The Multiverse Football Experience",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080b16",
+  "theme_color": "#080b16",
+  "icons": [{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
