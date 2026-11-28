@@ -229,14 +229,16 @@ function loadCharacterArt(){
  const resolveTransformationGalleryImage=async(name)=>{
   try{
    const form=CHARACTER_FORMS.find(x=>normalizeCharacterName(x.name)===normalizeCharacterName(name));if(!form)return;
-   const keys=variants(name),base=String(form.base||''),terms=[name,...(FORM_ART_ALIASES[String(name||'').toLowerCase()]||[])];
+   const base=String(form.base||''),terms=[name,...(FORM_ART_ALIASES[String(name||'').toLowerCase()]||[])];
+   const strictKeys=[...new Set(terms.flatMap(term=>{const key=normalizeCharacterName(term).replace(/^(son|adult|future|kid)/,'');return [key,'son'+key,'adult'+key,'future'+key];}).filter(Boolean))];
+   const isExactTitle=title=>{const key=normalizeCharacterName(title).replace(/^(son|adult|future|kid)/,'');return strictKeys.some(candidate=>key===candidate||['dragonball','dragonballz','dragonballsuper','dbz','dbs','character','form'].some(suffix=>key===candidate+suffix));};
    for(const lang of ['es','en']){
     for(const term of terms){
      const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent('"'+term+'"')+'&gsrnamespace=0&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=900';
      const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)continue;
      const found=pages(await response.json());
-     const exact=found.map(p=>({p,score:keys.reduce((best,k)=>Math.max(best,k&&normalizeCharacterName(p.title).includes(k)?k.length:0),0)})).filter(x=>x.score>=Math.max(5,normalizeCharacterName(name).length-5)&&x.p?.thumbnail?.source).sort((x,y)=>y.score-x.score)[0];
-     if(exact){storeArt(name,exact.p.thumbnail.source,true);persist();return;}
+     const exact=found.find(page=>page?.thumbnail?.source&&isExactTitle(page.title));
+     if(exact){storeArt(name,exact.thumbnail.source,true);persist();return;}
     }
    }
    for(const lang of ['es','en']){
@@ -245,7 +247,8 @@ function loadCharacterArt(){
     const page=pages(await response.json()).find(p=>p?.images?.length);if(!page)continue;
     const formWords=normalizeCharacterName(form.name).replace(normalizeCharacterName(base),'');
     const files=page.images.map(x=>x.title).filter(file=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|group)/i.test(file));
-    const score=file=>{const f=normalizeCharacterName(file);return formWords.length>=4&&f.includes(normalizeCharacterName(base))&&f.includes(formWords)?formWords.length+100:0;};
+    const strictFileKeys=strictKeys;
+    const score=file=>{const f=normalizeCharacterName(String(file).replace(/^(file|archivo)/i,'').replace(/\\.(png|jpe?g|webp|gif)$/i,''));return strictFileKeys.some(k=>f===k||['dragonball','dragonballz','dragonballsuper','dbz','dbs','character','form'].some(suffix=>f===k+suffix))?formWords.length+100:0;};
     files.sort((x,y)=>score(y)-score(x));const selected=files[0];if(!selected||!score(selected))continue;
     const infoUrl=endpoint(lang)+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=900&titles='+encodeURIComponent(selected);
     const ir=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!ir.ok)continue;
