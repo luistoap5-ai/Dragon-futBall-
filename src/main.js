@@ -2,7 +2,7 @@ import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js'
 import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.9.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
-const ART_CACHE_KEY='galactic-career-art-v29';
+const ART_CACHE_KEY='galactic-career-art-v30';
 const LORE_CACHE_KEY='galactic-career-lore-v1';
 const CHARACTER_API_CACHE=new Map(),CHARACTER_ART_PENDING=new Map();
 try{characterLore=JSON.parse(localStorage.getItem(LORE_CACHE_KEY)||'{}')||{};}catch{}
@@ -524,8 +524,28 @@ function loadCharacterArt(){
    if(i%24===0){persist();if(['squad','divine','market','codex'].includes(tab))renderView();}
   }
   persist();
+  await cacheTransformationPortraits();
   if(['squad','divine','market','codex'].includes(tab))renderView();
  })();
+}
+async function cacheTransformationPortraits(){
+ const urls=[...new Set(CHARACTER_FORMS.map(form=>characterArtUrl(form.name)).filter(url=>/^https:\/\//i.test(url)))];
+ if(!urls.length||!('caches' in window)||!('fetch' in window))return;
+ let cache;
+ try{cache=await caches.open('galactic-career-images-v1');}catch{return;}
+ let cursor=0,stored=0;
+ const workers=Array.from({length:4},async()=>{
+  while(cursor<urls.length){
+   const url=urls[cursor++];
+   try{
+    if(await cache.match(url))continue;
+    const response=await fetch(url,{mode:'no-cors',cache:'force-cache'});
+    if(response.ok||response.type==='opaque'){await cache.put(url,response.clone());stored++;}
+   }catch{}
+  }
+ });
+ await Promise.all(workers);
+ console.info('Dragon Ball: retratos de transformaciones guardados en caché',stored+'/'+urls.length);
 }
 function updateCodexPortraitCount(){
  const counter=document.querySelector('#codex-count');
