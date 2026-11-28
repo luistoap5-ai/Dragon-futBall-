@@ -1,8 +1,15 @@
-# DRAGON BALL: GALACTIC CAREER v0.8
+# DRAGON BALL: GALACTIC CAREER v0.9
 
 **The Multiverse Football Experience** — prototipo jugable fan-made, no oficial.
 
-## Novedades v0.8
+## Novedades v0.9
+
+- Primera implementación funcional de la Copa Interuniversal: ocho universos participantes, dos grupos, clasificación, semifinales y final.
+- La carrera del usuario representa a su universo en la Copa cuando ese universo participa.
+- Se han corregido transliteraciones de la jerarquía divina, incluidos Mosco, Khai, Agu y Martine.
+- Se han reorganizado los clubes para evitar copiar el mismo equipo completo entre las dos divisiones; las plantillas reflejan grupos de personajes del Torneo del Poder.
+
+## Cambios heredados de v0.8
 
 - Consejo divino con las tríadas de los doce universos: Kaioshin, Dios de la Destrucción y Ángel.
 - Gran Sacerdote y Zeno aparecen en la jerarquía superior; no se mezclan con las plantillas de futbolistas.
@@ -44,3 +51,11 @@ Sube **el contenido de esta carpeta** a la rama y carpeta configuradas en GitHub
 ## Tecnologías
 
 HTML, CSS, JavaScript ES modules, IndexedDB, Canvas 2D y Service Worker.
+
+
+## Límites conocidos de v0.9
+
+- La Copa Interuniversal se simula de forma automática en esta versión; todavía no permite jugar cada encuentro ni gestionar tácticas de la competición.
+- La composición de clubes es una adaptación deportiva fan-made de facciones y participantes canon, no clubes oficiales nombrados en la serie.
+- Los universos 1, 5, 8 y 12 no tienen clubes mortales nombrados en el catálogo actual; no se rellenan con personajes inventados.
+- Las dos divisiones están definidas, pero varias ligas todavía necesitan más clubes canon para una temporada completa con ascensos y descensos.

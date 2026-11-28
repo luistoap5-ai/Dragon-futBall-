@@ -1,7 +1,7 @@
 export const UNIVERSES = [
  ['U1','Universo 1','Iwan','Anato','Awamo','Equilibrio y sabiduría'],
  ['U2','Universo 2','Heles','Pell','Sour','Belleza y espectáculo'],
- ['U3','Universo 3','Mule','Eyre','Camparri','Tecnología y precisión'],
+ ['U3','Universo 3','Mosco','Eyre','Camparri','Tecnología y precisión'],
  ['U4','Universo 4','Quitela','Kuru','Cognac','Estrategia y engaño'],
  ['U5','Universo 5','Arak','Ogma','Cukatail','Tradición y disciplina'],
  ['U6','Universo 6','Champa','Fuwa','Vados','Talento y rivalidad'],
@@ -10,7 +10,7 @@ export const UNIVERSES = [
  ['U9','Universo 9','Sidra','Roh','Mojito','Supervivencia y carácter'],
  ['U10','Universo 10','Rumsshi','Gowasu','Cus','Honor y naturaleza'],
  ['U11','Universo 11','Belmod','Khai','Marcarita','Orden y justicia'],
- ['U12','Universo 12','Giin','Agu','Martinu','Innovación y futuro']
+ ['U12','Universo 12','Giin','Agu','Martine','Innovación y futuro']
 ].map(([id,name,destroyer,kaioshin,angel,mood],i)=>({id,name,destroyer,kaioshin,angel,mood,index:i+1,accent:['#5ce1e6','#ed70c5','#8d9cff','#c4a0ff','#e9c46a','#ff965c','#52a7ff','#92d17d','#ed6c74','#b6a2ff','#ffce68','#70c6a5'][i]}));
 
 export const DIVINE_AUTHORITIES = {
@@ -479,38 +479,38 @@ export function makePlayer(name,seed,index=0){const r=seeded(seed+index*977);con
    Los universos sin suficientes mortales identificados quedan señalados como pendientes. */
 export const UNIVERSE_TEAMS = {
  U2:[
-  {name:'Tropa del Amor',division:1,planet:'Universo 2',players:['Ribrianne','Kakunsa','Rozie','Zarbuto','Rabanra','Zirloin','Jimizu','Prum','Harmira','Bikal']},
-  {name:'Guerreros del Universo 2',division:2,planet:'Universo 2',players:['Ribrianne','Kakunsa','Rozie','Zarbuto','Rabanra','Zirloin','Jimizu','Prum','Harmira','Bikal']}
+  {name:'Guerreras del Amor',division:1,planet:'Universo 2',players:['Ribrianne','Kakunsa','Rozie','Bikal','Harmira']},
+  {name:'Escuadrón de la Belleza',division:2,planet:'Universo 2',players:['Zarbuto','Rabanra','Zirloin','Jimizu','Prum']}
  ],
  U3:[
-  {name:'Ejército de Máquinas',division:1,planet:'Universo 3',players:['Paparoni','Koitsukai','Pancéa','Bollarator','Maji-Kayo','Nigrissi','Narirama','Kochiarator','Borareta','Katopesla','Dr. Rota']},
-  {name:'Guerreros de la Ciencia',division:2,planet:'Universo 3',players:['Paparoni','Koitsukai','Pancéa','Bollarator','Maji-Kayo','Nigrissi','Narirama','Kochiarator','Borareta','Katopesla','Dr. Rota']}
+  {name:'Guerreros Mecánicos',division:1,planet:'Universo 3',players:['Paparoni','Koitsukai','Pancéa','Maji-Kayo','Nigrissi']},
+  {name:'Legión de la Ciencia',division:2,planet:'Universo 3',players:['Nigrissi','Narirama','Kochiarator','Borareta','Catopesra','Biarra']}
  ],
  U4:[
-  {name:'Guerreros del Universo 4',division:1,planet:'Universo 4',players:['Ganos','Nink','Monna','Majora','Shosa','Dercori','Xiangca','Caway','Damom','Gamisalas']},
-  {name:'Escuadrón de Estrategia',division:2,planet:'Universo 4',players:['Ganos','Nink','Monna','Majora','Shosa','Dercori','Xiangca','Caway','Damom','Gamisalas']}
+  {name:'Guerreros de la Sombra',division:1,planet:'Universo 4',players:['Ganos','Nink','Monna','Majora','Shosa']},
+  {name:'Escuadrón de Estrategia',division:2,planet:'Universo 4',players:['Dercori','Xiangca','Caway','Damom','Gamisalas']}
  ],
  U6:[
-  {name:'Equipo de Sadala',division:1,planet:'Sadala',players:['Hit','Cabba','Caulifla','Kale','Frost','Auta Magetta','Botamo','Saonel','Pilina','Dr. Rota']},
-  {name:'Guerreros del Universo 6',division:2,planet:'Sadala',players:['Hit','Cabba','Caulifla','Kale','Frost','Auta Magetta','Botamo','Saonel','Pilina','Dr. Rota']}
+  {name:'Élite de Sadala',division:1,planet:'Sadala',players:['Hit','Cabba','Caulifla','Kale','Frost']},
+  {name:'Guerreros del Sexto',division:2,planet:'Sadala',players:['Magetta','Botamo','Saonel','Pilina','Dr. Rota']}
  ],
  U7:[
-  {name:'Guerreros Z',division:1,planet:'Tierra',players:['Gohan','Goku','Vegeta','Piccolo','Frieza','Androide 17','Androide 18','Krillin','Roshi','Tien']},
-  {name:'Ejército de Freezer',division:1,planet:'Mundo Glacial',players:['Freezer','King Cold','Zarbon','Dodoria','Ginyu','Jeice','Burter','Recoome','Guldo','Cui','Tagoma','Shisami']},
+  {name:'Guerreros Z',division:1,planet:'Tierra',players:['Gohan','Goku','Vegeta','Piccolo','Androide 17','Androide 18','Krillin','Roshi','Tien','Yamcha','Dende']},
+  {name:'Ejército de Freezer',division:1,planet:'Mundo Glacial',players:['Freezer','Rey Cold','Zarbon','Dodoria','Ginyu','Jeice','Burter','Recoome','Guldo','Cui','Tagoma','Shisami']},
   {name:'Fuerzas Saiyan',division:2,planet:'Planeta Vegeta',players:['Bardock','Raditz','Nappa','Rey Vegeta','Paragus','Broly','Gine','Turles','Fasha','Tora','Borgos','Shugesh']},
-  {name:'Defensores de Namek',division:2,planet:'Nuevo Namek',players:['Piccolo','Nail','Dende','Moori','Guru','Saonel','Pirina','Kami','Slug','Lord Slug','Kibito']}
+  {name:'Alianza de Namek',division:2,planet:'Nuevo Namek',players:['Piccolo','Nail','Moori','Guru','Saonel','Pirina','Slug','Kami','Dende','Kibito']}
  ],
  U9:[
-  {name:'Trío de Dangers',division:1,planet:'Universo 9',players:['Bergamo','Basil','Lavender','Hyssop','Roselle','Oregano','Chappil','Sorrel','Hop','Comfrey']},
-  {name:'Guerreros del Universo 9',division:2,planet:'Universo 9',players:['Bergamo','Basil','Lavender','Hyssop','Roselle','Oregano','Chappil','Sorrel','Hop','Comfrey']}
+  {name:'Trío de Dangers',division:1,planet:'Universo 9',players:['Bergamo','Basil','Lavender']},
+  {name:'Guerreros del Noveno',division:2,planet:'Universo 9',players:['Hyssop','Roselle','Oregano','Chappil','Sorrel','Hop','Comfrey']}
  ],
  U10:[
-  {name:'Guerreros del Universo 10',division:1,planet:'Universo 10',players:['Murichim','Obni','Napapa','Rylibeu','Dium','Dyrasem','Methiop','Murisam','Zircor','Rubalt']},
-  {name:'Escuadrón del Universo 10',division:2,planet:'Universo 10',players:['Murichim','Obni','Napapa','Rylibeu','Dium','Dyrasem','Methiop','Murisam','Zircor','Rubalt']}
+  {name:'Defensores del Décimo',division:1,planet:'Universo 10',players:['Murichim','Obni','Napapa','Rylibeu','Dium']},
+  {name:'Guerreros del Décimo',division:2,planet:'Universo 10',players:['Dyrasem','Methiop','Murisam','Zircor','Rubalt']}
  ],
  U11:[
-  {name:'Tropas del Orgullo',division:1,planet:'Universo 11',players:['Jiren','Toppo','Dyspo','Kahseral','Cocotte','Tupper','Zoiray','Kettle','Vewon',"K'nsi"]},
-  {name:'Patrulla del Orgullo',division:2,planet:'Universo 11',players:['Jiren','Toppo','Dyspo','Kahseral','Cocotte','Tupper','Zoiray','Kettle','Vewon',"K'nsi"]}
+  {name:'Tropas del Orgullo',division:1,planet:'Universo 11',players:['Jiren','Toppo','Dyspo','Kahseral','Cocotte']},
+  {name:'Patrulla del Orgullo',division:2,planet:'Universo 11',players:['Tupper','Zoire','Kettle','Vewon',"K'nsi"]}
  ]
 };
 
