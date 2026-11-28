@@ -1,8 +1,8 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.7.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.8.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview';
-const ART_CACHE_KEY='galactic-career-art-v27';
+const ART_CACHE_KEY='galactic-career-art-v28';
 const LORE_CACHE_KEY='galactic-career-lore-v1';
 try{characterLore=JSON.parse(localStorage.getItem(LORE_CACHE_KEY)||'{}')||{};}catch{}
 try{characterArt=JSON.parse(localStorage.getItem(ART_CACHE_KEY)||'{}')||{};}catch{}
@@ -133,6 +133,52 @@ function loadCharacterArt(){
  const canonical=name=>CHARACTER_ALIASES[String(name||'').toLowerCase()]||({'sumo sacerdote':'Gran Sacerdote','gran sacerdote':'Gran Sacerdote','daishinkan':'Gran Sacerdote','grand priest':'Gran Sacerdote','beerus':'Bills','shin':'Supreme Kai','supreme kai':'Shin','cus':'Kusu'}[String(name||'').toLowerCase()]||name);
  const storeArt=(name,url,exactForm=false)=>{if(!name||!url||(isCharacterForm(name)&&!exactForm))return;const src=String(url).startsWith('//')?'https:'+String(url):String(url);if(!/^https:\/\//i.test(src))return;const key=normalizeCharacterName(name),alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];if(key)characterArt[key]=src;if(alias)characterArt[normalizeCharacterName(alias)]=src;};
  const persist=()=>{try{localStorage.setItem(ART_CACHE_KEY,JSON.stringify(characterArt));}catch{}};
+ // Catálogo explícito de retratos de transformación: cada URL corresponde a una forma concreta.
+ // Evita depender de búsquedas ambiguas por título o de que la API devuelva el mismo alias.
+ const FORM_ART_URLS={
+  'Goku Super Saiyan 1':'https://dragonball-api.com/transformaciones/goku_ssj.webp',
+  'Goku Super Saiyan 2':'https://dragonball-api.com/transformaciones/goku_ssj2.webp',
+  'Goku Super Saiyan 3':'https://dragonball-api.com/transformaciones/goku_ssj3.webp',
+  'Goku Super Saiyan 4':'https://dragonball-api.com/transformaciones/goku_ssj4.webp',
+  'Goku Super Saiyan Blue':'https://dragonball-api.com/transformaciones/goku_ssjb.webp',
+  'Goku Ultra Instinto':'https://dragonball-api.com/transformaciones/goku_ultra.webp',
+  'Vegeta Super Saiyan':'https://dragonball-api.com/transformaciones/vegeta%20SSJ%20(2).webp',
+  'Vegeta Super Saiyan 2':'https://dragonball-api.com/transformaciones/vegeta%20SSJ2.webp',
+  'Vegeta Super Saiyan 4':'https://dragonball-api.com/transformaciones/vegeta%20ssj4.webp',
+  'Vegeta Super Saiyan Blue':'https://dragonball-api.com/transformaciones/vegeta%20SSJB.webp',
+  'Vegeta Ultra Ego':'https://dragonball-api.com/transformaciones/vegeta%20mega%20instinto.webp',
+  'Piccolo Potencial Desatado':'https://dragonball-api.com/transformaciones/Piccolo%20super%20namekiano.webp',
+  'Orange Piccolo':'https://dragonball-api.com/transformaciones/picolo%20orange.webp',
+  'Freezer Segunda Forma':'https://dragonball-api.com/transformaciones/freezer%202nd%20forma.webp',
+  'Freezer Tercera Forma':'https://dragonball-api.com/transformaciones/Freezer_3.webp',
+  'Freezer Forma Final':'https://dragonball-api.com/transformaciones/render_freezer_perfect_form_by_poh2000-d4n0ewd.webp',
+  'Freezer Golden':'https://dragonball-api.com/transformaciones/freezer_gold.webp',
+  'Zarbon Transformed':'https://dragonball-api.com/transformaciones/zarbon%20monster.webp',
+  'Cell Primera Forma':'https://dragonball-api.com/transformaciones/cell%20imperfect.webp',
+  'Cell Segunda Forma':'https://dragonball-api.com/transformaciones/Semi-Perfect_Cell.webp',
+  'Cell Super Perfecto':'https://dragonball-api.com/transformaciones/cell%20perfect.webp',
+  'Gohan Super Saiyan':'https://dragonball-api.com/transformaciones/gohan_ssj-removebg-preview.webp',
+  'Gohan Super Saiyan 2':'https://dragonball-api.com/transformaciones/Gohan_joven_ssj2.webp',
+  'Gohan Definitivo':'https://dragonball-api.com/transformaciones/gohan_ultimate.webp',
+  'Gohan Beast':'https://dragonball-api.com/transformaciones/beast_gohan___dragon_ball_super_super_hero_by_rmrlr2020_dfbqvta-pre.webp',
+  'Trunks Super Saiyan':'https://dragonball-api.com/transformaciones/trunks_ssj-removebg-preview.webp',
+  'Trunks Super Saiyan 2':'https://dragonball-api.com/transformaciones/trunks%20ssj2.webp',
+  'Trunks Rage':'https://dragonball-api.com/transformaciones/trunks%20ssj%20iracundo.webp',
+  'Gotenks Super Saiyan 3':'https://dragonball-api.com/transformaciones/Gotenks_SSJ3.webp',
+  'Boo Super':'https://dragonball-api.com/transformaciones/Super_Buu_Artwork.webp',
+  'Boo Gotenks Absorbido':'https://dragonball-api.com/transformaciones/Gotenks-Buu-removebg-preview.webp',
+  'Boo Gohan Absorbido':'https://dragonball-api.com/transformaciones/Super_Buu_Gohan_Absorbido.webp',
+  'Boo Kid':'https://dragonball-api.com/transformaciones/majin%20buu%20pure.webp',
+  'Gogeta Super Saiyan':'https://dragonball-api.com/transformaciones/gogeta_ssj_render_2_by_ssjrose890_de2z0ra-pre.webp',
+  'Gogeta Super Saiyan 4':'https://dragonball-api.com/transformaciones/GOGETA%20SSJ4.webp',
+  'Gogeta Super Saiyan Blue':'https://dragonball-api.com/transformaciones/gogeta%20SSJB.webp',
+  'Vegito Super Saiyan':'https://dragonball-api.com/transformaciones/Vegetto.webp',
+  'Vegito Super Saiyan Blue':'https://dragonball-api.com/transformaciones/VEGITO%20SSJB.webp',
+  'Janemba Super':'https://dragonball-api.com/transformaciones/Super-Janemba_artwork_SDBH.webp',
+  'Broly Super Saiyan Legendario':'https://dragonball-api.com/transformaciones/Broly_Super_Saiyajin_Legendario_1.webp'
+ };
+ for(const [formName,imageUrl] of Object.entries(FORM_ART_URLS))storeArt(formName,imageUrl,true);
+ persist();
  const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
  const pages=data=>Object.values(data?.query?.pages||{});
 
