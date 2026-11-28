@@ -1,20 +1,20 @@
 export const UNIVERSES = [
- ['U1','Universo 1','Iwen','Anato','Awamo','Equilibrio y sabiduría'],
+ ['U1','Universo 1','Iwen','Anat','Awamo','Equilibrio y sabiduría'],
  ['U2','Universo 2','Jerez','Perú','Sour','Belleza y espectáculo'],
- ['U3','Universo 3','Mosco','Ea','Campahri','Tecnología y precisión'],
+ ['U3','Universo 3','Mosco','Ea','Camparli','Tecnología y precisión'],
  ['U4','Universo 4','Quitela','Kur','Conic','Estrategia y engaño'],
  ['U5','Universo 5','Araq','Ogma','Cucatail','Tradición y disciplina'],
- ['U6','Universo 6','Champa','Fuwa','Vados','Talento y rivalidad'],
+ ['U6','Universo 6','Champa','Huwa','Vados','Talento y rivalidad'],
  ['U7','Universo 7','Beerus','Shin','Whis','Leyendas y contrastes'],
- ['U8','Universo 8','Liquiir','Ill','Korn','Resistencia y fuerza'],
- ['U9','Universo 9','Sidra','Roh','Mojito','Supervivencia y carácter'],
- ['U10','Universo 10','Rumoosh','Gowas','Kus','Honor y naturaleza'],
- ['U11','Universo 11','Vermoud','Khai','Marcarita','Orden y justicia'],
- ['U12','Universo 12','Geen','Ugg','Martinu','Innovación y futuro']
+ ['U8','Universo 8','Liquier','Ill','Korn','Resistencia y fuerza'],
+ ['U9','Universo 9','Sidra','Lou','Mojito','Supervivencia y carácter'],
+ ['U10','Universo 10','Rhumou-shi','Gowas','Kus','Honor y naturaleza'],
+ ['U11','Universo 11','Vermoud','Kai','Marcarita','Orden y justicia'],
+ ['U12','Universo 12','Geene','Ugg','Martinu','Innovación y futuro']
 ].map(([id,name,destroyer,kaioshin,angel,mood],i)=>({id,name,destroyer,kaioshin,angel,mood,index:i+1,accent:['#5ce1e6','#ed70c5','#8d9cff','#c4a0ff','#e9c46a','#ff965c','#52a7ff','#92d17d','#ed6c74','#b6a2ff','#ffce68','#70c6a5'][i]}));
 
 export const DIVINE_AUTHORITIES = {
- supreme:'Gran Sacerdote',
+ supreme:'Sumo Sacerdote',
  rulers:['Zeno','Zeno del Futuro'],
  note:'Los nombres de las deidades se normalizan para el juego; algunas transliteraciones varían entre doblajes y fuentes.'
 };
@@ -541,8 +541,8 @@ const LEAGUE_TEAM_NAMES = {
 const rosterKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const DIVINE_PLAYER_EXCLUSIONS = new Set([
  'zeno','zenodelfuturo','reydetodo','sumosacerdote','gransacerdote','grandpriest','daishinkan',
- 'iwen','iwan','jerez','heles','mosco','mule','quitela','araq','champa','beerus','bills','liquiir','liquir','sidra','rumoosh','rumsshi','rhumoushi','vermoud','belmod','giin','geen','geene',
- 'anato','anat','peru','ea','kur','kuru','ogma','fuwa','shin','iru','ill','lou','roh','gowasu','gowas','khai','ugg','ag',
+ 'iwen','iwan','jerez','heles','mosco','mule','quitela','araq','champa','beerus','bills','liquier','liquiir','liquir','sidra','lou','roh','rhumou-shi','rhumoushi','rumoosh','rumsshi','vermoud','belmod','giin','geen','geene',
+ 'anato','anat','peru','ea','kur','kuru','ogma','fuwa','huwa','shin','iru','ill','lou','roh','gowasu','gowas','khai','kai','ugg','ag',
  'awamo','sour','camparri','camparli','campahri','conic','cucatail','vados','whis','korn','mojito','kus','marcarita','martinu',
  'dende','guru','bulma','drbrief','panchy','pilaf','mai','shu','puar','oolong','heeters',
  ...DIVINE_AUTHORITIES.rulers.map(rosterKey),rosterKey(DIVINE_AUTHORITIES.supreme),...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel].map(rosterKey))
