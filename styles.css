@@ -1025,3 +1025,18 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(51,111,166,.2),transpar
   .codex-card .codex-card-rating b{font-size:35px}
   .codex-card .codex-card-rating small{font-size:8px;letter-spacing:1px}
 }
+
+
+/* GALACTIC CAREER 2.7 — match broadcast presentation */
+.match-screen{background:radial-gradient(ellipse at 50% 0%,rgba(45,126,150,.22),transparent 48%),#07111d}
+.match-screen header{border-bottom:1px solid rgba(133,195,220,.22)}
+.match-score{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,54px);padding:20px 12px 15px}
+.match-score strong{font:950 clamp(42px,7vw,72px)/.95 var(--display);color:#f5fbff;text-shadow:0 4px 24px rgba(0,0,0,.4)}
+.match-score>span{font:800 30px var(--display);color:#75d8e6}
+.match-score small{position:absolute;right:clamp(12px,4vw,48px);bottom:19px;color:#a8c5d5;font:900 11px var(--display);letter-spacing:1.5px}
+.match-pitch{width:min(100%,1040px);margin:0 auto;padding:0 14px}
+.match-pitch canvas{display:block;width:100%;height:auto;aspect-ratio:9/5;border:1px solid rgba(173,220,218,.35);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,.35),0 0 28px rgba(50,193,166,.08)}
+.match-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:17px 12px}
+.match-log{width:min(100% - 28px,1000px);margin:0 auto 20px;padding:12px 16px;max-height:150px;overflow:auto;border:1px solid rgba(123,177,204,.18);border-radius:12px;background:rgba(13,28,44,.84)}
+.match-log p{margin:5px 0;color:#d4e5ef;font-size:12px;line-height:1.5}
+@media(max-width:620px){.match-score{padding:16px 8px 20px;gap:22px}.match-score small{position:static;margin-left:4px;align-self:flex-end}.match-pitch{padding:0 8px}.match-pitch canvas{border-radius:9px}.match-tools{gap:7px}.match-tools .btn{flex:1 1 42%;min-width:0;padding:10px 8px;font-size:10px}}
