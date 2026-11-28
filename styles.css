@@ -366,3 +366,39 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(54,102,177,.13),transpare
 @media(max-width:900px){.squad-layout{grid-template-columns:1fr}.fifa-pitch{height:650px}.market-shell{grid-template-columns:1fr}.market-filters{position:relative;top:auto;grid-template-columns:repeat(2,minmax(0,1fr))}.market-filter-head,.market-filter-search{grid-column:1/-1}.club-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.player-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.divine-top{grid-template-columns:1fr}.divine-supreme-card{grid-template-columns:90px minmax(0,1fr)}.divine-supreme-card .portrait{width:90px;height:105px}}
 @media(max-width:650px){.topbar{height:58px;min-height:58px;padding:0 10px}.topbar-brand .brand-emblem{width:31px;height:31px}.topbar-brand b{font-size:11px}.topbar-brand small{font-size:7px;max-width:38vw}.topbar-meta{gap:8px}.topbar-meta>div{display:none}.career-nav{height:57px;padding:5px 5px;gap:2px}.career-nav .nav-item{min-width:59px;padding:4px 5px}.career-nav .nav-item span{font-size:15px}.career-nav .nav-item small{font-size:7px}.view{padding:19px 12px 40px}.view-heading{align-items:flex-start;flex-direction:column;gap:12px}.view-heading h1{font-size:35px}.dashboard-hero{min-height:230px;padding:20px}.hero-copy h2{font-size:35px;max-width:75%}.planet-art{width:125px;height:125px;right:-4%;opacity:.75}.hero-pills span{font-size:7px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric-card{min-height:98px;padding:12px}.metric-card b{font-size:25px}.two-col{grid-template-columns:1fr}.competition-hub{grid-template-columns:1fr 1fr;gap:8px}.competition-link{min-height:176px;padding:13px}.competition-link>span{width:36px;height:36px;font-size:18px}.competition-link b{font-size:19px}.competition-link p{font-size:9px}.divine-grid{grid-template-columns:1fr}.divine-supreme-card{min-height:124px;grid-template-columns:74px minmax(0,1fr);padding:12px;column-gap:12px}.divine-supreme-card .portrait{width:74px;height:88px}.divine-supreme-card h2{font-size:21px}.divine-person .portrait{width:60px;height:68px;min-width:60px}.divine-person b{font-size:16px}.fifa-pitch{height:570px}.pitch-player{width:83px;min-height:83px}.pitch-player .portrait{width:38px;height:42px;flex-basis:42px}.pitch-player b{font-size:8px;max-width:82px}.pitch-player small{font-size:7px;padding:2px 4px}.player-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.player-card>.portrait.large{height:135px}.player-data{padding:9px}.player-data>b{font-size:15px}.market-filters{grid-template-columns:1fr;padding:13px}.market-filter-head,.market-filter-search{grid-column:auto}.club-grid{grid-template-columns:1fr}.competition-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.participant-grid{grid-template-columns:1fr}.calendar-app,.calendar-agenda{padding:12px}.supercup-score{gap:10px}.squad-summary{gap:6px}.squad-summary>span{padding:8px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){.metric-card,.bench-player,.player-card,.competition-link{transition:none}}
+
+
+/* GALACTIC CAREER 1.6 — expanded universe leagues */
+.club-picker{display:grid;gap:16px}
+.club-picker-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 24px;border:1px solid rgba(104,228,237,.25);border-radius:13px;background:radial-gradient(circle at 90% 15%,rgba(83,168,240,.2),transparent 36%),linear-gradient(120deg,#172e4b,#111b2d 72%);box-shadow:0 16px 38px rgba(0,0,0,.2)}
+.club-picker-hero h3{margin:5px 0;font:900 clamp(22px,3vw,30px) var(--display);letter-spacing:.1px}
+.club-picker-hero p{margin:0;color:#a8bad0;font-size:11px}
+.club-picker-total{display:grid;place-items:center;min-width:76px;height:76px;border:1px solid rgba(104,228,237,.4);border-radius:12px;background:rgba(7,18,31,.6);box-shadow:inset 0 0 25px rgba(104,228,237,.08)}
+.club-picker-total b{font:900 34px var(--display);color:#eafaff;line-height:1}
+.club-picker-total small{font-size:8px;letter-spacing:1.2px;color:var(--cyan);font-weight:900}
+.picker-filter{display:grid;grid-template-columns:minmax(150px,1fr) minmax(190px,240px) minmax(190px,1fr) minmax(160px,190px);gap:10px;align-items:center;padding:12px;border:1px solid rgba(142,181,225,.17);border-radius:10px;background:rgba(12,23,39,.9)}
+.picker-filter>span{font-size:9px;letter-spacing:1px;font-weight:900;color:#b6c8dd}
+.picker-filter .team-count{display:inline-block;margin-left:7px;color:var(--cyan)}
+.picker-filter select,.picker-filter input{width:100%;min-width:0;height:40px;padding:0 12px;border:1px solid rgba(142,181,225,.2);border-radius:7px;background:#101d30;color:#eaf1fa;font:700 10px var(--body);outline:none}
+.picker-filter input:focus,.picker-filter select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(104,228,237,.12)}
+.club-option{min-height:94px;padding:12px 14px;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;text-align:left;align-items:center;transition:transform .18s,border-color .18s,background .18s;position:relative;overflow:hidden}
+.club-option:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:hsl(var(--club-hue,190) 75% 62%);opacity:.85}
+.club-option:hover{transform:translateY(-2px);border-color:rgba(104,228,237,.5);background:linear-gradient(145deg,#203a5b,#122139)}
+.club-option.selected{border-color:var(--cyan);background:linear-gradient(145deg,rgba(49,111,144,.36),rgba(17,35,55,.98));box-shadow:0 0 0 1px rgba(104,228,237,.18),0 10px 24px rgba(0,0,0,.2)}
+.club-option .club-crest{width:46px;height:46px;display:grid;place-items:center;border:1px solid hsl(var(--club-hue,190) 65% 68% / .48);border-radius:11px;background:radial-gradient(circle at 50% 20%,hsl(var(--club-hue,190) 60% 48% / .38),transparent 70%),#0e1a2c;box-shadow:inset 0 0 15px rgba(255,255,255,.04)}
+.club-option .club-crest i{font:900 12px var(--display);font-style:normal;color:#e9f8ff;letter-spacing:.3px}
+.club-option-info{display:grid;gap:4px;min-width:0}
+.club-option-info>b{font:800 15px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.club-option-info>small{font-size:9px;color:#a8bbd1}
+.club-option-info>em{font-size:7px;font-style:normal;letter-spacing:.8px;color:#71dbe4;font-weight:900}
+.club-reputation{display:grid;justify-items:end;font:900 22px var(--display);color:#e9f5ff}
+.club-reputation small{font:800 7px var(--body);letter-spacing:.7px;color:#8da7c3}
+.club-empty{grid-column:1/-1}
+.zone-chip{display:inline-block;margin-left:7px;padding:3px 6px;border-radius:4px;background:rgba(64,206,151,.12);color:#77e2b3;font-size:7px;font-style:normal;font-weight:900;letter-spacing:.5px}
+.relegation-zone .zone-chip{background:rgba(248,112,112,.12);color:#ff9b9b}
+.promotion-zone td:first-child{box-shadow:inset 3px 0 #5bd6a1}
+.relegation-zone td:first-child{box-shadow:inset 3px 0 #f07e82}
+.league-table tr.promotion-zone{background:rgba(55,178,132,.045)}
+.league-table tr.relegation-zone{background:rgba(220,95,105,.045)}
+@media(max-width:900px){.picker-filter{grid-template-columns:1fr 1fr}.picker-filter>span{grid-column:1/-1}}
+@media(max-width:560px){.club-picker-hero{padding:15px}.club-picker-total{min-width:60px;height:60px}.club-picker-total b{font-size:28px}.picker-filter{grid-template-columns:1fr}.picker-filter>span{grid-column:auto}.club-option{grid-template-columns:40px minmax(0,1fr) auto;padding:10px;gap:9px}.club-option .club-crest{width:38px;height:38px}.club-option-info>b{font-size:13px}.club-option-info>em{font-size:6px}.club-reputation{font-size:18px}}

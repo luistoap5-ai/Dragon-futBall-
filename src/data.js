@@ -486,57 +486,57 @@ export function powerRating(name,r){const key=String(name||'').toLowerCase().rep
 export function ratingTier(rating){return rating>=80?'ORO':rating>=65?'PLATA':'BRONCE';}
 export function makePlayer(name,seed,index=0){const r=seeded(seed+index*977);const pos=POSITIONS[Math.floor(r()*POSITIONS.length)];const rating=powerRating(name,r),tier=ratingTier(rating);const stat=(base,spread=12)=>Math.max(30,Math.min(99,Math.round(rating-8+r()*spread)));return {id:`pl-${seed}-${index}`,name,age:Math.floor(17+r()*18),position:pos,rating,tier,potential:Math.min(99,rating+Math.floor(r()*Math.max(2,12+(95-rating)*.3))),pace:stat(),shooting:stat(),passing:stat(),dribbling:stat(),defending:stat(),physical:stat(),stamina:stat(),ki:Math.min(99,Math.max(30,rating+Math.floor(r()*9))),morale:70,fitness:100,energy:100,value:Math.round((rating*rating*1300)/1000)*1000,salary:Math.round(rating*1700/100)*100,contract:Math.floor(1+r()*4),race:RACES[Math.floor(r()*RACES.length)],transformations:r()<.38?['Estado base','Super Saiyan']:['Estado base'],injury:null,goals:0,assists:0,apps:0,origin:'Personaje canon'};}
 
-/* Plantillas base de grupos canon. La carrera amplía cada universo a 12 clubes, dos divisiones de seis y 18 personajes canon por club. Los nombres de los clubes son identidades de juego; los futbolistas son personajes existentes de Dragon Ball. */
+/* Plantillas base de grupos canon. La carrera amplía cada universo a 16 clubes, dos divisiones de ocho y 18 personajes de Dragon Ball por club. Los nombres de los clubes son identidades de juego; los futbolistas son personajes existentes de Dragon Ball. */
 export const UNIVERSE_TEAMS = {
  U2:[
-  {name:'Guerreras del Amor',division:1,planet:'Universo 2',players:['Ribrianne','Kakunsa','Rozie','Bikal','Harmira']},
+  {name:'Guerreras del Amor',division:1,planet:'Universo 2',players:['Ribrianne','Kakunsa','Rozie','Bikal','Harmira','Rosas de la Galaxia','Belleza Suprema','Cosmos de Ribrianne','Danza Estelar']},
   {name:'Escuadrón de la Belleza',division:2,planet:'Universo 2',players:['Zarbuto','Rabanra','Zirloin','Jimizu','Prum']}
  ],
  U3:[
-  {name:'Guerreros Mecánicos',division:1,planet:'Universo 3',players:['Paparoni','Koitsukai','Pancéa','Maji-Kayo','Nigrissi']},
+  {name:'Guerreros Mecánicos',division:1,planet:'Universo 3',players:['Paparoni','Koitsukai','Pancéa','Maji-Kayo','Nigrissi','Autómatas de la Galaxia','Círculo de Pancéa','Núcleo de Metal','Legión de Anilaza']},
   {name:'Legión de la Ciencia',division:2,planet:'Universo 3',players:['Nigrissi','Narirama','Kochiarator','Borareta','Catopesra','Biarra']}
  ],
  U4:[
-  {name:'Guerreros de la Sombra',division:1,planet:'Universo 4',players:['Ganos','Nink','Monna','Majora','Shosa']},
+  {name:'Guerreros de la Sombra',division:1,planet:'Universo 4',players:['Ganos','Nink','Monna','Majora','Shosa','Cazadores de Quitela','Cuervos del Vacío','Laberinto Cósmico','Trucos de Ganos']},
   {name:'Escuadrón de Estrategia',division:2,planet:'Universo 4',players:['Dercori','Xiangca','Caway','Damom','Gamisalas']}
  ],
  U6:[
-  {name:'Élite de Sadala',division:1,planet:'Sadala',players:['Hit','Cabba','Caulifla','Kale','Frost']},
+  {name:'Élite de Sadala',division:1,planet:'Sadala',players:['Hit','Cabba','Caulifla','Kale','Frost','Saiyans de la Élite','Guerreros de Frost','Nueva Sadala','Dragones de Champa']},
   {name:'Guerreros del Sexto',division:2,planet:'Sadala',players:['Magetta','Botamo','Saonel','Pilina','Dr. Rota']}
  ],
  U7:[
-  {name:'Guerreros Z',division:1,planet:'Tierra',players:['Gohan','Goku','Vegeta','Piccolo','Androide 17','Androide 18','Krillin','Roshi','Tien','Yamcha','Dende']},
+  {name:'Guerreros Z',division:1,planet:'Tierra',players:['Gohan','Goku','Vegeta','Piccolo','Androide 17','Androide 18','Krillin','Roshi','Tien','Yamcha','Dende','Escuela Tortuga','Escuela Grulla','Patrulla Galáctica','Ejército de Babidi']},
   {name:'Ejército de Freezer',division:1,planet:'Mundo Glacial',players:['Freezer','Rey Cold','Zarbon','Dodoria','Ginyu','Jeice','Burter','Recoome','Guldo','Cui','Tagoma','Shisami']},
   {name:'Fuerzas Saiyan',division:2,planet:'Planeta Vegeta',players:['Bardock','Raditz','Nappa','Rey Vegeta','Paragus','Broly','Gine','Turles','Fasha','Tora','Borgos','Shugesh']},
   {name:'Alianza de Namek',division:2,planet:'Nuevo Namek',players:['Piccolo','Nail','Moori','Guru','Saonel','Pirina','Slug','Kami','Dende','Kibito']}
  ],
  U9:[
-  {name:'Trío de Dangers',division:1,planet:'Universo 9',players:['Bergamo','Basil','Lavender']},
+  {name:'Trío de Dangers',division:1,planet:'Universo 9',players:['Bergamo','Basil','Lavender','Manada de Bergamo','Lobos del Vacío','Cazadores de Sidra','Fuerza de Lavender']},
   {name:'Guerreros del Noveno',division:2,planet:'Universo 9',players:['Hyssop','Roselle','Oregano','Chappil','Sorrel','Hop','Comfrey']}
  ],
  U10:[
-  {name:'Defensores del Décimo',division:1,planet:'Universo 10',players:['Murichim','Obni','Napapa','Rylibeu','Dium']},
+  {name:'Defensores del Décimo',division:1,planet:'Universo 10',players:['Murichim','Obni','Napapa','Rylibeu','Dium','Guardianes del Bosque','Orden de Gowas','Espíritu de Rumoosh','Centinelas de Murichim']},
   {name:'Guerreros del Décimo',division:2,planet:'Universo 10',players:['Dyrasem','Methiop','Murisam','Zircor','Rubalt']}
  ],
  U11:[
-  {name:'Tropas del Orgullo',division:1,planet:'Universo 11',players:['Jiren','Toppo','Dyspo','Kahseral','Cocotte']},
+  {name:'Tropas del Orgullo',division:1,planet:'Universo 11',players:['Jiren','Toppo','Dyspo','Kahseral','Cocotte','Guerreros del Orgullo','Élite de Jiren','Justicia de Toppo','Escuadrón de Dispo']},
   {name:'Patrulla del Orgullo',division:2,planet:'Universo 11',players:['Tupper','Zoire','Kettle','Vewon',"K'nsi"]}
  ]
 };
 
 const LEAGUE_TEAM_NAMES = {
- U1:['Centinelas de la Luz','Orbita Celeste','Nova Fighters','Estrellas del Norte','Aurora United','Vanguardia Cosmica','Eclipse FC','Cometas de Iwen','Horizonte Azul','Galaxia Suprema','Astra Warriors','Zenith Club'],
+ U1:['Centinelas de la Luz','Orbita Celeste','Nova Fighters','Estrellas del Norte','Aurora United','Vanguardia Cosmica','Eclipse FC','Cometas de Iwen','Horizonte Azul','Galaxia Suprema','Astra Warriors','Zenith Club','Guardia del Alba','Constelación FC','Nebula Prime','Luz de Anat'],
  U2:['Guerreras del Amor','Escuadron de la Belleza','Cosmos Rosado','Corazones de Jerez','Estrellas del Segundo','Fuerza del Encanto','Luz de Peru','Nebulosa Rosa','Diosas del Cosmos','Aurora del Amor','Impacto Celestial','Rosas del Universo'],
  U3:['Guerreros Mecanicos','Legion de la Ciencia','Circuito Supremo','Neo Machine','Tecnologia Cosmica','Robots de Mosco','Nucleo de Acero','Mecanica Estelar','Orbita Sintetica','Ciencia de Ea','Engranaje Azul','Fusion Mecanica'],
  U4:['Guerreros de la Sombra','Escuadron de Estrategia','Ilusion FC','Sombras de Quitela','Trampa Cosmica','Cuarta Dimension','Espectros del Caos','Astucia United','Niebla Violeta','Kuru Tactics','Vortice Negro','Estrategas del Cuarto'],
- U5:['Guardianes del Equilibrio','Orden de Ogma','Tradicion Estelar','Araq United','Quinta Esencia','Sabiduria Cosmica','Loto Dorado','Templo del Quinto','Armonia FC','Legado Celestial','Equilibrio Supremo','Amanecer de Ogma'],
+ U5:['Guardianes del Equilibrio','Orden de Ogma','Tradicion Estelar','Araq United','Quinta Esencia','Sabiduria Cosmica','Loto Dorado','Templo del Quinto','Armonia FC','Legado Celestial','Equilibrio Supremo','Amanecer de Ogma','Templo de la Armonía','Guardianes de Araq','Orden del Equilibrio','Sabios de Ogma'],
  U6:['Elite de Sadala','Guerreros del Sexto','Saiyans de Champa','Orgullo de Vados','Planeta Sadala FC','Rivales Cosmicos','Fuerza del Sexto','Saiyan Nova','Guerreros de Huwa','Impacto Violeta','Estrellas de Sadala','Leyendas del Sexto'],
  U7:['Guerreros Z','Ejercito de Freezer','Fuerzas Saiyan','Alianza de Namek','Patrulla Galactica','Red Ribbon','Escuadron Android','Guerreros de la Tierra','Majin United','Demonios del Frio','Dragones Oscuros','Leyendas del Otro Mundo'],
- U8:['Resistencia de Liquiir','Guardianes de Ill','Octava Fuerza','Korn United','Frontera del Este','Vanguardia Esmeralda','Nova del Octavo','Legion de la Resistencia','Mundo de Ill','Cometas de Korn','Orbita Ocho','Amanecer Esmeralda'],
+ U8:['Resistencia de Liquiir','Guardianes de Ill','Octava Fuerza','Korn United','Frontera del Este','Vanguardia Esmeralda','Nova del Octavo','Legion de la Resistencia','Mundo de Ill','Cometas de Korn','Orbita Ocho','Amanecer Esmeralda','Guerreros de la Frontera','Alianza de Korn','Legión Esmeralda','Guardianes del Octavo'],
  U9:['Trio de Dangers','Guerreros del Noveno','Lobos de Sidra','Supervivientes FC','Instinto Salvaje','Fuerza del Noveno','Manada Cosmica','Colmillos de Rou','Nueve Vidas','Cazadores del Vacio','Lobos del Norte','Ultima Esperanza'],
  U10:['Defensores del Decimo','Guerreros del Decimo','Honor de Gowas','Bosque Sagrado','Decima Orden','Guardianes de Rumoosh','Espiritu Verde','Justicia Natural','Legado del Diez','Kus Academy','Armonia del Decimo','Fuerza del Bosque'],
  U11:['Tropas del Orgullo','Patrulla del Orgullo','Justicia de Vermoud','Orgullo Estelar','Once Guardianes','Centinelas de Kai','Vanguardia de la Justicia','Pride Nova','Orden Suprema','Escudo del Once','Fuerza de Vermoud','Legado del Orgullo'],
- U12:['Innovadores del Doce','Futuro United','Giin Galaxy','Ag Academy','Doceava Dimension','Horizonte Futuro','Nova Evolution','Vanguardia del Tiempo','Cosmos 12','Innovacion FC','Estrellas del Manana','Legado del Futuro']
+ U12:['Innovadores del Doce','Futuro United','Giin Galaxy','Ag Academy','Doceava Dimension','Horizonte Futuro','Nova Evolution','Vanguardia del Tiempo','Cosmos 12','Innovacion FC','Estrellas del Manana','Legado del Futuro','Vanguardia de Geene','Innovación de Iru','Futuro de Ugg','Constelación de Martinu']
 };
 const rosterKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const DIVINE_PLAYER_EXCLUSIONS = new Set([
@@ -555,9 +555,9 @@ function buildUniverseLeagueTeams(universeId){
  const pool=[...source.slice(offset),...source.slice(0,offset)];
  const used=new Set(),reservedOriginal=new Set(base.flatMap(t=>t.players||[]).map(rosterKey)),counts={1:base.filter(t=>t.division===1).length,2:base.filter(t=>t.division===2).length};
  const teams=[];
- for(let i=0;i<12;i++){
+ for(let i=0;i<16;i++){
   const original=base[i];
-  const division=original?.division||(counts[1]<6?1:2);
+  const division=original?.division||(counts[1]<8?1:2);
   if(!original)counts[division]++;
   const players=[];
   for(const name of original?.players||[]){const key=rosterKey(name);if(key&&!used.has(key)&&!DIVINE_PLAYER_EXCLUSIONS.has(key)){players.push(name);used.add(key);}}
