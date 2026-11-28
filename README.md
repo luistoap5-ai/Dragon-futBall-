@@ -62,3 +62,12 @@ HTML, CSS, JavaScript ES modules, IndexedDB, Canvas 2D y Service Worker para PWA
 - Cada planeta incluido en los datos genera 60 clubes (20 por división); en la selección se muestran los 20 de la división elegida.
 - Los retratos disponibles en la API se muestran cuando existe coincidencia. Para el resto se genera un retrato ilustrado original de reserva; no debe confundirse con una imagen oficial ni con una representación canónica exacta.
 - El catálogo sigue siendo una selección amplia, no una lista exhaustiva de absolutamente todos los personajes publicados.
+
+
+## Versión 0.5 — corrección del selector
+- Selección de clubes mediante delegación de eventos sobre la lista visible.
+- El club elegido queda guardado en el estado del asistente y se marca visualmente.
+- El botón Continuar permanece desactivado hasta seleccionar un club existente.
+- Validación adicional antes de crear la carrera.
+- Mejoras de accesibilidad y diseño adaptable.
+- El catálogo de personajes sigue siendo ampliable y no se presenta como exhaustivo.

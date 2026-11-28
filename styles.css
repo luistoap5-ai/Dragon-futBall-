@@ -102,3 +102,13 @@
 .portrait img{display:block;width:100%;height:100%;object-fit:cover}
 .portrait.generated-portrait img{filter:saturate(1.12)}
 @media(max-width:720px){.club-grid{grid-template-columns:1fr}.picker-filter{align-items:flex-start;gap:10px;flex-direction:column}.club-option{min-height:70px}}
+
+/* v0.5: selección de club accesible, visible y adaptable */
+.club-option{position:relative;z-index:2;width:100%;min-height:68px;cursor:pointer;pointer-events:auto;transition:border-color .16s,background .16s,transform .16s,box-shadow .16s}
+.club-option:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.club-option:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.club-option.selected{border:2px solid var(--cyan);background:linear-gradient(110deg,#12344a,#17233d);box-shadow:0 0 0 2px #55d8ff22,0 0 22px #55d8ff30}
+.club-option.selected:after{content:'✓ SELECCIONADO';position:absolute;right:9px;bottom:5px;font-size:8px;font-weight:900;letter-spacing:1px;color:var(--cyan)}
+.club-grid{position:relative;z-index:3;isolation:isolate;overscroll-behavior:contain}
+.wizard-actions .btn:disabled{opacity:.42;filter:grayscale(.4);cursor:not-allowed}
+@media(max-width:700px){.club-grid{grid-template-columns:1fr;max-height:420px}.planet-explorer{grid-template-columns:1fr}}
