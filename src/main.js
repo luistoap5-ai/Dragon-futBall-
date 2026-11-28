@@ -165,7 +165,6 @@ function loadCharacterArt(){
   'Trunks Super Saiyan 2':'https://dragonball-api.com/transformaciones/trunks%20ssj2.webp',
   'Trunks Rage':'https://dragonball-api.com/transformaciones/trunks%20ssj%20iracundo.webp',
   'Gotenks Super Saiyan 3':'https://dragonball-api.com/transformaciones/Gotenks_SSJ3.webp',
-  'Gotenks Super Saiyan 3':'https://dragonball-api.com/transformaciones/Gotenks_SSJ3.webp',
   'Boo Super':'https://dragonball-api.com/transformaciones/Super_Buu_Artwork.webp',
   'Boo Gotenks Absorbido':'https://dragonball-api.com/transformaciones/Gotenks-Buu-removebg-preview.webp',
   'Boo Gohan Absorbido':'https://dragonball-api.com/transformaciones/Super_Buu_Gohan_Absorbido.webp',
