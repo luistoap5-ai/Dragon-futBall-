@@ -602,7 +602,16 @@ const CHARACTER_POSITION_MAP = {
  cell:'DC',celljr:'DC',freezer:'DC',frieza:'DC',boo:'DC',majinbuu:'DC',superbuu:'DC',kidbuu:'DC',
  android16:'DFC',androide16:'DFC',android13:'DFC',android14:'DFC',android15:'DFC',
  janemba:'DC',omegashenron:'DC',synshenron:'DC',baby:'DC',pikkon:'MCD',jaco:'LD',
- monaka:'POR',mrsatan:'POR',bubbles:'POR',eighter:'POR'
+ monaka:'POR',mrsatan:'POR',bubbles:'POR',eighter:'POR',
+ ...Object.fromEntries(['Ribrianne','Rabanra','Zirloin','Ganos','Basil','Frost','Goku Black','Gogeta','Vegito','Gotenks','Kefla','Pan','Uub','Majuub','Turles','Cooler','Slug','Janemba','Omega Shenron','Baby','Gas','Moro','Granolah','Tapion','Pikkon'].map(n=>[rosterKey(n),'DC'])),
+ ...Object.fromEntries(['Kakunsa','Caulifla','Goten','Pan (GT)','Launch','Caway','Jimizu','Dyspo','Dispo','Jeice','Zangya','Rylibeu','K\'nsi','Zoire','Rozie','Fasha'].map(n=>[rosterKey(n),'EI'])),
+ ...Object.fromEntries(['Rozie','Lavender','Burter','Jeice','Zarbon','Dyspo','Dispo','K\'nsi','Rabanra','Cocotte','Bikal','Harmira','Jaco','Trunks (GT)'].map(n=>[rosterKey(n),'ED'])),
+ ...Object.fromEntries(['Piccolo','Gohan','Hit','Ginyu','Dercori','Dium','Paparoni','Zamasu','Dabura','Kibito','Kibitoshin','Yamcha','Tien','Ten Shinhan','Krillin','Krilin','Mira','Fu','Demigra','Granolah'].map(n=>[rosterKey(n),'MCO'])),
+ ...Object.fromEntries(['Trunks','Future Trunks','Cabba','Android 17','Androide 17','Android 18','Androide 18','Kahseral','Narirama','Xiangca','Majora','Methiop','Kettle','Vewon','Obni','Zarbuto','Pancea'].map(n=>[rosterKey(n),'MC'])),
+ ...Object.fromEntries(['Toppo','Paragus','Ginyu','Koitsukai','Prum','Nink','Murisam','Roh','Methiop','Tien','Ten Shinhan','Zamas','Zamasu'].map(n=>[rosterKey(n),'MCD'])),
+ ...Object.fromEntries(['Nappa','Jiren','Saonel','Pirina','Dr. Rota','Magetta','Cell','Cell Max','Android 16','Androide 16','Android 19','Androide 19','Dodoria','Recoome','Monna','Damom','Gamisalas','Murichim','Napapa','Tupper','Zoire','Bojack','Hirudegarn'].map(n=>[rosterKey(n),'DFC'])),
+ ...Object.fromEntries(['Jaco','Android 17','Androide 17','Android 18','Androide 18','Catopesra','Cocotte','Yajirobe','General Blue','Mercenary Tao','Tao Pai Pai'].map(n=>[rosterKey(n),'LD'])),
+ ...Object.fromEntries(['Magetta','Botamo','Monaka','Mr. Satan','Bubbles','Eighter','King Cold','King Chappa','Pamput','Yajirobe'].map(n=>[rosterKey(n),'POR']))
 };
 const STARTING_ROLES=['POR','LI','DFC','DFC','LD','MCD','MC','MCO','EI','DC','ED'];
 const BENCH_ROLES=['POR','DFC','LI','MC','MCD','EI','DC'];
