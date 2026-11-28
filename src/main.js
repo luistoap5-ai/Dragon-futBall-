@@ -84,6 +84,27 @@ function loadCharacterArt(){
    if(src)storeArt(name,src);
   }catch{}
  };
+ const resolveCharacterListArt=async()=>{
+  try{
+   const response=await fetch(endpoint('es')+'?action=parse&format=json&origin=*&page=Lista_de_personajes&prop=images',{headers:{Accept:'application/json'}});
+   if(!response.ok)return;
+   const files=(await response.json())?.parse?.images||[];
+   const candidates=files.filter(file=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|grupo|equipo)/i.test(file));
+   const matchesFile=(name,file)=>{
+    const f=normalizeCharacterName(String(file).replace(/^File:/i,'').replace(/\.(png|jpe?g|webp|gif)$/i,''));
+    return variants(name).some(k=>k===f||f===k+'dragonball'||f===k+'dragonballz'||f===k+'dbz'||f===k+'dbs'||f===k+'gt'||f===k+'super'||f===k+'daima'||f===k+'character'||f===k+'anime'||f===k+'manga'||f===k+'z');
+   };
+   const wanted=names.filter(name=>!characterArt[normalizeCharacterName(name)]).map(name=>({name,file:candidates.find(file=>matchesFile(name,file))})).filter(x=>x.file);
+   for(let i=0;i<wanted.length;i+=40){
+    const batch=wanted.slice(i,i+40),titles=batch.map(x=>'File:'+x.file).join('|');
+    const infoUrl=endpoint('es')+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=800&titles='+encodeURIComponent(titles);
+    const infoResponse=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!infoResponse.ok)continue;
+    const pages=Object.values((await infoResponse.json())?.query?.pages||{});
+    for(const entry of batch){const page=pages.find(p=>normalizeCharacterName(p.title?.replace(/^File:/i,''))===normalizeCharacterName(entry.file)),info=page?.imageinfo?.[0],src=info?.thumburl||info?.url;if(src)storeArt(entry.name,src);}
+   }
+   persist();
+  }catch{}
+ };
  const resolveDragonApi=async()=>{
   try{
    const base='https://dragonball-api.com/api/characters?page=',limit='&limit=100';
@@ -103,6 +124,7 @@ function loadCharacterArt(){
  (async()=>{
   for(const lang of ['es','en']){for(let i=0;i<names.length;i+=40){try{await resolveTitles(lang,names.slice(i,i+40));}catch{}persist();if(i===0&&tab==='divine')renderView();}persist();}
   await resolveDragonApi();persist();
+  await resolveCharacterListArt();persist();
   const divineNames=[DIVINE_AUTHORITIES.supreme,...DIVINE_AUTHORITIES.rulers,...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel])];
   for(const lang of ['es','en']){const missingDivine=divineNames.filter(name=>!characterArt[normalizeCharacterName(name)]);for(let i=0;i<missingDivine.length;i+=3)await Promise.all(missingDivine.slice(i,i+3).map(name=>resolveGalleryImage(lang,name)));persist();}
   let missing=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
