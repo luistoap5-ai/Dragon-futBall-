@@ -506,7 +506,6 @@ export const CHARACTERS = [...new Set([
  'Salsa',
  'Putine',
  'Gravy',
- 'Champa\'s Attendant',
  'Olibu',
  'Arale Norimaki',
  'Obotchaman',
