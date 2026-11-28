@@ -635,12 +635,12 @@ function buildUniverseLeagueTeams(universeId){
  const used=new Set(),counts={1:base.filter(t=>t.division===1).length,2:base.filter(t=>t.division===2).length},teams=[];
  for(let i=0;i<16;i++){
   const original=base[i],division=original?.division||(counts[1]<8?1:2);if(!original)counts[division]++;
-  const players=[],roleCounts=Object.fromEntries(POSITIONS.map(role=>[role,0]));
-  const add=name=>{const key=rosterKey(name),role=playerRole(name);if(!isPlayableCharacter(name)||used.has(key)||players.length>=18)return false;players.push(name);used.add(key);roleCounts[role]++;return true;};
+  const players=[],roleCounts=Object.fromEntries(POSITIONS.map(role=>[role,0])),targets=Object.fromEntries(ROSTER_PROFILE);
+  const add=name=>{const key=rosterKey(name),role=playerRole(name);if(!isPlayableCharacter(name)||used.has(key)||players.length>=18||roleCounts[role]>=targets[role])return false;players.push(name);used.add(key);roleCounts[role]++;return true;};
   for(const name of (original?.players||[]).filter(isPlayableCharacter).slice(0,8))add(name);
   let guard=0;
   while(players.length<18&&guard++<pool.length*2){
-   const missingRole=POSITIONS.find(role=>roleCounts[role]===0);
+   const missingRole=POSITIONS.find(role=>roleCounts[role]<targets[role]);
    const role=missingRole||ROSTER_PROFILE.slice().sort((x,y)=>(roleCounts[x[0]]/x[1])-(roleCounts[y[0]]/y[1]))[0][0];
    let name=pool.find(n=>!used.has(rosterKey(n))&&playerRole(n)===role);
    if(!name)name=pool.find(n=>!used.has(rosterKey(n)));
