@@ -1,16 +1,16 @@
 export const UNIVERSES = [
- ['U1','Universo 1','Iwen','Anat','Awamo','Equilibrio y sabiduría'],
+ ['U1','Universo 1','Iwen','Anato','Awamo','Equilibrio y sabiduría'],
  ['U2','Universo 2','Jerez','Perú','Sour','Belleza y espectáculo'],
- ['U3','Universo 3','Mosco','Ea','Camparli','Tecnología y precisión'],
- ['U4','Universo 4','Quitela','Kur','Conic','Estrategia y engaño'],
+ ['U3','Universo 3','Mosco','Ea','Camparri','Tecnología y precisión'],
+ ['U4','Universo 4','Quitela','Kuru','Conic','Estrategia y engaño'],
  ['U5','Universo 5','Araq','Ogma','Cucatail','Tradición y disciplina'],
- ['U6','Universo 6','Champa','Huwa','Vados','Talento y rivalidad'],
+ ['U6','Universo 6','Champa','Fuwa','Vados','Talento y rivalidad'],
  ['U7','Universo 7','Beerus','Shin','Whis','Leyendas y contrastes'],
- ['U8','Universo 8','Liquiir','Ill','Korn','Resistencia y fuerza'],
- ['U9','Universo 9','Sidra','Rou','Mojito','Supervivencia y carácter'],
- ['U10','Universo 10','Rumoosh','Gowas','Kus','Honor y naturaleza'],
- ['U11','Universo 11','Vermoud','Kai','Marcarita','Orden y justicia'],
- ['U12','Universo 12','Giin','Ag','Martinu','Innovación y futuro']
+ ['U8','Universo 8','Liquiir','Iru','Korn','Resistencia y fuerza'],
+ ['U9','Universo 9','Sidra','Roh','Mojito','Supervivencia y carácter'],
+ ['U10','Universo 10','Rumoosh','Gowasu','Kus','Honor y naturaleza'],
+ ['U11','Universo 11','Vermoud','Khai','Marcarita','Orden y justicia'],
+ ['U12','Universo 12','Geen','Ugg','Martinu','Innovación y futuro']
 ].map(([id,name,destroyer,kaioshin,angel,mood],i)=>({id,name,destroyer,kaioshin,angel,mood,index:i+1,accent:['#5ce1e6','#ed70c5','#8d9cff','#c4a0ff','#e9c46a','#ff965c','#52a7ff','#92d17d','#ed6c74','#b6a2ff','#ffce68','#70c6a5'][i]}));
 
 export const DIVINE_AUTHORITIES = {
@@ -541,9 +541,9 @@ const LEAGUE_TEAM_NAMES = {
 };
 const DIVINE_PLAYER_EXCLUSIONS = new Set([
  'zeno','zenodelfuturo','reydetodo','sumosacerdote','gransacerdote','grandpriest','daishinkan',
- 'iwen','jerez','mosco','quitela','araq','champa','beerus','bills','liquiir','sidra','rumoosh','vermoud','giin',
- 'anat','peru','ea','kur','ogma','huwa','shin','ill','rou','gowas','kai','ag',
- 'awamo','sour','camparli','conic','cucatail','vados','whis','korn','mojito','kus','marcarita','martinu',
+ 'iwen','jerez','mosco','quitela','araq','champa','beerus','bills','liquiir','sidra','rumoosh','vermoud','giin','geen',
+ 'anat','peru','ea','kur','ogma','fuwa','shin','iru','roh','gowasu','khai','ugg',
+ 'awamo','sour','camparri','camparli','conic','cucatail','vados','whis','korn','mojito','kus','marcarita','martinu',
  'dende','guru','bulma','drbrief','panchy','pilaf','mai','shu','puar','oolong'
 ]);
 const rosterKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
