@@ -1,8 +1,8 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.4.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.5.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview';
-const ART_CACHE_KEY='galactic-career-art-v24';
+const ART_CACHE_KEY='galactic-career-art-v25';
 const LORE_CACHE_KEY='galactic-career-lore-v1';
 try{characterLore=JSON.parse(localStorage.getItem(LORE_CACHE_KEY)||'{}')||{};}catch{}
 try{characterArt=JSON.parse(localStorage.getItem(ART_CACHE_KEY)||'{}')||{};}catch{}
@@ -16,8 +16,9 @@ function save(){if(!active)return;active.updatedAt=new Date().toISOString();putC
 function normalizeCharacterName(value){
  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^(android|androide)\s*/,'').replace(/[^a-z0-9]/g,'');
 }
-function cacheCharacterArt(name,url){
- if(!name||!url)return false;
+function isCharacterForm(name){return CHARACTER_FORMS.some(item=>normalizeCharacterName(item.name)===normalizeCharacterName(name));}
+function cacheCharacterArt(name,url,exactForm=false){
+ if(!name||!url||(isCharacterForm(name)&&!exactForm))return false;
  const src=String(url).startsWith('//')?'https:'+String(url):String(url);
  if(!/^https:\/\//i.test(src))return false;
  const key=normalizeCharacterName(name);
@@ -25,7 +26,7 @@ function cacheCharacterArt(name,url){
  characterArt[key]=src;
  const alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];
  if(alias)characterArt[normalizeCharacterName(alias)]=src;
- try{localStorage.setItem('galactic-career-art-v24',JSON.stringify(characterArt));}catch{}
+ try{localStorage.setItem(ART_CACHE_KEY,JSON.stringify(characterArt));}catch{}
  document.querySelectorAll('[data-codex-player]').forEach(card=>{
   if(normalizeCharacterName(card.dataset.codexPlayer)===key){
    const portrait=card.querySelector('.portrait');
@@ -55,7 +56,7 @@ async function resolveCharacterPortrait(name){
     .map(item=>({...item,score:item.title===key?1000:item.title.startsWith(key+'dragonball')?900:item.title.startsWith(key)?800:item.title.includes(key)&&key.length>=7?600:0}))
     .filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
    const image=candidates[0]?.page?.thumbnail?.source;
-   if(image){cacheCharacterArt(name,image);return image;}
+   if(image){cacheCharacterArt(name,image,!!form);return image;}
   }catch{}
  }
  return '';
@@ -78,7 +79,7 @@ async function resolveCharacterWikiDescription(name,modal){
      .filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
     const page=candidates[0]?.page;
     if(!page)continue;
-    if(page.thumbnail?.source&&!characterArtUrl(name))cacheCharacterArt(name,page.thumbnail.source);
+    if(page.thumbnail?.source&&!characterArtUrl(name)&&(!form||term===name))cacheCharacterArt(name,page.thumbnail.source,!!form);
     if(page.extract){
      const description=form&&term===base?'Transformación de '+base+'. '+page.extract:page.extract;
      characterLore[normalizeCharacterName(name)]={...(characterLore[normalizeCharacterName(name)]||{}),description};
@@ -110,7 +111,7 @@ const CHARACTER_ALIASES={
 function loadCharacterArt(){
  const names=[...new Set([DIVINE_AUTHORITIES.supreme,...DIVINE_AUTHORITIES.rulers,...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel]),...CHARACTERS,...Object.values(UNIVERSE_TEAMS).flatMap(teams=>teams.flatMap(t=>t.players))])];
  const canonical=name=>CHARACTER_ALIASES[String(name||'').toLowerCase()]||({'sumo sacerdote':'Gran Sacerdote','gran sacerdote':'Gran Sacerdote','daishinkan':'Gran Sacerdote','grand priest':'Gran Sacerdote','beerus':'Bills','shin':'Supreme Kai','supreme kai':'Shin','cus':'Kusu'}[String(name||'').toLowerCase()]||name);
- const storeArt=(name,url)=>{if(!name||!url)return;const src=String(url).startsWith('//')?'https:'+String(url):String(url);if(!/^https:\/\//i.test(src))return;const key=normalizeCharacterName(name),alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];if(key)characterArt[key]=src;if(alias)characterArt[normalizeCharacterName(alias)]=src;};
+ const storeArt=(name,url,exactForm=false)=>{if(!name||!url||(isCharacterForm(name)&&!exactForm))return;const src=String(url).startsWith('//')?'https:'+String(url):String(url);if(!/^https:\/\//i.test(src))return;const key=normalizeCharacterName(name),alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];if(key)characterArt[key]=src;if(alias)characterArt[normalizeCharacterName(alias)]=src;};
  const persist=()=>{try{localStorage.setItem(ART_CACHE_KEY,JSON.stringify(characterArt));}catch{}};
  const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
  const pages=data=>Object.values(data?.query?.pages||{});
@@ -192,7 +193,36 @@ function loadCharacterArt(){
  'orange piccolo':['orange piccolo'],
  'piccolo potencial desatado':['potential unleashed piccolo','piccolo awakened'],
  'kale berserker':['berserk kale','legendary super saiyan kale'],
- 'zamas fusionado corrupto':['corrupted fused zamasu','fused zamasu corrupted']
+ 'zamas fusionado corrupto':['corrupted fused zamasu','fused zamasu corrupted'],
+ 'goku super saiyan god':['son goku super saiyan god','goku ssg','goku dios'],
+ 'vegeta super saiyan god':['vegeta ssg','super saiyan god vegeta'],
+ 'vegeta blue evolution':['evolved super saiyan blue vegeta','vegeta ssb evolution'],
+ 'vegeta ultra ego':['ultra ego vegeta'],
+ 'broly wrathful':['broly ikari','broly wrathful form'],
+ 'broly full power':['broly full power super saiyan','full power broly'],
+ 'freezer black':['black frieza','black freezer'],
+ 'cell max':['cell max dragon ball super'],
+ 'goku black super saiyan rosé':['goku black rose','goku black super saiyan rose'],
+ 'goku black rosé 2':['goku black rose 2','goku black rose second form'],
+ 'android 17 super':['super android 17','android 17 super form'],
+ 'android 18 limit breaker':['android 18 limit breaker'],
+ 'bardock super saiyan':['super saiyan bardock','bardock ssj'],
+ 'bardock super saiyan 3':['bardock ssj3','bardock super saiyan 3'],
+ 'bardock super saiyan 4':['bardock ssj4'],
+ 'bardock super saiyan blue':['bardock blue'],
+ 'gogeta super saiyan':['super saiyan gogeta','gogeta ssj'],
+ 'vegito super saiyan':['super saiyan vegito','vegetto ssj'],
+ 'kefla super saiyan':['kefla ssj'],
+ 'kefla super saiyan 2':['kefla ssj2'],
+ 'moro absorcion':['moro absorbed','moro seven-three absorbed'],
+ 'moro planeta':['planet moro','moro planet form'],
+ 'gas desatado':['gas full power','gas unleashed'],
+ 'cumber super saiyan':['super saiyan cumber'],
+ 'cumber super saiyan 3':['cumber ssj3'],
+ 'cumber evil saiyan':['evil saiyan cumber'],
+ 'hearts godslayer':['godslayer hearts'],
+ 'omega shenron full power':['full power omega shenron'],
+ 'golden great ape baby':['golden oozaru baby']
  };
 
  const variants=name=>{const key=String(name||'').toLowerCase(),extra=({'sumo sacerdote':['gran sacerdote','grand priest','daishinkan'],'gran sacerdote':['sumo sacerdote','grand priest','daishinkan'],'grand priest':['sumo sacerdote','gran sacerdote','daishinkan'],'daishinkan':['sumo sacerdote','gran sacerdote','grand priest'],'shin':['supreme kai','kaio shin'],'supreme kai':['shin','kaio shin'],'bills':['beerus'],'beerus':['bills'],'cus':['kusu','angel cus'],'kusu':['cus','angel cus'],'gran sacerdote':['sumo sacerdote','grand priest','daishinkan'],'sumo sacerdote':['gran sacerdote','grand priest','daishinkan'],'grand priest':['sumo sacerdote','gran sacerdote','daishinkan'],'daishinkan':['sumo sacerdote','gran sacerdote','grand priest'],'zeno':['rey de todo','zeno sama'],'zeno del futuro':['rey de todo del futuro alternativo','zeno futuro'],'bills':['beerus'],'beerus':['bills'],'liquiir':['liquier','liquir'],'liquir':['liquier','liquiir'],'liquier':['liquiir','liquir'],'iru':['ill','ille'],'ill':['iru','ille'],'campahri':['camparli','camparri'],'camparri':['camparli','campahri'],'camparli':['campahri','camparri'],'anato':['anat'],'peru':['perú'],'fuwa':['huwa'],'huwa':['fuwa'],'roh':['lou'],'lou':['roh'],'gowas':['gowasu'],'gowasu':['gowas'],'khai':['kai'],'kai':['khai'],'rumoosh':['rumsshi','rhumou-shi'],'rhumoushi':['rumoosh','rumsshi'],'rhumou-shi':['rumoosh','rumsshi'],'geen':['geene','giin'],'geene':['geen','giin'],'giin':['geen','geene'],'androide numero 17':['android 17'],'androide numero 18':['android 18'],'son goku':['goku'],'goku':['son goku'],'son gohan':['gohan'],'gohan':['son gohan']}[key]||[]);return [name,canonical(name),...(FORM_ART_ALIASES[key]||[]),...extra].filter(Boolean).map(normalizeCharacterName);};
@@ -200,15 +230,17 @@ function loadCharacterArt(){
  const resolveTitles=async(lang,batch)=>{
   const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=640&titles='+encodeURIComponent(batch.map(canonical).join('|'));
   const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw Error('Wiki unavailable');
-  for(const page of pages(await response.json()))if(page?.thumbnail?.source)for(const name of batch)if(matches(name,page.title))storeArt(name,page.thumbnail.source);
+  for(const page of pages(await response.json()))if(page?.thumbnail?.source)for(const name of batch)if(!isCharacterForm(name)&&matches(name,page.title))storeArt(name,page.thumbnail.source);
  };
  const resolveSearch=async(lang,name)=>{
+  if(isCharacterForm(name))return;
   const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent(canonical(name))+'&gsrnamespace=0&gsrlimit=5&prop=pageimages&piprop=thumbnail&pithumbsize=640';
   const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)return;
   for(const page of pages(await response.json()))if(page?.thumbnail?.source&&matches(name,page.title)){storeArt(name,page.thumbnail.source);return;}
  };
- const resolveCommonsImage=async name=>{try{const url='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch='+encodeURIComponent(canonical(name)+' Dragon Ball')+'&prop=imageinfo&iiprop=url&iiurlwidth=800';const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)return;const candidates=pages(await response.json()).filter(p=>p?.imageinfo?.[0]?.thumburl||p?.imageinfo?.[0]?.url).filter(p=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|group|poster)/i.test(p.title||''));const keys=variants(name),score=title=>{const f=normalizeCharacterName(String(title).replace(/^(File|Archivo):/i,'').replace(/\.(png|jpe?g|webp|gif)$/i,''));return keys.reduce((best,k)=>{const suffixes=['dragonball','dragonballz','dragonballsuper','dbz','dbs','z','gt','super','daima','character','anime','manga'];return Math.max(best,k&&(f===k||suffixes.some(suffix=>f===k+suffix))?1000+k.length:0);},0);};candidates.sort((a,b)=>score(b.title)-score(a.title));const page=candidates[0],info=page?.imageinfo?.[0],src=info?.thumburl||info?.url;if(page&&score(page.title)>=Math.min(5,normalizeCharacterName(name).length))storeArt(name,src);}catch{}};
+ const resolveCommonsImage=async name=>{try{const url='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch='+encodeURIComponent(canonical(name)+' Dragon Ball')+'&prop=imageinfo&iiprop=url&iiurlwidth=800';const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)return;if(isCharacterForm(name))return;const candidates=pages(await response.json()).filter(p=>p?.imageinfo?.[0]?.thumburl||p?.imageinfo?.[0]?.url).filter(p=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|group|poster)/i.test(p.title||''));const keys=variants(name),score=title=>{const f=normalizeCharacterName(String(title).replace(/^(File|Archivo):/i,'').replace(/\.(png|jpe?g|webp|gif)$/i,''));return keys.reduce((best,k)=>{const suffixes=['dragonball','dragonballz','dragonballsuper','dbz','dbs','z','gt','super','daima','character','anime','manga'];return Math.max(best,k&&(f===k||suffixes.some(suffix=>f===k+suffix))?1000+k.length:0);},0);};candidates.sort((a,b)=>score(b.title)-score(a.title));const page=candidates[0],info=page?.imageinfo?.[0],src=info?.thumburl||info?.url;if(page&&score(page.title)>=Math.min(5,normalizeCharacterName(name).length))storeArt(name,src);}catch{}};
  const resolveGalleryImage=async(lang,name)=>{
+  if(isCharacterForm(name))return;
   try{
    const title=canonical(name),query=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&prop=images&imlimit=100&titles='+encodeURIComponent(title);
    const response=await fetch(query,{headers:{Accept:'application/json'}});if(!response.ok)return;
@@ -226,14 +258,16 @@ function loadCharacterArt(){
  const resolveTransformationGalleryImage=async(name)=>{
   try{
    const form=CHARACTER_FORMS.find(x=>normalizeCharacterName(x.name)===normalizeCharacterName(name));if(!form)return;
-   const keys=variants(name),base=String(form.base||''),terms=[name,...(FORM_ART_ALIASES[String(name||'').toLowerCase()]||[])];
+   const base=String(form.base||''),terms=[name,...(FORM_ART_ALIASES[String(name||'').toLowerCase()]||[])];
+   const strictKeys=[...new Set(terms.flatMap(term=>{const key=normalizeCharacterName(term).replace(/^(son|adult|future|kid)/,'');return [key,'son'+key,'adult'+key,'future'+key];}).filter(Boolean))];
+   const isExactTitle=title=>{const key=normalizeCharacterName(title).replace(/^(son|adult|future|kid)/,'');return strictKeys.some(candidate=>key===candidate||['dragonball','dragonballz','dragonballsuper','dbz','dbs','character','form'].some(suffix=>key===candidate+suffix));};
    for(const lang of ['es','en']){
     for(const term of terms){
      const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent('"'+term+'"')+'&gsrnamespace=0&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=900';
      const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)continue;
      const found=pages(await response.json());
-     const exact=found.map(p=>({p,score:keys.reduce((best,k)=>Math.max(best,k&&normalizeCharacterName(p.title).includes(k)?k.length:0),0)})).filter(x=>x.score>=Math.max(5,normalizeCharacterName(name).length-5)&&x.p?.thumbnail?.source).sort((x,y)=>y.score-x.score)[0];
-     if(exact){storeArt(name,exact.p.thumbnail.source);persist();return;}
+     const exact=found.find(page=>page?.thumbnail?.source&&isExactTitle(page.title));
+     if(exact){storeArt(name,exact.thumbnail.source,true);persist();return;}
     }
    }
    for(const lang of ['es','en']){
@@ -242,12 +276,13 @@ function loadCharacterArt(){
     const page=pages(await response.json()).find(p=>p?.images?.length);if(!page)continue;
     const formWords=normalizeCharacterName(form.name).replace(normalizeCharacterName(base),'');
     const files=page.images.map(x=>x.title).filter(file=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|group)/i.test(file));
-    const score=file=>{const f=normalizeCharacterName(file);return formWords.length>=4&&f.includes(normalizeCharacterName(base))&&f.includes(formWords)?formWords.length+100:0;};
+    const strictFileKeys=strictKeys;
+    const score=file=>{const f=normalizeCharacterName(String(file).replace(/^(file|archivo)/i,'').replace(/\.(png|jpe?g|webp|gif)$/i,''));return strictFileKeys.some(k=>f===k||['dragonball','dragonballz','dragonballsuper','dbz','dbs','character','form'].some(suffix=>f===k+suffix))?formWords.length+100:0;};
     files.sort((x,y)=>score(y)-score(x));const selected=files[0];if(!selected||!score(selected))continue;
     const infoUrl=endpoint(lang)+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=900&titles='+encodeURIComponent(selected);
     const ir=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!ir.ok)continue;
     const p=pages(await ir.json())[0],info=p?.imageinfo?.[0],src=info?.thumburl||info?.url;
-    if(src){storeArt(name,src);persist();return;}
+    if(src){storeArt(name,src,true);persist();return;}
    }
   }catch{}
  };
@@ -260,6 +295,7 @@ function loadCharacterArt(){
   }catch{return [];}
  };
  const resolveCategoryImage=async(lang,name,categories)=>{
+  if(isCharacterForm(name))return;
   try{
    const keys=variants(name),categoryLabel=title=>normalizeCharacterName(String(title).replace(/^(Categoría|Category):/i,'').replace(/^(Imágenes de|Images of|Imágenes por|Images by)\s*/i,'')),exact=categories.find(title=>{const normalized=categoryLabel(title);return keys.some(k=>k===normalized||normalized===k+'dbz'||normalized===k+'dragonball');}),prefix=categories.find(title=>{const normalized=categoryLabel(title);return keys.some(k=>k.length>=6&&normalized.startsWith(k));}),category=exact||prefix;
    if(!category)return;
@@ -282,7 +318,7 @@ function loadCharacterArt(){
     const f=normalizeCharacterName(String(file).replace(/^(File|Archivo):/i,'').replace(/\.(png|jpe?g|webp|gif)$/i,''));
     return variants(name).some(k=>k===f||f===k+'dragonball'||f===k+'dragonballz'||f===k+'dbz'||f===k+'dbs'||f===k+'gt'||f===k+'super'||f===k+'daima'||f===k+'character'||f===k+'anime'||f===k+'manga'||f===k+'z');
    };
-   const wanted=names.filter(name=>!characterArt[normalizeCharacterName(name)]).map(name=>({name,file:candidates.find(file=>matchesFile(name,file))})).filter(x=>x.file);
+   const wanted=names.filter(name=>!isCharacterForm(name)&&!characterArt[normalizeCharacterName(name)]).map(name=>({name,file:candidates.find(file=>matchesFile(name,file))})).filter(x=>x.file);
    for(let i=0;i<wanted.length;i+=40){
     const batch=wanted.slice(i,i+40),titles=batch.map(x=>'File:'+x.file).join('|');
     const infoUrl=endpoint('es')+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=800&titles='+encodeURIComponent(titles);
@@ -350,7 +386,7 @@ function loadCharacterArt(){
      const key=norm(entry.name),aliasesFor=Object.entries(formAliases).find(([aliasKey])=>norm(aliasKey)===key)?.[1]||[];
      const matches=key===fk||aliasesFor.some(alias=>norm(alias)===fk)||fk===norm(entry.base+form.name.replace(new RegExp(entry.base,'i'),''));
      if(matches){
-      storeArt(entry.name,form.image);
+      storeArt(entry.name,form.image,true);
       characterLore[normalizeCharacterName(entry.name)]={
        ...(characterLore[normalizeCharacterName(entry.name)]||{}),
        description:form.description||('Transformación de '+entry.base+'. Esta forma representa una evolución de su poder y sus capacidades de combate.'),
@@ -669,8 +705,8 @@ if(tab==='stats')v.innerHTML=`<div class="view-heading"><div><div class="eyebrow
   v.innerHTML=`<div class="view-heading"><div><div class="eyebrow">ARCHIVO DEL MULTIVERSO</div><h1>Enciclopedia</h1><p>Abre cualquier ficha para descubrir su historia, transformaciones y valoración futbolística.</p></div><div class="heading-stat"><b>${allNames.length}</b><small>PERSONAJES Y FORMAS</small></div></div><div class="codex-toolbar"><label>BUSCAR PERSONAJE<input id="codex-search" type="search" placeholder="Goku, Ultra Instinto, Cell..." autocomplete="off"></label><span id="codex-count"></span></div><div class="codex-grid" id="codex-grid"></div>`;
   const renderCodex=(query='')=>{
    const q=query.trim().toLocaleLowerCase('es'),found=allNames.filter(name=>name.toLocaleLowerCase('es').includes(q));
-   $('#codex-count').textContent=`${found.length} / ${allNames.length} · ${found.filter(name=>!!characterArt[normalizeCharacterName(name)]).length} RETRATOS`;
-   $('#codex-grid').innerHTML=found.map(name=>{const form=CHARACTER_FORMS.find(x=>normalizeCharacterName(x.name)===normalizeCharacterName(name));return `<button type="button" class="codex-card codex-open" data-codex-player="${safe(name)}">${portraitHTML({name},true)}<div><b>${safe(name)}</b><small>${form?'TRANSFORMACIÓN DE '+safe(form.base.toUpperCase()):'PERSONAJE DEL MULTIVERSO'}</small><span class="codex-open-label">VER FICHA ↗</span></div></button>`;}).join('')||'<div class="market-empty">No se han encontrado personajes.</div>';
+   $('#codex-count').textContent=`${found.length} / ${allNames.length} · ${found.filter(name=>!!characterArtUrl(name)).length} RETRATOS`;
+   $('#codex-grid').innerHTML=found.map(name=>{const form=CHARACTER_FORMS.find(x=>normalizeCharacterName(x.name)===normalizeCharacterName(name)),rating=powerRating(name);return `<button type="button" class="codex-card codex-open" data-codex-player="${safe(name)}"><span class="codex-card-name">${safe(name)}</span><small class="codex-card-type">${form?'TRANSFORMACIÓN DE '+safe(form.base.toUpperCase()):'PERSONAJE DEL MULTIVERSO'}</small>${portraitHTML({name},true)}<span class="codex-card-rating"><b>${rating}</b><small>MEDIA</small></span></button>`;}).join('')||'<div class="market-empty">No se han encontrado personajes.</div>';
   };
   $('#codex-search').addEventListener('input',e=>renderCodex(e.target.value));
   $('#codex-grid').addEventListener('click',e=>{const card=e.target.closest('[data-codex-player]');if(card)showCodexCharacter(card.dataset.codexPlayer);});
@@ -875,7 +911,7 @@ function showCodexCharacter(name){
       const actual=compact(item.name);
       return actual&&wanted&&(actual.includes(wanted)||wanted.includes(actual))&&Math.min(actual.length,wanted.length)>=6;
      });
-     if(candidate?.image)cacheCharacterArt(name,candidate.image);
+     if(candidate?.image)cacheCharacterArt(name,candidate.image,true);
     }else if(record.image)cacheCharacterArt(name,record.image);
     if(record.description){
      const textDescription=form?'Transformación de '+base+'. '+record.description:record.description;

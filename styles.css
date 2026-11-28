@@ -869,3 +869,19 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(51,111,166,.2),transpar
  .codex-biography{padding:13px}
  .codex-biography p{font-size:12px}
 }
+
+
+/* GALACTIC CAREER 2.5 — player-card encyclopedia */
+.codex-grid{grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:15px}
+.codex-card{appearance:none;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;cursor:pointer;min-height:286px;background:linear-gradient(160deg,#172b46 0%,#0a1424 100%);border:1px solid rgba(135,175,218,.22);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.codex-card-name{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:9px 9px 3px;color:#f5f8ff;font-size:12px;line-height:1.15;font-weight:900;letter-spacing:.1px;overflow-wrap:anywhere;word-break:normal;white-space:normal}
+.codex-card-type{display:block;min-height:22px;padding:1px 8px 7px;text-align:center;color:#8da8c6;font-size:7px;line-height:1.2;letter-spacing:.65px;font-weight:800;overflow-wrap:anywhere}
+.codex-card>.portrait{display:block;width:100%;height:174px;min-height:174px;border:0;border-top:1px solid rgba(135,175,218,.12);border-bottom:1px solid rgba(135,175,218,.16);border-radius:0}
+.codex-card-rating{display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:5px 10px;background:linear-gradient(90deg,rgba(42,184,199,.1),rgba(112,91,190,.13))}
+.codex-card-rating b{font:900 25px/1 var(--display);color:#eafaff;letter-spacing:-.7px}
+.codex-card-rating small{font-size:8px;letter-spacing:1.1px;color:#a6c8dc;font-weight:900}
+.codex-card:hover .codex-card-rating{background:linear-gradient(90deg,rgba(42,184,199,.2),rgba(112,91,190,.2))}
+@media(max-width:700px){.codex-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.codex-card{min-height:260px}.codex-card-name{font-size:11px;min-height:40px;padding-inline:6px}.codex-card>.portrait{height:150px;min-height:150px}.codex-card-rating{min-height:39px}}
+
+.codex-card .codex-card-name{white-space:normal;overflow:visible;text-overflow:clip;display:flex;line-height:1.15;overflow-wrap:anywhere}
+.codex-card .codex-card-type{font-size:7px;letter-spacing:.65px;white-space:normal;overflow-wrap:anywhere}
