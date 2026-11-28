@@ -628,8 +628,6 @@ addEvolutions('Toppo',['Toppo Modo Destructor']);
 addEvolutions('Gas',['Gas Instinto Desatado','Gas Forma Adulta','Gas Forma Envejecida']);
 addEvolutions('Baby',['Baby Vegeta','Super Baby 1','Super Baby 2','Golden Great Ape Baby']);
 delete CHARACTER_EVOLUTIONS['Baby Vegeta'];
-addEvolutions('Goku (GT)',['Goku Oozaru Dorado','Goku Super Saiyan 4 Full Power']);
-addEvolutions('Vegeta (GT)',['Vegeta Oozaru Dorado']);
 addEvolutions('Android 17',['Android 17 Super','Super 17']);
 addEvolutions('Omega Shenron',['Omega Shenron Full Power']);
 addEvolutions('Goku Jr.',['Goku Jr. Super Saiyan']);
