@@ -885,3 +885,143 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(51,111,166,.2),transpar
 
 .codex-card .codex-card-name{white-space:normal;overflow:visible;text-overflow:clip;display:flex;line-height:1.15;overflow-wrap:anywhere}
 .codex-card .codex-card-type{font-size:7px;letter-spacing:.65px;white-space:normal;overflow-wrap:anywhere}
+
+
+/* GALACTIC CAREER 2.6 — premium encyclopedia player cards */
+.codex-grid{
+  grid-template-columns:repeat(auto-fill,minmax(188px,1fr));
+  gap:18px;
+  align-items:stretch;
+}
+.codex-card.codex-open{
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:0;
+  width:100%;
+  min-width:0;
+  min-height:350px;
+  padding:0;
+  overflow:hidden;
+  text-align:left;
+  border:1px solid rgba(133,180,224,.24);
+  border-radius:17px;
+  background:
+    radial-gradient(ellipse at 50% 43%,rgba(50,139,174,.18),transparent 54%),
+    linear-gradient(160deg,#1b3553 0%,#101d31 56%,#091321 100%);
+  box-shadow:0 12px 28px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.07);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.codex-card.codex-open:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  border-radius:inherit;
+  background:linear-gradient(132deg,rgba(255,255,255,.11),transparent 24%,transparent 72%,rgba(82,210,229,.07));
+}
+.codex-card.codex-open:hover{
+  transform:translateY(-6px);
+  border-color:rgba(105,228,239,.72);
+  box-shadow:0 20px 38px rgba(0,0,0,.38),0 0 22px rgba(69,203,222,.12);
+}
+.codex-card .codex-card-name{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:48px;
+  padding:12px 10px 5px;
+  color:#f8fbff;
+  font:900 13px/1.16 var(--display);
+  letter-spacing:.25px;
+  text-align:center;
+  white-space:normal;
+  overflow:visible;
+  overflow-wrap:anywhere;
+  text-shadow:0 2px 12px rgba(0,0,0,.45);
+}
+.codex-card .codex-card-type{
+  display:block;
+  min-height:27px;
+  padding:2px 9px 8px;
+  color:#83c6d6;
+  font-size:8px;
+  font-weight:900;
+  line-height:1.25;
+  letter-spacing:1px;
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.codex-card.codex-open>.portrait{
+  position:relative;
+  display:block;
+  flex:1 1 auto;
+  width:100%;
+  height:218px;
+  min-height:218px;
+  margin:0;
+  overflow:hidden;
+  border:0;
+  border-top:1px solid rgba(147,196,226,.13);
+  border-bottom:1px solid rgba(147,196,226,.16);
+  border-radius:0;
+  background:linear-gradient(180deg,rgba(5,13,25,.08),rgba(4,11,21,.4));
+}
+.codex-card.codex-open>.portrait img{
+  width:100%;
+  height:100%;
+  padding:5px 8px 0;
+  object-fit:contain;
+  object-position:center bottom;
+  filter:drop-shadow(0 8px 12px rgba(0,0,0,.34));
+}
+.codex-card .codex-card-rating{
+  position:relative;
+  z-index:3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  min-height:66px;
+  padding:8px 12px;
+  background:linear-gradient(100deg,rgba(225,174,75,.2),rgba(95,194,207,.12));
+  border-top:1px solid rgba(238,199,119,.25);
+}
+.codex-card .codex-card-rating b{
+  display:block;
+  color:#ffe4a3;
+  font:950 42px/.95 var(--display);
+  letter-spacing:-1.8px;
+  white-space:nowrap;
+  overflow:visible;
+  text-overflow:clip;
+  text-shadow:0 2px 14px rgba(230,177,76,.22);
+}
+.codex-card .codex-card-rating small{
+  display:block;
+  max-width:76px;
+  color:#d5e6f0;
+  font-size:9px;
+  font-weight:950;
+  line-height:1.35;
+  letter-spacing:1.5px;
+}
+.codex-card:focus-visible{
+  outline:3px solid #65dbe8;
+  outline-offset:3px;
+}
+@media(max-width:700px){
+  .codex-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .codex-card.codex-open{min-height:300px;border-radius:14px}
+  .codex-card .codex-card-name{min-height:44px;padding:9px 7px 4px;font-size:11px}
+  .codex-card .codex-card-type{min-height:26px;padding-inline:5px;font-size:7px}
+  .codex-card.codex-open>.portrait{height:174px;min-height:174px}
+  .codex-card .codex-card-rating{min-height:56px;gap:8px;padding:7px}
+  .codex-card .codex-card-rating b{font-size:35px}
+  .codex-card .codex-card-rating small{font-size:8px;letter-spacing:1px}
+}
