@@ -603,8 +603,60 @@ export const CHARACTER_EVOLUTIONS = {
  'Cell':['Cell Primera Forma','Cell Segunda Forma','Cell Perfecto','Cell Super Perfecto','Cell Max'],
  'Freezer':['Freezer Segunda Forma','Freezer Tercera Forma','Freezer Forma Final','Freezer 100 Por Ciento','Freezer Golden','Freezer Black']
 };
-export const CHARACTER_FORMS = Object.entries(CHARACTER_EVOLUTIONS).flatMap(([base,forms])=>forms.map((name,index)=>({base,name,form:index+1})));
-CHARACTERS.push(...CHARACTER_FORMS.map(x=>x.name));
+
+const addEvolutions=(base,forms)=>{CHARACTER_EVOLUTIONS[base]=[...new Set([...(CHARACTER_EVOLUTIONS[base]||[]),...forms])];};
+addEvolutions('Goku',['Goku Kaioken','Goku Kaioken x2','Goku Kaioken x3','Goku Kaioken x4','Goku Kaioken x10','Goku Kaioken x20','Goku Falso Super Saiyan','Goku Super Saiyan Ultra','Goku Super Saiyan Máximo','Goku Super Saiyan 2','Goku Super Saiyan 3','Goku Super Kaioken','Goku Super Saiyan Blue Kaio-ken x20','Goku Super Saiyan Blue Perfeccionado','Goku Ultra Instinto Señal','Goku Verdadero Ultra Instinto','Goku Oozaru Dorado','Goku Super Saiyan 4 Full Power']);
+addEvolutions('Vegeta',['Vegeta Oozaru','Vegeta Super Saiyan Ascendido','Vegeta Majin','Vegeta Super Saiyan 2','Vegeta Oozaru Dorado']);
+addEvolutions('Gohan',['Gohan Oozaru','Gohan Super Saiyan Máximo','Gohan Bestia']);
+addEvolutions('Piccolo',['Piccolo Asimilación Nail','Piccolo Fusión con Kami']);
+addEvolutions('Trunks',['Trunks Super Saiyan Ascendido','Trunks Ultra Super Saiyan']);
+addEvolutions('Freezer',['Freezer Primera Forma','Mecha Freezer','True Golden Freezer','Black Freezer']);
+addEvolutions('Cell',['Cell Coraza']);
+addEvolutions('Boo',['Boo Maldad Pura','Super Boo','Boo Gotenks Absorbido','Boo Gohan Absorbido']);
+addEvolutions('Goten',['Goten Super Saiyan 1']);
+addEvolutions('Gotenks',['Gotenks Super Saiyan','Gotenks Super Saiyan 3']);
+addEvolutions('Gogeta',['Gogeta Super Saiyan 4']);
+addEvolutions('Vegito',['Vegito Super Saiyan','Vegito Super Saiyan Blue']);
+addEvolutions('Broly',['Broly Ikari','Broly Super Saiyan Full Power']);
+addEvolutions('Kale',['Kale Super Saiyan Berserker','Kale Super Saiyan Controlada']);
+addEvolutions('Kefla',['Kefla Super Saiyan','Kefla Super Saiyan 2']);
+addEvolutions('Goku Black',['Goku Black Super Saiyan Rosé']);
+addEvolutions('Zamas',['Zamas Fusionado','Zamas Fusionado Corrupto']);
+addEvolutions('Jiren',['Jiren Full Power']);
+addEvolutions('Toppo',['Toppo Modo Destructor']);
+addEvolutions('Gas',['Gas Instinto Desatado','Gas Forma Adulta','Gas Forma Envejecida']);
+addEvolutions('Baby',['Baby Vegeta','Super Baby 1','Super Baby 2','Golden Great Ape Baby']);
+addEvolutions('Baby Vegeta',['Super Baby 1','Super Baby 2','Golden Great Ape Baby']);
+addEvolutions('Goku (GT)',['Goku Oozaru Dorado','Goku Super Saiyan 4','Goku Super Saiyan 4 Full Power']);
+addEvolutions('Vegeta (GT)',['Vegeta Oozaru Dorado','Vegeta Super Saiyan 4']);
+addEvolutions('Android 17',['Android 17 Super','Super 17']);
+addEvolutions('Omega Shenron',['Omega Shenron Full Power']);
+addEvolutions('Goku Jr.',['Goku Jr. Super Saiyan']);
+addEvolutions('Vegeta Jr.',['Vegeta Jr. Super Saiyan']);
+addEvolutions('Cooler',['Cooler Metal']);
+addEvolutions('Bojack',['Bojack 100% de poder']);
+addEvolutions('Janemba',['Super Janemba']);
+addEvolutions('Hildegarn',['Hildegarn Forma Final']);
+addEvolutions('Turles',['Turles Great Ape']);
+delete CHARACTER_EVOLUTIONS.Moro; delete CHARACTER_EVOLUTIONS.Granolah;
+const FORM_SAGAS={
+ 'Goku Kaioken':'Dragon Ball Z · Saga Saiyan','Goku Kaioken x2':'Dragon Ball Z · Saga Saiyan','Goku Kaioken x3':'Dragon Ball Z · Saga Saiyan','Goku Kaioken x4':'Dragon Ball Z · Saga Saiyan','Goku Kaioken x10':'Dragon Ball Z · Saga de Freezer','Goku Kaioken x20':'Dragon Ball Z · Saga de Freezer','Goku Falso Super Saiyan':'Dragon Ball Z · Películas',
+ 'Goku Super Saiyan 1':'Dragon Ball Z · Saga de Freezer','Goku Super Saiyan Ultra':'Dragon Ball Z · Saga de Cell','Goku Super Saiyan Máximo':'Dragon Ball Z · Saga de Cell','Goku Super Saiyan 2':'Dragon Ball Z · Saga de Boo','Goku Super Saiyan 3':'Dragon Ball Z · Saga de Boo','Goku Super Kaioken':'Dragon Ball Z · Torneo del Otro Mundo',
+ 'Vegeta Oozaru':'Dragon Ball Z · Saga Saiyan','Vegeta Super Saiyan':'Dragon Ball Z · Saga de Androides','Vegeta Super Saiyan Ascendido':'Dragon Ball Z · Saga de Cell','Vegeta Majin':'Dragon Ball Z · Saga de Boo','Vegeta Super Saiyan 2':'Dragon Ball Z · Saga de Boo','Gohan Oozaru':'Dragon Ball Z · Saga Saiyan','Gohan Super Saiyan':'Dragon Ball Z · Saga de Cell','Gohan Super Saiyan 2':'Dragon Ball Z · Saga de Cell','Gohan Super Saiyan Máximo':'Dragon Ball Z · Saga de Boo','Gohan Definitivo':'Dragon Ball Z · Saga de Boo',
+ 'Piccolo Asimilación Nail':'Dragon Ball Z · Saga de Freezer','Piccolo Fusión con Kami':'Dragon Ball Z · Saga de Cell','Trunks Super Saiyan':'Dragon Ball Z · Saga de Androides','Trunks Super Saiyan Ascendido':'Dragon Ball Z · Saga de Cell','Trunks Ultra Super Saiyan':'Dragon Ball Z · Saga de Cell',
+ 'Freezer Primera Forma':'Dragon Ball Z · Saga de Freezer','Freezer Segunda Forma':'Dragon Ball Z · Saga de Freezer','Freezer Tercera Forma':'Dragon Ball Z · Saga de Freezer','Freezer Forma Final':'Dragon Ball Z · Saga de Freezer','Freezer 100 Por Ciento':'Dragon Ball Z · Saga de Freezer','Mecha Freezer':'Dragon Ball Z · Saga de Androides',
+ 'Cell Primera Forma':'Dragon Ball Z · Saga de Cell','Cell Segunda Forma':'Dragon Ball Z · Saga de Cell','Cell Perfecto':'Dragon Ball Z · Saga de Cell','Cell Super Perfecto':'Dragon Ball Z · Saga de Cell','Boo Maldad Pura':'Dragon Ball Z · Saga de Boo','Super Boo':'Dragon Ball Z · Saga de Boo','Boo Gotenks Absorbido':'Dragon Ball Z · Saga de Boo','Boo Gohan Absorbido':'Dragon Ball Z · Saga de Boo',
+ 'Goten Super Saiyan 1':'Dragon Ball Z · Saga de Boo','Gotenks':'Dragon Ball Z · Saga de Boo','Gotenks Super Saiyan':'Dragon Ball Z · Saga de Boo','Gotenks Super Saiyan 3':'Dragon Ball Z · Saga de Boo','Vegito Super Saiyan':'Dragon Ball Z · Saga de Boo','Super Vegetto':'Dragon Ball Z · Saga de Boo','Bardock Super Saiyan':'Dragon Ball Z · Especial de Bardock',
+ 'Goku Super Saiyan God':'Dragon Ball Super · Batalla de los Dioses','Vegeta Super Saiyan God':'Dragon Ball Super · Anime','Goku Super Saiyan Blue':'Dragon Ball Super · Resurrección de Freezer','Vegeta Super Saiyan Blue':'Dragon Ball Super · Resurrección de Freezer','Goku Super Saiyan Blue Kaio-ken x20':'Dragon Ball Super · Anime','Goku Super Saiyan Blue Perfeccionado':'Dragon Ball Super · Manga','Vegeta Blue Evolution':'Dragon Ball Super · Torneo del Poder','Goku Black Super Saiyan Rosé':'Dragon Ball Super · Trunks del Futuro',
+ 'Goku Ultra Instinto Señal':'Dragon Ball Super · Torneo del Poder','Goku Ultra Instinto':'Dragon Ball Super · Torneo del Poder','Goku Verdadero Ultra Instinto':'Dragon Ball Super · Manga','Vegeta Ultra Ego':'Dragon Ball Super · Manga','Gohan Bestia':'Dragon Ball Super · Super Hero','Gohan Beast':'Dragon Ball Super · Super Hero','Piccolo Potencial Desatado':'Dragon Ball Super · Super Hero','Orange Piccolo':'Dragon Ball Super · Super Hero','Trunks Rage':'Dragon Ball Super · Trunks del Futuro',
+ 'Broly Ikari':'Dragon Ball Super · Broly','Broly Super Saiyan Full Power':'Dragon Ball Super · Broly','Kale Super Saiyan Berserker':'Dragon Ball Super · Torneo del Poder','Kale Super Saiyan Controlada':'Dragon Ball Super · Torneo del Poder','Kefla Super Saiyan':'Dragon Ball Super · Torneo del Poder','Kefla Super Saiyan 2':'Dragon Ball Super · Torneo del Poder',
+ 'Freezer Golden':'Dragon Ball Super · Resurrección de Freezer','True Golden Freezer':'Dragon Ball Super · Manga','Freezer Black':'Dragon Ball Super · Manga','Black Freezer':'Dragon Ball Super · Manga','Zamas Fusionado':'Dragon Ball Super · Trunks del Futuro','Zamas Fusionado Corrupto':'Dragon Ball Super · Trunks del Futuro','Jiren Full Power':'Dragon Ball Super · Torneo del Poder','Toppo Modo Destructor':'Dragon Ball Super · Torneo del Poder','Gas Instinto Desatado':'Dragon Ball Super · Manga','Gas Forma Adulta':'Dragon Ball Super · Manga','Gas Forma Envejecida':'Dragon Ball Super · Manga',
+ 'Goku Oozaru Dorado':'Dragon Ball GT · Saga Baby','Goku Super Saiyan 4':'Dragon Ball GT','Goku Super Saiyan 4 Full Power':'Dragon Ball GT','Vegeta Oozaru Dorado':'Dragon Ball GT · Saga Super 17','Vegeta Super Saiyan 4':'Dragon Ball GT','Gogeta Super Saiyan 4':'Dragon Ball GT · Dragones Oscuros',
+ 'Baby Vegeta':'Dragon Ball GT · Saga Baby','Super Baby 1':'Dragon Ball GT · Saga Baby','Super Baby 2':'Dragon Ball GT · Saga Baby','Golden Great Ape Baby':'Dragon Ball GT · Saga Baby','Super 17':'Dragon Ball GT · Saga Super 17','Omega Shenron':'Dragon Ball GT · Dragones Oscuros','Omega Shenron Full Power':'Dragon Ball GT · Dragones Oscuros'
+};
+const sagaForForm=name=>FORM_SAGAS[name]||'Otras películas y continuidades';
+export const CHARACTER_FORMS = Object.entries(CHARACTER_EVOLUTIONS).flatMap(([base,forms])=>forms.map((name,index)=>({base,name,form:index+1,saga:sagaForForm(name)})));
+CHARACTERS.splice(0,CHARACTERS.length,...CHARACTERS.filter(name=>!['moro','granolah'].includes(String(name).toLowerCase())));\nCHARACTERS.push(...['Gotenks','Hyper Meta-Rilldo','Eis Shenron','Oceanus Shenron','Rage Shenron','Naturon Shenron'].filter(name=>!CHARACTERS.includes(name)),...CHARACTER_FORMS.map(x=>x.name));
 const FORM_OVR = {
  'goku super saiyan 1':91,'goku super saiyan 2':93,'goku super saiyan 3':94,'goku super saiyan 4':96,'goku super saiyan god':96,'goku super saiyan blue':98,'goku ultra instinto':99,
  'vegeta super saiyan':90,'vegeta super saiyan 2':93,'vegeta majin':94,'vegeta super saiyan god':95,'vegeta super saiyan blue':97,'vegeta blue evolution':98,'vegeta ultra ego':99,'vegeta super saiyan 4':96,
@@ -711,7 +763,7 @@ const BALANCED_OVR={
  'goku black':89,'zamasu':83,'fused zamasu':95,'zamas pothala':95,
  'beerus':98,'bills':98,'champa':94,'whis':99,'vados':99,'grand priest':99,'gran sacerdote':99,'sumo sacerdote':99,'daishinkan':99,'zeno':99,'zeno del futuro':99,
  'gogeta':98,'vegito':98,'vegetto':98,'orange piccolo':94,'gohan beast':98,'broly full power':98,
- 'omega shenron':96,'syn shenron':92,'baby':84,'super 17':92,'moro':94,'granolah':94,'gas':95,'merus':93,
+ 'omega shenron':96,'syn shenron':92,'baby':84,'super 17':92,'gas':95,'merus':93,
  'gamma 1':84,'gamma 2':84,'saonel':74,'pilina':74,'bergamo':77,'lavender':71,'basil':71,'ribrianne':68,'anilaza':89,
  'obuni':73,'kakunsa':65,'rozie':66,'botamo':61,'magetta':69,'monaka':42,'dende':45,'bulma':35,'pan':73,'uub':82,
  'nail':70,'kami':63,'king kai':60,'supreme kai':74,'shin':74,'kibito':65,'kibitoshin':76,'grand priest':99,
@@ -737,7 +789,7 @@ const BALANCED_OVR={
  'zamas fusionado':95,'zamas fusionado corrupto':96,'baby vegeta':91,'super baby 1':93,'super baby 2':96,
  'syn shenron':92,'omega shenron':96,'goku black super saiyan rose':95,'goku black rose 2':97,
  'cooler quinta forma':93,'cooler final':95,'cooler metal':96,'janemba super':94,'android 21 malvada':91,'android 21 majin':94,
- 'moro absorcion':96,'moro planeta':97,'gas desatado':97,
+ 'gas desatado':97,
  'bardock super saiyan':84,'bardock super saiyan 3':91,'bardock super saiyan 4':93,'bardock super saiyan blue':95,
  'gogeta super saiyan':98,'gogeta super saiyan 4':98,'gogeta super saiyan blue':99,
  'vegito super saiyan':98,'vegito super saiyan blue':99,'kefla super saiyan':94,'kefla super saiyan 2':96,
@@ -747,7 +799,15 @@ const BALANCED_OVR={
  'giblet super saiyan':87,'giblet dark ki':94,'cumber super saiyan':95,'cumber super saiyan 3':97,'cumber evil saiyan':98,
  'hearts godslayer':96,'hirudegarn fusion tapion':90,'nuova shenron super':94,'omega shenron full power':98,
  'golden great ape baby':97,'goku xeno super saiyan 3':95,'goku xeno super saiyan 4':97,'vegeta xeno super saiyan 3':95,'vegeta xeno super saiyan 4':97,
- 'trunks xeno super saiyan':88,'trunks xeno super saiyan 3':94,'gohan xeno super saiyan 4':96,'broly z legendary super saiyan':96
+ 'trunks xeno super saiyan':88,'trunks xeno super saiyan 3':94,'gohan xeno super saiyan 4':96,'broly z legendary super saiyan':96,
+ // Valoraciones explícitas por forma y etapa narrativa (escala de juego 35–99).
+ 'goku kaioken':90,'goku kaioken x2':91,'goku kaioken x3':92,'goku kaioken x4':93,'goku kaioken x10':94,'goku kaioken x20':95,'goku falso super saiyan':93,'goku super saiyan ultra':95,'goku super saiyan maximo':95,'goku super saiyan 2':96,'goku super saiyan 3':97,'goku super kaioken':96,
+ 'vegeta oozaru':88,'vegeta super saiyan ascendido':95,'vegeta majin':96,'gohan oozaru':75,'gohan super saiyan maximo':95,'piccolo asimilacion nail':86,'piccolo fusion con kami':91,'trunks super saiyan ascendido':92,'trunks ultra super saiyan':90,
+ 'freezer primera forma':82,'mecha freezer':92,'true golden freezer':98,'black freezer':99,'cell coraza':77,'cell primera forma':84,'cell segunda forma':88,'cell perfecto':93,'cell super perfecto':95,
+ 'boo maldad pura':91,'super boo':94,'boo gotenks absorbido':96,'boo gohan absorbido':97,'goten super saiyan 1':86,'gotenks super saiyan':94,'gotenks super saiyan 3':96,'gogeta super saiyan 4':99,'vegito super saiyan':98,'vegito super saiyan blue':99,
+ 'goku super saiyan blue kaioken x20':99,'goku super saiyan blue perfeccionado':98,'goku ultra instinto senal':98,'goku verdadero ultra instinto':99,'goku oozaru dorado':94,'goku super saiyan 4 full power':98,'vegeta oozaru dorado':93,
+ 'broly ikari':94,'broly super saiyan full power':99,'kale super saiyan berserker':95,'kale super saiyan controlada':94,'goku black super saiyan rose':97,'jiren full power':99,'toppo modo destructor':96,
+ 'gas instinto desatado':98,'gas forma adulta':99,'gas forma envejecida':95,'super baby 1':94,'golden great ape baby':98,'goku jr super saiyan':85,'vegeta jr super saiyan':85
 };
 export function powerRating(name,r){
  const key=normalizePowerKey(name);
