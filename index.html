@@ -15,6 +15,25 @@
     <div class="boot-screen"><div class="boot-mark">GC</div><div class="boot-title">GALACTIC CAREER</div><div class="boot-sub">THE MULTIVERSE FOOTBALL EXPERIENCE</div><div class="boot-loader"><i></i></div></div>
   </div>
   <input id="import-file" type="file" accept=".galacticbackup,.json,application/json" hidden />
-  <script type="module" src="src/main.js?v=1.2"></script>
+  <script>
+  (() => {
+    const app = document.getElementById('app');
+    let started = false;
+    const showError = (title, detail) => {
+      if (started || !app) return;
+      app.innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:28px;background:#080d1b;color:#eef4ff;font-family:Arial,sans-serif"><section style="max-width:620px;width:100%;padding:28px;border:1px solid #293754;border-radius:16px;background:#101a2d"><div style="color:#67d9f4;font-weight:800;letter-spacing:.14em;font-size:12px">GALACTIC CAREER · DIAGNÓSTICO</div><h1 style="font-size:25px;margin:12px 0">${title}</h1><p style="color:#b9c7dc;line-height:1.6">${detail}</p><p style="color:#b9c7dc;line-height:1.6">Si has abierto <b>index.html</b> haciendo doble clic, prueba a ejecutarlo desde un servidor local o súbelo a GitHub Pages. Después recarga con <b>Ctrl + F5</b>.</p><button onclick="location.reload()" style="padding:12px 18px;border:0;border-radius:8px;background:#56d9ef;color:#06101b;font-weight:800;cursor:pointer">VOLVER A INTENTAR</button></section></main>`;
+    };
+    window.addEventListener('error', event => {
+      if (event.target && event.target !== window) showError('No se ha podido cargar un archivo del juego', 'El navegador ha bloqueado o no ha encontrado uno de los archivos necesarios. Comprueba que has extraído toda la carpeta y que la estás abriendo desde un servidor web.');
+      else showError('Error al iniciar el juego', event.message || 'Se ha producido un error de JavaScript.');
+    }, true);
+    window.addEventListener('unhandledrejection', event => showError('Error al recuperar los datos', String(event.reason?.message || event.reason || 'No se ha podido completar el inicio.')));
+    window.addEventListener('galactic-career-ready', () => { started = true; });
+    setTimeout(() => {
+      if (!started && document.querySelector('.boot-screen')) showError('El juego no ha terminado de arrancar', 'La pantalla inicial sigue activa porque el navegador no ha ejecutado correctamente el módulo principal. Esto suele ocurrir al abrir el archivo directamente o por una caché antigua.');
+    }, 9000);
+  })();
+  </script>
+  <script type="module" src="src/main.js?v=1.2.1"></script>
 </body>
 </html>
