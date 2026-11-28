@@ -277,7 +277,7 @@ function loadCharacterArt(){
     const fk=norm(form.name);
     storeArt(form.name,form.image);
     for(const entry of CHARACTER_FORMS){
-     const key=norm(entry.name),aliasesFor=formAliases[key]||[];
+     const key=norm(entry.name),aliasesFor=Object.entries(formAliases).find(([aliasKey])=>norm(aliasKey)===key)?.[1]||[];
      const matches=key===fk||aliasesFor.some(alias=>norm(alias)===fk)||fk===norm(entry.base+form.name.replace(new RegExp(entry.base,'i'),''));
      if(matches){
       storeArt(entry.name,form.image);
