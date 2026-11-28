@@ -1,7 +1,7 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
 import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.9.0';
 const $=s=>document.querySelector(s); const app=$('#app');
-let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview';
+let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
 const ART_CACHE_KEY='galactic-career-art-v28';
 const LORE_CACHE_KEY='galactic-career-lore-v1';
 const CHARACTER_API_CACHE=new Map(),CHARACTER_ART_PENDING=new Map();
@@ -527,14 +527,23 @@ function loadCharacterArt(){
   if(['squad','divine','market','codex'].includes(tab))renderView();
  })();
 }
-async function loadCodexPortraits(names){
- const queue=names.filter(name=>!characterArtUrl(name));let cursor=0;
- const workers=Array.from({length:3},async()=>{
-  while(cursor<queue.length){const name=queue[cursor++];try{await resolveCharacterPortrait(name);}catch{}}
- });
- await Promise.all(workers);
+function updateCodexPortraitCount(){
  const counter=document.querySelector('#codex-count');
- if(counter?.isConnected){const all=document.querySelectorAll('[data-codex-player]').length,ready=[...document.querySelectorAll('[data-codex-player]')].filter(card=>!!characterArtUrl(card.dataset.codexPlayer)).length;counter.textContent=all+' personajes · '+ready+' retratos';}
+ if(counter?.isConnected){const cards=[...document.querySelectorAll('[data-codex-player]')],ready=cards.filter(card=>!!characterArtUrl(card.dataset.codexPlayer)).length;counter.textContent=cards.length+' personajes · '+ready+' retratos';}
+}
+function loadCodexPortraits(names){
+ if(codexPortraitObserver){codexPortraitObserver.disconnect();codexPortraitObserver=null;}
+ const cards=[...document.querySelectorAll('[data-codex-player]')].filter(card=>!characterArtUrl(card.dataset.codexPlayer));
+ const load=card=>resolveCharacterPortrait(card.dataset.codexPlayer).catch(()=> '').finally(updateCodexPortraitCount);
+ if(typeof IntersectionObserver!=='undefined'){
+  codexPortraitObserver=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{if(entry.isIntersecting){codexPortraitObserver.unobserve(entry.target);load(entry.target);}});
+  },{rootMargin:'360px 0px'});
+  cards.forEach(card=>codexPortraitObserver.observe(card));
+ }else{
+  let cursor=0;const workers=Array.from({length:3},async()=>{while(cursor<cards.length){const card=cards[cursor++];await load(card);}});
+  Promise.all(workers);
+ }
 }
 function portraitHTML(p,large=false){
  const src=characterArtUrl(p.name);
