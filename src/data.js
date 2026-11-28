@@ -466,7 +466,72 @@ export const CHARACTERS = [...new Set([
  'Lord Slug',
  'Anat','Perú','Ea','Kur','Ogma','Huwa','Ill','Rou','Gowas','Kai','Ag',
  'Iwen','Jerez','Araq','Rumoosh','Vermoud','Awamo','Sour','Camparli','Conic','Cucatail','Kus','Marcarita','Martinu',
- 'Sumo Sacerdote','Grand Priest','Daishinkan'])];
+ 'Sumo Sacerdote','Grand Priest','Daishinkan',
+ 'Android 9',
+ 'Android 10',
+ 'Android 11',
+ 'Android 12',
+ 'Android 20',
+ 'Android 21',
+ 'Cell-X',
+ 'Cell del Futuro',
+ 'Cell del Presente',
+ 'Bio-Broly',
+ 'Amond',
+ 'Cacao',
+ 'Daiz',
+ 'Rasin',
+ 'Rakasei',
+ 'Chilled',
+ 'Gokua',
+ 'Banan',
+ 'Blueberry',
+ 'Chopsui',
+ 'Malaka',
+ 'Namole',
+ 'Raspberry',
+ 'Chili',
+ 'Kikono',
+ 'Barry Kahn',
+ 'Olibu',
+ 'Arqua',
+ 'King Yemma',
+ 'Annin',
+ 'Mutaito',
+ 'Tard',
+ 'Zald',
+ 'Gash',
+ 'Vinegar',
+ 'Nicky',
+ 'Sansho',
+ 'Ginger',
+ 'Captain Ginyu',
+ 'Butta',
+ 'Jheese',
+ 'Bujin',
+ 'Bido',
+ 'Cranberry',
+ 'Shimorekka',
+ 'Macki',
+ 'Oil',
+ 'Maki',
+ 'Salsa',
+ 'Putine',
+ 'Gravy',
+ 'Android 17 del Futuro',
+ 'Android 18 del Futuro',
+ 'Cell del Presente',
+ 'Cell del Futuro',
+ 'Goku del Futuro',
+ 'Gohan del Futuro',
+ 'Champa\'s Attendant',
+ 'Shenron Rojo',
+ 'Olibu',
+ 'Arale Norimaki',
+ 'Obotchaman',
+ 'Kewi',
+ 'Appule',
+ 'Raspberry'])];
 
 export const RACES=['Saiyan','Humano','Namekiano','Androide','Majin','Demonio del frío','Raza extraterrestre'];
 export const POSITIONS=['POR','DFC','LI','LD','MCD','MC','MCO','EI','ED','DC'];
@@ -484,7 +549,7 @@ const POWER_OVR={
 };
 export function powerRating(name,r){const key=String(name||'').toLowerCase().replace(/[()]/g,'').trim();let value=POWER_OVR[key];if(value==null){const normalized=key.replace(/^(android|androide)\s*/,'').replace(/[^a-z0-9]/g,'');const hit=Object.entries(POWER_OVR).find(([k])=>k.replace(/[^a-z0-9]/g,'')===normalized);value=hit?.[1]??(54+Math.floor(r()*23));}return Math.max(35,Math.min(99,value));}
 export function ratingTier(rating){return rating>=80?'ORO':rating>=65?'PLATA':'BRONCE';}
-export function makePlayer(name,seed,index=0){const r=seeded(seed+index*977);const pos=POSITIONS[Math.floor(r()*POSITIONS.length)];const rating=powerRating(name,r),tier=ratingTier(rating);const stat=(base,spread=12)=>Math.max(30,Math.min(99,Math.round(rating-8+r()*spread)));return {id:`pl-${seed}-${index}`,name,age:Math.floor(17+r()*18),position:pos,rating,tier,potential:Math.min(99,rating+Math.floor(r()*Math.max(2,12+(95-rating)*.3))),pace:stat(),shooting:stat(),passing:stat(),dribbling:stat(),defending:stat(),physical:stat(),stamina:stat(),ki:Math.min(99,Math.max(30,rating+Math.floor(r()*9))),morale:70,fitness:100,energy:100,value:Math.round((rating*rating*1300)/1000)*1000,salary:Math.round(rating*1700/100)*100,contract:Math.floor(1+r()*4),race:RACES[Math.floor(r()*RACES.length)],transformations:r()<.38?['Estado base','Super Saiyan']:['Estado base'],injury:null,goals:0,assists:0,apps:0,origin:'Personaje canon'};}
+export function makePlayer(name,seed,index=0){const r=seeded(seed+index*977);const pos=POSITIONS[Math.floor(r()*POSITIONS.length)];const rating=powerRating(name,r),tier=ratingTier(rating);const stat=(base,spread=12)=>Math.max(30,Math.min(99,Math.round(rating-8+r()*spread)));return {id:`pl-${seed}-${index}`,name,age:Math.floor(17+r()*18),position:playerRole(name),rating,tier,potential:Math.min(99,rating+Math.floor(r()*Math.max(2,12+(95-rating)*.3))),pace:stat(),shooting:stat(),passing:stat(),dribbling:stat(),defending:stat(),physical:stat(),stamina:stat(),ki:Math.min(99,Math.max(30,rating+Math.floor(r()*9))),morale:70,fitness:100,energy:100,value:Math.round((rating*rating*1300)/1000)*1000,salary:Math.round(rating*1700/100)*100,contract:Math.floor(1+r()*4),race:RACES[Math.floor(r()*RACES.length)],transformations:r()<.38?['Estado base','Super Saiyan']:['Estado base'],injury:null,goals:0,assists:0,apps:0,origin:'Personaje canon'};}
 
 /* Plantillas base de grupos canon. La carrera amplía cada universo a 16 clubes, dos divisiones de ocho y 18 personajes de Dragon Ball por club. Los nombres de los clubes son identidades de juego; los futbolistas son personajes existentes de Dragon Ball. */
 export const UNIVERSE_TEAMS = {
@@ -548,39 +613,38 @@ const DIVINE_PLAYER_EXCLUSIONS = new Set([
  'dende','guru','bulma','drbrief','panchy','pilaf','mai','shu','puar','oolong','heeters',
  ...DIVINE_AUTHORITIES.rulers.map(rosterKey),rosterKey(DIVINE_AUTHORITIES.supreme),...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel].map(rosterKey))
 ]);
+const NON_PLAYER_ENTRIES=new Set([
+ 'rosasdelagalaxia','bellezasuprema','cosmosderibrianne','danzaestelar',
+ 'automatasdelagalaxia','circulodepancea','nucleodemetal','legiondeanilaza',
+ 'cazadoresdequitela','cuervosdelvacio','laberintocosmico','trucosdeganos',
+ 'saiyansdelaelite','guerrerosdefrost','nuevasadala','dragonesdechampa',
+ 'manadadebergamo','lobosdelvacio','cazadoresdesidra','fuerzadelavender',
+ 'guardianesdelbosque','ordendegowas','espirituderumoosh','centinelasdemurichim',
+ 'guerrerosdelorgullo','elitedejiren','justiciadetoppo','escuadrondedispo',
+ 'heeters','parabrothers','parabrothers','autómatasdelagalaxia',
+ 'escuelatortuga','escuelagrulla','patrullagalactica','ejercitodebabidi'
+]);
+const ROSTER_PROFILE=[['POR',2],['DFC',3],['LI',1],['LD',1],['MCD',2],['MC',2],['MCO',2],['EI',1],['ED',1],['DC',3]];
+function isPlayableCharacter(name){const key=rosterKey(name);return !!key&&!DIVINE_PLAYER_EXCLUSIONS.has(key)&&!NON_PLAYER_ENTRIES.has(key);}
 function buildUniverseLeagueTeams(universeId){
  const base=(UNIVERSE_TEAMS[universeId]||[]).map(t=>({...t,players:[...(t.players||[])]}));
  const universeIndex=Math.max(0,UNIVERSES.findIndex(u=>u.id===universeId));
- const source=[...new Set([...CHARACTERS,...base.flatMap(t=>t.players||[])])].filter(name=>!DIVINE_PLAYER_EXCLUSIONS.has(rosterKey(name)));
- const offset=(universeIndex*19)%source.length;
- const pool=[...source.slice(offset),...source.slice(0,offset)];
- const used=new Set(),reservedOriginal=new Set(base.flatMap(t=>t.players||[]).map(rosterKey)),counts={1:base.filter(t=>t.division===1).length,2:base.filter(t=>t.division===2).length};
- const teams=[];
+ const source=[...new Set([...CHARACTERS,...base.flatMap(t=>t.players||[])])].filter(isPlayableCharacter);
+ const offset=(universeIndex*19)%source.length,pool=[...source.slice(offset),...source.slice(0,offset)];
+ const used=new Set(),reservedOriginal=new Set(base.flatMap(t=>t.players||[]).filter(isPlayableCharacter).map(rosterKey)),counts={1:base.filter(t=>t.division===1).length,2:base.filter(t=>t.division===2).length},teams=[];
  for(let i=0;i<16;i++){
-  const original=base[i];
-  const division=original?.division||(counts[1]<8?1:2);
-  if(!original)counts[division]++;
-  const players=[];
-  for(const name of original?.players||[]){const key=rosterKey(name);if(key&&!used.has(key)&&!DIVINE_PLAYER_EXCLUSIONS.has(key)){players.push(name);used.add(key);}}
-  let cursor=0;
-  while(players.length<18&&cursor<pool.length){
-   const name=pool[cursor++],key=rosterKey(name);
-   if(key&&!used.has(key)&&!reservedOriginal.has(key)&&!DIVINE_PLAYER_EXCLUSIONS.has(key)){players.push(name);used.add(key);}
+  const original=base[i],division=original?.division||(counts[1]<8?1:2);if(!original)counts[division]++;
+  const players=[],roleCounts=Object.fromEntries(POSITIONS.map(role=>[role,0]));
+  const add=name=>{const key=rosterKey(name);if(!isPlayableCharacter(name)||used.has(key)||players.length>=18)return false;players.push(name);used.add(key);roleCounts[playerRole(name)]++;return true;};
+  for(const name of original?.players||[])add(name);
+  let guard=0;
+  while(players.length<18&&guard++<pool.length*2){
+   const role=ROSTER_PROFILE.slice().sort((a,b)=>(roleCounts[a[0]]/a[1])-(roleCounts[b[0]]/b[1]))[0][0];
+   let name=pool.find(n=>!used.has(rosterKey(n))&&!reservedOriginal.has(rosterKey(n))&&playerRole(n)===role);
+   if(!name)name=pool.find(n=>!used.has(rosterKey(n))&&!reservedOriginal.has(rosterKey(n)));
+   if(!name)break;add(name);
   }
-  teams.push({
-   id:universeId+'-canon-'+(i+1),
-   name:original?.name||LEAGUE_TEAM_NAMES[universeId][i],
-   division:division,
-   planet:original?.planet||('Universo '+(universeIndex+1)),
-   players:players,
-   reputation:Math.max(52,91-i*3+(universeIndex%3)),
-   budget:division===1?30000000:12000000,
-   fans:division===1?65000:28000,
-   stadium:'Estadio '+(original?.planet||('Universo '+(universeIndex+1))),
-   capacity:division===1?52000:26000,
-   philosophy:['Posesión','Contraataque','Presión alta','Juego directo','Ataque por bandas','Control del Ki'][i%6],
-   canon:false,rosterCanon:true
-  });
+  teams.push({id:universeId+'-canon-'+(i+1),name:original?.name||LEAGUE_TEAM_NAMES[universeId][i],division,planet:original?.planet||('Universo '+(universeIndex+1)),players,reputation:Math.max(52,91-i*3+(universeIndex%3)),budget:division===1?30000000:12000000,fans:division===1?65000:28000,stadium:'Estadio '+(original?.planet||('Universo '+(universeIndex+1))),capacity:division===1?52000:26000,philosophy:['Posesión','Contraataque','Presión alta','Juego directo','Ataque por bandas','Control del Ki'][i%6],canon:false,rosterCanon:true});
  }
  return teams;
 }
@@ -588,34 +652,26 @@ export function generateUniverseClubs(universeId){
  const teams=buildUniverseLeagueTeams(universeId);
  return teams.map((t,i)=>({...t,universeId,colors:[UNIVERSES.find(u=>u.id===universeId)?.accent||'#55d8ff','#f3f5ff'],isGenerated:i>=((UNIVERSE_TEAMS[universeId]||[]).length),canon:false,rosterCanon:true,players:t.players.slice()}));
 }
-const CHARACTER_POSITION_MAP = {
- goku:'DC',songoku:'DC',vegeta:'DC',gohan:'MCO',songohan:'MCO',piccolo:'DFC',trunks:'MC',goten:'EI',
- krillin:'MC',krilin:'MC',android17:'ED',androide17:'ED',android18:'EI',androide18:'EI',
- yamcha:'DC',tien:'MCD',tenshinhan:'MCD',chaoz:'MCO',roshi:'MCO',
- bardock:'DC',raditz:'DC',nappa:'DFC',reyvegeta:'DFC',paragus:'MCD',broly:'DC',gine:'MCO',
- caulifla:'EI',kale:'DFC',cabba:'MC',hit:'MCO',frost:'DC',magetta:'POR',botamo:'POR',
- saonel:'DFC',pirina:'DFC',drrota:'DFC',jiren:'DFC',toppo:'MCD',dyspo:'ED',dispo:'ED',
- kahseral:'MC',cocotte:'LD',bergamo:'DFC',lavender:'ED',basil:'DC',ribrianne:'DC',
- kakunsa:'EI',rozie:'ED',ganos:'DC',majikayo:'DFC',catopesra:'LD',
- narirama:'MC',koitsukai:'MCD',pancea:'MCO',nigrissi:'DFC',paparoni:'MCO',
- zarbon:'ED',dodoria:'DFC',ginyu:'MCD',jeice:'ED',burter:'ED',recoome:'DFC',guldo:'MCO',
- cell:'DC',celljr:'DC',freezer:'DC',frieza:'DC',boo:'DC',majinbuu:'DC',superbuu:'DC',kidbuu:'DC',
- android16:'DFC',androide16:'DFC',android13:'DFC',android14:'DFC',android15:'DFC',
- janemba:'DC',omegashenron:'DC',synshenron:'DC',baby:'DC',pikkon:'MCD',jaco:'LD',
- monaka:'POR',mrsatan:'POR',bubbles:'POR',eighter:'POR',
- ...Object.fromEntries(['Ribrianne','Rabanra','Zirloin','Ganos','Basil','Frost','Goku Black','Gogeta','Vegito','Gotenks','Kefla','Pan','Uub','Majuub','Turles','Cooler','Slug','Janemba','Omega Shenron','Baby','Gas','Moro','Granolah','Tapion','Pikkon'].map(n=>[rosterKey(n),'DC'])),
- ...Object.fromEntries(['Kakunsa','Caulifla','Goten','Pan (GT)','Launch','Caway','Jimizu','Dyspo','Dispo','Jeice','Zangya','Rylibeu','K\'nsi','Zoire','Rozie','Fasha'].map(n=>[rosterKey(n),'EI'])),
- ...Object.fromEntries(['Rozie','Lavender','Burter','Jeice','Zarbon','Dyspo','Dispo','K\'nsi','Rabanra','Cocotte','Bikal','Harmira','Jaco','Trunks (GT)'].map(n=>[rosterKey(n),'ED'])),
- ...Object.fromEntries(['Piccolo','Gohan','Hit','Ginyu','Dercori','Dium','Paparoni','Zamasu','Dabura','Kibito','Kibitoshin','Yamcha','Tien','Ten Shinhan','Krillin','Krilin','Mira','Fu','Demigra','Granolah'].map(n=>[rosterKey(n),'MCO'])),
- ...Object.fromEntries(['Trunks','Future Trunks','Cabba','Android 17','Androide 17','Android 18','Androide 18','Kahseral','Narirama','Xiangca','Majora','Methiop','Kettle','Vewon','Obni','Zarbuto','Pancea'].map(n=>[rosterKey(n),'MC'])),
- ...Object.fromEntries(['Toppo','Paragus','Ginyu','Koitsukai','Prum','Nink','Murisam','Roh','Methiop','Tien','Ten Shinhan','Zamas','Zamasu'].map(n=>[rosterKey(n),'MCD'])),
- ...Object.fromEntries(['Nappa','Jiren','Saonel','Pirina','Dr. Rota','Magetta','Cell','Cell Max','Android 16','Androide 16','Android 19','Androide 19','Dodoria','Recoome','Monna','Damom','Gamisalas','Murichim','Napapa','Tupper','Zoire','Bojack','Hirudegarn'].map(n=>[rosterKey(n),'DFC'])),
- ...Object.fromEntries(['Jaco','Android 17','Androide 17','Android 18','Androide 18','Catopesra','Cocotte','Yajirobe','General Blue','Mercenary Tao','Tao Pai Pai'].map(n=>[rosterKey(n),'LD'])),
- ...Object.fromEntries(['Magetta','Botamo','Monaka','Mr. Satan','Bubbles','Eighter','King Cold','King Chappa','Pamput','Yajirobe'].map(n=>[rosterKey(n),'POR']))
+const POSITION_GROUPS={
+ POR:['Monaka','Mr. Satan','Bubbles','Gregory','Eighter','Bacterian','King Chappa','Pamput','Oolong','Puar','Shu','Pilaf','Ox-King','Korin','King Yemma','Annin','Yajirobe','Magetta','Botamo','Maron','Fortuneteller Baba','Upa','Android 8','Chaoz'],
+ DFC:['Piccolo','Jiren','Nappa','Dodoria','Recoome','Android 16','Android 19','Cell Max','Saonel','Pirina','Bergamo','Kale','Bojack','Hirudegarn','Dabura','King Piccolo','Slug','King Cold','Android 13','Android 14','Android 15','Cell Jr.','Gamisalas','Murichim','Napapa','Tupper','Zoire','Nigrissi','Biarra','Kochiarator','Shantza','Hatchiyack'],
+ LI:['Krillin','Jaco','General Blue','Mercenary Tao','Cocotte','Catopesra','Videl','Cheelai','Zangya','Bikal','Harmira','Launch','Ranfan','Giran','Tao Pai Pai','Yurin','Caway','Jimizu','Kettle','Vewon'],
+ LD:['Android 17','Android 18','Dyspo','Dispo','Jeice','Burter','Lavender','Rozie','Zarbon','Rabanra','Zirloin','Fasha','Pan','Pan (GT)','Trunks (GT)','Carmine','Magenta','Ledgic','General Rilldo','Gir'],
+ MCD:['Tien','Ginyu','Toppo','Paragus','Koitsukai','Obni','Nink','Roh','Murisam','Dercori','Prum','Kahseral','Tora','Shugesh','Borgos','Gowasu','Kibito','Zamas','Zamasu','Shisami','Tagoma','Sorbet','Kikono'],
+ MC:['Trunks','Cabba','Yamcha','Nail','Kibitoshin','Moori','Pikkon','Narirama','Xiangca','Majora','Methiop','Kettle','Zarbuto','Tenshinhan','Android 20','Dr. Gero','Dr. Brief','Hedo','Hybis','Olibu','Arqua','King Kai','Grand Kai','North Supreme Kai','South Supreme Kai','East Supreme Kai','West Supreme Kai'],
+ MCO:['Gohan','Hit','Roshi','Guldo','Paparoni','Dium','Mira','Fu','Demigra','Granolah','Goten','Gotenks','Panchy','Dr. Arinsu','Glorio','Panzy','Neva','Degesu','Kuu','Duu','Great Saiyaman','Great Saiyaman 2','Shen','Mutaito','Kibito Kai'],
+ EI:['Caulifla','Kakunsa','Goten','Pan','Launch','Fasha','Videl','Cheelai','Zangya','Kefla','Ribrianne','Kamin','Lagss','Mai','Bra','Pansy','Arale Norimaki','Yurin','Caway','Oceanus Shenron','Rage Shenron','Haze Shenron'],
+ ED:['Goten','Dyspo','Dispo','Jeice','Burter','Lavender','Rozie','Frost','Cooler','Cui','Appule','Blueberry','Chopsui','Malaka','Namole','Raspberry','Chili','Banan','Daiz','Rasin','Rakasei','Amond','Cacao','Shugesh'],
+ DC:['Goku','Vegeta','Bardock','Raditz','Broly','Freezer','Frieza','Cell','Majin Buu','Super Buu','Kid Buu','Janemba','Omega Shenron','Syn Shenron','Baby','Goku Black','Gogeta','Vegito','Gotenks','Turles','Cooler','Gas','Moro','Tapion','Baby Vegeta','Garlic Jr.','King Piccolo Jr.','Android 21','Seven-Three','Elec','Hearts','Cumber','Shallot','Giblet','Great Saiyaman','General Rilldo','Luud','Hatchiyack','Cell-X','Bio-Broly','Gokua','Chilled','King Vegeta','Kefla','Majuub','Ryu Shenron','Nuova Shenron','Eis Shenron','Naturon Shenron','Oceanus Shenron','Rage Shenron','Haze Shenron','Shenron','Porunga','Dolltaki','Wheelo','Dr. Myuu','Baby Janemba','Fused Zamasu','Zamas Pothala','Moro','Granolah','Gas','Gomah','Arinsu']
 };
-const STARTING_ROLES=['POR','LI','DFC','DFC','LD','MCD','MC','MCO','EI','DC','ED'];
-const BENCH_ROLES=['POR','DFC','LI','MC','MCD','EI','DC'];
-function playerRole(name){return CHARACTER_POSITION_MAP[rosterKey(name)]||null;}
+const CHARACTER_POSITION_MAP=Object.fromEntries(Object.entries(POSITION_GROUPS).flatMap(([role,names])=>names.map(name=>[rosterKey(name),role])));
+const POSITION_BALANCE_BUCKET=['POR','POR','DFC','DFC','DFC','LI','LD','MCD','MCD','MC','MC','MCO','MCO','EI','ED','DC','DC','DC'];
+function playerRole(name){
+ const key=rosterKey(name),fixed=CHARACTER_POSITION_MAP[key];if(fixed)return fixed;
+ let hash=2166136261;for(const char of key)hash=Math.imul(hash^char.charCodeAt(0),16777619)>>>0;
+ return POSITION_BALANCE_BUCKET[hash%POSITION_BALANCE_BUCKET.length];
+}
+export function playerPosition(name){return playerRole(name);}
 function roleFit(player,role){
  const a=player;
  if(role==='POR')return (a.defending||0)*.45+(a.physical||0)*.4+(a.stamina||0)*.15;
@@ -625,28 +681,10 @@ function roleFit(player,role){
  return (a.shooting||0)*.45+(a.physical||0)*.25+(a.pace||0)*.2+(a.dribbling||0)*.1;
 }
 export function makeRoster(club,managerName){
- const names=[...new Set(club.players||[])].slice(0,18);
- const seed=[...String(club.id)].reduce((a,c)=>a+c.charCodeAt(0),0)*177;
- const players=names.map((name,i)=>{
-  const p=makePlayer(name,seed+i*37,i);
-  p.origin='Personaje canon';p.isCanonCharacter=true;
-  const preferred=playerRole(name);
-  if(preferred)p.position=preferred;
-  return p;
- });
- const available=players.slice(),ordered=[];
- const pick=role=>{
-  if(!available.length)return;
-  let candidates=available.filter(p=>playerRole(p.name)===role);
-  if(!candidates.length)candidates=available.filter(p=>p.position===role);
-  if(!candidates.length)candidates=available;
-  candidates.sort((a,b)=>roleFit(b,role)-roleFit(a,role));
-  const selected=candidates[0],index=available.indexOf(selected);
-  if(index>=0)available.splice(index,1);
-  selected.position=role;ordered.push(selected);
- };
- STARTING_ROLES.forEach(pick);
- BENCH_ROLES.forEach(pick);
- available.forEach(p=>{p.position=playerRole(p.name)||p.position||'MC';ordered.push(p);});
- return ordered;
+ const names=[...new Set(club.players||[])].filter(isPlayableCharacter).slice(0,18),seed=[...String(club.id)].reduce((a,c)=>a+c.charCodeAt(0),0)*177;
+ const players=names.map((name,i)=>{const p=makePlayer(name,seed+i*37,i);p.position=playerRole(name);p.origin='Personaje canon';p.isCanonCharacter=true;return p;});
+ const available=players.slice(),ordered=[],starting=['POR','LI','DFC','DFC','LD','MCD','MC','MCO','EI','DC','ED'];
+ for(const role of starting){const candidates=available.filter(p=>p.position===role).sort((a,b)=>roleFit(b,role)-roleFit(a,role));if(candidates.length){const selected=candidates[0];available.splice(available.indexOf(selected),1);ordered.push(selected);}}
+ available.sort((a,b)=>POSITIONS.indexOf(a.position)-POSITIONS.indexOf(b.position)||b.rating-a.rating);
+ return [...ordered,...available];
 }
