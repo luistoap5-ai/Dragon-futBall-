@@ -1,8 +1,8 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.1.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.2.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},calendarMonth=null,marketPlayers=[],competitionSelection='overview';
-const ART_CACHE_KEY='galactic-career-art-v21';
+const ART_CACHE_KEY='galactic-career-art-v22';
 try{characterArt=JSON.parse(localStorage.getItem(ART_CACHE_KEY)||'{}')||{};}catch{}
 const money=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n||0);
 const dateFmt=d=>new Date(d).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});
@@ -148,33 +148,32 @@ function loadCharacterArt(){
 
  const resolveTransformationGalleryImage=async(name)=>{
   try{
-   const form=CHARACTER_FORMS.find(x=>normalizeCharacterName(x.name)===normalizeCharacterName(name));
-   if(!form)return;
-   const keys=variants(name),base=String(form.base||'');
+   const form=CHARACTER_FORMS.find(x=>normalizeCharacterName(x.name)===normalizeCharacterName(name));if(!form)return;
+   const keys=variants(name),base=String(form.base||''),terms=[name,...(FORM_ART_ALIASES[String(name||'').toLowerCase()]||[])];
    for(const lang of ['es','en']){
-    const pageTitle=lang==='es'?canonical(base):base;
-    const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&prop=images&imlimit=100&titles='+encodeURIComponent(pageTitle);
+    for(const term of terms){
+     const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent('"'+term+'"')+'&gsrnamespace=0&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=900';
+     const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)continue;
+     const found=pages(await response.json());
+     const exact=found.map(p=>({p,score:keys.reduce((best,k)=>Math.max(best,k&&normalizeCharacterName(p.title).includes(k)?k.length:0),0)})).filter(x=>x.score>=Math.max(5,normalizeCharacterName(name).length-5)&&x.p?.thumbnail?.source).sort((x,y)=>y.score-x.score)[0];
+     if(exact){storeArt(name,exact.p.thumbnail.source);persist();return;}
+    }
+   }
+   for(const lang of ['es','en']){
+    const pageTitle=lang==='es'?canonical(base):base,url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&prop=images&imlimit=200&titles='+encodeURIComponent(pageTitle);
     const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)continue;
     const page=pages(await response.json()).find(p=>p?.images?.length);if(!page)continue;
+    const formWords=normalizeCharacterName(form.name).replace(normalizeCharacterName(base),'');
     const files=page.images.map(x=>x.title).filter(file=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|group)/i.test(file));
-    const score=file=>{
-     const f=normalizeCharacterName(file);
-     let best=0;
-     for(const k of keys){if(!k||k===normalizeCharacterName(base))continue;if(f===k||f.includes(k))best=Math.max(best,k.length+100);}
-     const formWords=normalizeCharacterName(form.name).replace(normalizeCharacterName(base),'');
-     if(formWords.length>=4&&f.includes(normalizeCharacterName(base))&&f.includes(formWords))best=Math.max(best,formWords.length+100);
-     return best;
-    };
-    files.sort((a,b)=>score(b)-score(a));
-    const selected=files[0];if(!selected||!score(selected))continue;
+    const score=file=>{const f=normalizeCharacterName(file);return formWords.length>=4&&f.includes(normalizeCharacterName(base))&&f.includes(formWords)?formWords.length+100:0;};
+    files.sort((x,y)=>score(y)-score(x));const selected=files[0];if(!selected||!score(selected))continue;
     const infoUrl=endpoint(lang)+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=900&titles='+encodeURIComponent(selected);
-    const infoResponse=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!infoResponse.ok)continue;
-    const imagePage=pages(await infoResponse.json())[0],info=imagePage?.imageinfo?.[0],src=info?.thumburl||info?.url;
+    const ir=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!ir.ok)continue;
+    const p=pages(await ir.json())[0],info=p?.imageinfo?.[0],src=info?.thumburl||info?.url;
     if(src){storeArt(name,src);persist();return;}
    }
   }catch{}
  };
-
  const resolveCategoryIndex=async(lang)=>{
   try{
    const category=lang==='es'?'Categoría:Imágenes por personajes':'Category:Images by character';
@@ -531,10 +530,17 @@ if(tab==='finance')v.innerHTML=`<div class="view-heading"><div><div class="eyebr
 if(tab==='news')v.innerHTML=`<div class="view-heading"><div><div class="eyebrow">RED MULTIVERSAL</div><h1>Noticias</h1><p>Lo que sucede dentro y fuera de tu club.</p></div></div><div class="panel news-feed">${active.news.slice().reverse().map(n=>`<article class="news-article"><span class="news-dot ${n.type}"></span><div><small>${safe(n.date)} · ${safe(n.type.toUpperCase())}</small><h3>${safe(n.title)}</h3><p>${safe(n.body)}</p></div></article>`).join('')}</div>`;
 if(tab==='stats')v.innerHTML=`<div class="view-heading"><div><div class="eyebrow">ANÁLISIS DE RENDIMIENTO</div><h1>Estadísticas</h1><p>Datos individuales y colectivos de tu temporada.</p></div></div><div class="metric-grid"><div class="metric-card"><small>VICTORIAS</small><b>${active.wins}</b><span>Partidos ganados</span></div><div class="metric-card"><small>GOLES A FAVOR</small><b>${active.goalsFor}</b><span>Producción ofensiva</span></div><div class="metric-card"><small>GOLES EN CONTRA</small><b>${active.goalsAgainst}</b><span>Solidez defensiva</span></div><div class="metric-card"><small>MEDIA DE PLANTILLA</small><b>${Math.round(roster.reduce((a,p)=>a+p.rating,0)/roster.length)}</b><span>Valoración general</span></div></div><div class="panel"><h3>Máximos goleadores</h3>${roster.slice().sort((a,b)=>b.goals-a.goals).slice(0,8).map((p,i)=>`<div class="leader-row"><span>${i+1}</span><b>${safe(p.name)}</b><small>${p.position}</small><strong>${p.goals} GOL</strong></div>`).join('')}</div>${active.formerPlayers?.length?'<section class="panel former-players"><div class="panel-heading"><div><small>HISTORIAL DEL CLUB</small><h3>Jugadores que pasaron por tu equipo</h3></div><span class="competition-live">'+active.formerPlayers.length+' REGISTROS</span></div>'+active.formerPlayers.slice().reverse().slice(0,12).map(p=>'<div class="leader-row"><span>↗</span><b>'+safe(p.name)+'</b><small>'+safe(p.position)+'</small><strong>'+(p.apps||0)+' PJ · '+(p.goals||0)+' GOL</strong></div>').join('')+'</section>':''}`;
  if(tab==='codex'){
-  const codexKey=name=>normalizeCharacterName(CHARACTER_ALIASES[String(name||'').toLowerCase()]||name);const allNames=[...new Map([...CHARACTERS.filter(isPlayableCharacter),...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel]),DIVINE_AUTHORITIES.supreme,...DIVINE_AUTHORITIES.rulers,'Gran Sacerdote'].map(name=>[codexKey(name),name])).values()];
-  v.innerHTML=`<div class="view-heading"><div><div class="eyebrow">ARCHIVO DEL MULTIVERSO</div><h1>Enciclopedia</h1><p>Explora personajes, leyendas y autoridades de los doce universos. Los retratos se cargan desde fuentes de Dragon Ball.</p></div><div class="heading-stat"><b>${allNames.length}</b><small>PERSONAJES</small></div></div><div class="codex-toolbar"><label>BUSCAR PERSONAJE<input id="codex-search" type="search" placeholder="Goku, Vegeta, Jiren..." autocomplete="off"></label><span id="codex-count"></span></div><div class="codex-grid" id="codex-grid"></div>`;
-  const renderCodex=(query='')=>{const q=query.trim().toLocaleLowerCase('es'),found=allNames.filter(name=>name.toLocaleLowerCase('es').includes(q));$('#codex-count').textContent=`${found.length} / ${allNames.length} PERSONAJES · ${found.filter(name=>!!characterArt[normalizeCharacterName(name)]).length} RETRATOS`;$('#codex-grid').innerHTML=found.map(name=>`<article class="codex-card">${portraitHTML({name},true)}<div><b>${safe(name)}</b><small>${characterArt[normalizeCharacterName(name)]?'RETRATO DISPONIBLE':'BUSCANDO RETRATO'}</small></div></article>`).join('')||'<div class="market-empty">No se han encontrado personajes.</div>';};
-  $('#codex-search').addEventListener('input',e=>renderCodex(e.target.value));renderCodex();
+  const codexKey=name=>normalizeCharacterName(CHARACTER_ALIASES[String(name||'').toLowerCase()]||name);
+  const allNames=[...new Map([...CHARACTERS.filter(isPlayableCharacter),...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel]),DIVINE_AUTHORITIES.supreme,...DIVINE_AUTHORITIES.rulers,'Gran Sacerdote'].map(name=>[codexKey(name),name])).values()];
+  v.innerHTML=`<div class="view-heading"><div><div class="eyebrow">ARCHIVO DEL MULTIVERSO</div><h1>Enciclopedia</h1><p>Abre cualquier ficha para descubrir su historia, transformaciones y valoración futbolística.</p></div><div class="heading-stat"><b>${allNames.length}</b><small>PERSONAJES Y FORMAS</small></div></div><div class="codex-toolbar"><label>BUSCAR PERSONAJE<input id="codex-search" type="search" placeholder="Goku, Ultra Instinto, Cell..." autocomplete="off"></label><span id="codex-count"></span></div><div class="codex-grid" id="codex-grid"></div>`;
+  const renderCodex=(query='')=>{
+   const q=query.trim().toLocaleLowerCase('es'),found=allNames.filter(name=>name.toLocaleLowerCase('es').includes(q));
+   $('#codex-count').textContent=`${found.length} / ${allNames.length} · ${found.filter(name=>!!characterArt[normalizeCharacterName(name)]).length} RETRATOS`;
+   $('#codex-grid').innerHTML=found.map(name=>{const form=CHARACTER_FORMS.find(x=>normalizeCharacterName(x.name)===normalizeCharacterName(name));return `<button type="button" class="codex-card codex-open" data-codex-player="${safe(name)}">${portraitHTML({name},true)}<div><b>${safe(name)}</b><small>${form?'TRANSFORMACIÓN DE '+safe(form.base.toUpperCase()):'PERSONAJE DEL MULTIVERSO'}</small><span class="codex-open-label">VER FICHA ↗</span></div></button>`;}).join('')||'<div class="market-empty">No se han encontrado personajes.</div>';
+  };
+  $('#codex-search').addEventListener('input',e=>renderCodex(e.target.value));
+  $('#codex-grid').addEventListener('click',e=>{const card=e.target.closest('[data-codex-player]');if(card)showCodexCharacter(card.dataset.codexPlayer);});
+  renderCodex();
  }
 if(tab==='saves')v.innerHTML=`<div class="view-heading"><div><div class="eyebrow">CENTRO DE DATOS</div><h1>Gestión de partidas</h1><p>Tus carreras son tuyas. Exporta, importa y protege tu progreso.</p></div></div><div class="backup-grid"><div class="backup-card"><span>⇩</span><h3>Exportar esta carrera</h3><p>Descarga una copia de seguridad de la carrera actual.</p><button class="btn primary" id="export-one">EXPORTAR CARRERA</button></div><div class="backup-card"><span>⇧</span><h3>Exportar todas</h3><p>Guarda todas las carreras almacenadas en este dispositivo.</p><button class="btn secondary" id="export-all">EXPORTAR TODO</button></div><div class="backup-card"><span>◫</span><h3>Importar copia</h3><p>Recupera una copia .galacticbackup sin borrar tus carreras actuales.</p><button class="btn secondary" id="import-game">SELECCIONAR ARCHIVO</button></div></div><div class="note-card">El guardado automático utiliza IndexedDB en este navegador. Para cambiar de dispositivo, exporta la carrera e importa el archivo en el otro dispositivo. GitHub Pages no sincroniza partidas por sí solo.</div><div class="panel"><h3>Carreras almacenadas en este dispositivo</h3><div id="save-list">Cargando…</div></div>`;
 wireView();}
@@ -684,6 +690,17 @@ function finishSeason(){
  putCareer(active).then(()=>{renderGame();toast('Nueva temporada: ascensos y descensos aplicados.');});
 }
 function advanceDay(){const d=new Date(active.date);d.setDate(d.getDate()+1);active.date=localDateKey(d);active.day++;active.roster.forEach(p=>{p.fitness=Math.min(100,p.fitness+Math.round(2+Math.random()*5));p.energy=Math.min(100,p.energy+4);if(p.injury&&Math.random()<.2)p.injury=null;});if(active.day%3===0){const p=active.roster[Math.floor(Math.random()*active.roster.length)];if(p&&p.fitness<55){p.fitness=Math.max(30,p.fitness-4);active.news.push({date:active.date,title:'Carga de entrenamiento elevada',body:`${p.name} necesita controlar la fatiga y recuperar energía.`,type:'medical'});}}if(!active.calendar.length)generateSchedule();const match=active.calendar.find(m=>!m.played);if(match&&match.date<=active.date){active.news.push({date:active.date,title:'Día de partido',body:`Se acerca el encuentro frente a ${match.opponent}.`,type:'match'});}save();toast('Has avanzado un día.');}
+function showCodexCharacter(name){
+ const form=CHARACTER_FORMS.find(x=>normalizeCharacterName(x.name)===normalizeCharacterName(name));
+ const base=form?.base||name,related=CHARACTER_FORMS.filter(x=>normalizeCharacterName(x.base)===normalizeCharacterName(base));
+ const rating=powerRating(name),tier=ratingTier(rating);
+ const universe=UNIVERSES.find(u=>[u.kaioshin,u.destroyer,u.angel].some(x=>normalizeCharacterName(x)===normalizeCharacterName(name)))?.name||'Multiverso Dragon Ball';
+ const race=/goku|vegeta|broly|bardock|saiyan|trunks|gohan/i.test(name)?'Saiyan':/freezer|cooler|zarbon/i.test(name)?'Demonio del frío':/piccolo|nail|slug/i.test(name)?'Namekiano':/androide|android|cell/i.test(name)?'Androide':/boo|majin/i.test(name)?'Majin':'Por determinar';
+ const source='https://dragonball.fandom.com/es/wiki/'+encodeURIComponent(name.replace(/ /g,'_'));
+ const modal=document.createElement('div');modal.className='modal-backdrop codex-modal-backdrop';
+ modal.innerHTML=`<article class="codex-detail-modal"><button class="modal-close" aria-label="Cerrar">✕</button><div class="codex-detail-hero"><div class="codex-detail-portrait">${portraitHTML({name},true)}</div><div class="codex-detail-heading"><span class="eyebrow">${form?'ARCHIVO DE TRANSFORMACIONES':'ENCICLOPEDIA GALÁCTICA'}</span><h2>${safe(name)}</h2><p>${form?'Evolución de '+safe(base):'Registro de personaje del universo Dragon Ball'}</p><div class="codex-detail-rating ${tier.toLowerCase()}"><b>${rating}</b><span>MEDIA · ${tier}</span></div></div></div><div class="codex-detail-facts"><div><small>PERSONAJE BASE</small><b>${safe(base)}</b></div><div><small>FORMA</small><b>${form?'N.º '+form.form:'Original / personaje'}</b></div><div><small>RAZA</small><b>${race}</b></div><div><small>UNIVERSO / ARCHIVO</small><b>${safe(universe)}</b></div></div><section class="codex-detail-section"><h3>Transformaciones relacionadas</h3><div class="codex-form-list">${related.length?related.map(f=>`<button type="button" data-codex-form="${safe(f.name)}" class="${normalizeCharacterName(f.name)===normalizeCharacterName(name)?'selected':''}">${safe(f.name)}</button>`).join(''):'<span class="codex-no-forms">No hay evoluciones registradas para este personaje.</span>'}</div></section><div class="codex-detail-footer"><a href="${source}" target="_blank" rel="noopener noreferrer">CONSULTAR DRAGON BALL WIKI ↗</a><button type="button" class="btn secondary" data-codex-close>CERRAR FICHA</button></div><small class="codex-disclaimer">Las medias son valores de equilibrio del juego. La raza se indica como orientación cuando no existe un registro específico.</small></article>`;
+ document.body.append(modal);const close=()=>modal.remove();modal.querySelector('.modal-close').onclick=close;modal.querySelector('[data-codex-close]').onclick=close;modal.querySelectorAll('[data-codex-form]').forEach(b=>b.onclick=()=>{close();showCodexCharacter(b.dataset.codexForm);});modal.onclick=e=>{if(e.target===modal)close();};
+}
 function showPlayer(id){const p=active.roster.find(x=>x.id===id);if(!p)return;const modal=document.createElement('div');modal.className='modal-backdrop';modal.innerHTML=`<div class="player-modal"><button class="modal-close">✕</button><div class="player-modal-art" style="--player-hue:${(p.rating*4)%360}">${portraitHTML(p,true)}<div><small>${p.position} · ${p.race}</small><h2>${safe(p.name)}</h2><strong class="modal-ovr ${p.tier?.toLowerCase()||'bronze'}">${p.rating}<small>${p.tier||'BRONCE'}</small></strong></div></div><div class="player-modal-body"><div class="player-meta"><span>EDAD<b>${p.age}</b></span><span>POTENCIAL<b>${p.potential}</b></span><span>VALOR<b>${money(p.value)}</b></span><span>CONTRATO<b>${p.contract} años</b></span></div><h3>Atributos futbolísticos</h3>${[['Ritmo',p.pace],['Tiro',p.shooting],['Pase',p.passing],['Regate',p.dribbling],['Defensa',p.defending],['Físico',p.physical],['Resistencia',p.stamina],['Control de Ki',p.ki]].map(([n,val])=>`<div class="attribute"><span>${n}</span><div><i style="width:${val}%"></i></div><b>${val}</b></div>`).join('')}<h3>Transformaciones</h3><div class="tag-list">${(Array.isArray(p.transformations)?p.transformations:[]).map(t=>`<span>${safe(t)}</span>`).join('')}</div><h3>Gestión de plantilla</h3><div class="player-actions"><button class="btn secondary" id="toggle-starter">${(active.starterIds||active.roster.slice(0,11).map(x=>x.id)).includes(p.id)?'Mandar al banquillo':'Añadir al 11 titular'}</button><button class="btn ghost" id="close-player">CERRAR</button></div></div></div>`;document.body.append(modal);modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.querySelector('#close-player').onclick=()=>modal.remove();modal.querySelector('#toggle-starter').onclick=()=>{const roster=active.roster||[];if(!Array.isArray(active.starterIds))active.starterIds=roster.slice(0,11).map(x=>x.id);const ids=active.starterIds.slice();while(ids.length<11)ids.push(null);const isStarter=ids.includes(p.id);if(isStarter){ids[ids.indexOf(p.id)]=null;active.starterIds=ids;}else{const empty=ids.findIndex(id=>!id);if(empty>=0){ids[empty]=p.id;active.starterIds=ids;}else{const same=ids.map(id=>roster.find(x=>x.id===id)).filter(Boolean);const replace=same.find(x=>x.position===p.position)||same.slice().sort((a,b)=>(a.rating||0)-(b.rating||0))[0];active.starterIds=ids.map(id=>id===replace?.id?p.id:id);}}putCareer(active).then(()=>{modal.remove();renderView();toast(isStarter?'Jugador enviado al banquillo.':'¡Jugador incorporado al once!');});};modal.onclick=e=>{if(e.target===modal)modal.remove();};}
 function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 function downloadBackup(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);toast('Copia de seguridad exportada.');}
