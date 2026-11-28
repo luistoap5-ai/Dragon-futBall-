@@ -1130,3 +1130,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(51,111,166,.2),transpar
  .codex-card .codex-card-rating b{font-size:32px}
  .codex-card .codex-card-rating small{font-size:7px;letter-spacing:1.2px}
 }
+
+/* Códice de transformaciones: continuidad y saga legibles en cada retrato. */
+.codex-card-saga{display:block;min-height:22px;padding:0 10px 6px;font-size:8px;line-height:1.35;letter-spacing:.35px;color:#67d9e8!important;white-space:normal!important;text-align:left}
+.codex-form-list button{line-height:1.45}
