@@ -238,6 +238,8 @@ function migrateCareerRoster(career){
  const clubs=generateUniverseClubs(career.universeId),freshClub=clubs.find(c=>c.id===career.club?.id)||clubs.find(c=>c.name===career.club?.name);if(!freshClub)return false;
  const oldRoster=Array.isArray(career.roster)?career.roster:[],oldStarters=new Set((career.starterIds||oldRoster.slice(0,11).map(p=>p.id)).map(id=>oldRoster.find(p=>p.id===id)?.name).filter(Boolean).map(normalizeCharacterName)),oldByName=new Map(oldRoster.map(p=>[normalizeCharacterName(p.name),p]));
  const fresh=makeRoster(freshClub,career.manager?.name||'Entrenador');
+ const freshKeys=new Set(fresh.map(p=>normalizeCharacterName(p.name))),archived=oldRoster.filter(p=>!freshKeys.has(normalizeCharacterName(p.name))).map(p=>({...p,archivedAt:career.date,archiveReason:'Reestructuración de plantilla 1.8'}));
+ if(archived.length)career.formerPlayers=[...(career.formerPlayers||[]),...archived].slice(-120);
  career.roster=fresh.map(player=>{const old=oldByName.get(normalizeCharacterName(player.name));return old?{...player,...old,id:player.id,name:player.name,position:player.position,origin:'Personaje canon',isCanonCharacter:true}:player;});
  const chosen=career.roster.filter(p=>oldStarters.has(normalizeCharacterName(p.name))).slice(0,11),used=new Set(chosen.map(p=>p.id)),roles=['POR','LI','DFC','DFC','LD','MCD','MC','MCO','EI','DC','ED'];
  for(const role of roles){if(chosen.length>=11)break;const candidate=career.roster.filter(p=>!used.has(p.id)&&p.position===role).sort((a,b)=>b.rating-a.rating)[0];if(candidate){chosen.push(candidate);used.add(candidate.id);}}
