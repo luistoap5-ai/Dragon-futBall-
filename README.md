@@ -1,17 +1,24 @@
-# DRAGON BALL: GALACTIC CAREER v1.1
+# DRAGON BALL: GALACTIC CAREER v1.2
 
-Actualización centrada en interfaz de modo carrera, cartas por rareza y gestión del once.
+Actualización del centro de transferencias para acercarlo al mercado de EA SPORTS FC.
 
-## Cambios
-- Valoraciones OVR más coherentes con el nivel de poder relativo de los personajes canon.
-- Rarezas: ORO (80–99), PLATA (65–79), BRONCE (40–64). Son categorías del juego, no estadísticas oficiales de Dragon Ball.
-- Once titular persistente mediante IDs, selección de jugador y sustitución automática por posición (o por la media más baja si no hay coincidencia).
-- Permite dejar posiciones vacías cuando el club no tiene suficientes personajes; no inventa jugadores.
-- Interfaz renovada: navegación, paneles, cartas, pitch, mercado y calendario.
-- Caché del service worker actualizada a v1.1.
+## Cambios de esta versión
+- Nuevo mercado multiversal con panel lateral de filtros.
+- Búsqueda por nombre y filtros por universo, planeta conocido, posición, categoría ORO/PLATA/BRONCE, media mínima, potencial mínimo, precio máximo y edad máxima.
+- Ordenación por media, potencial, precio, edad y nombre.
+- Ficha de ojeador con retrato disponible, atributos, media, potencial, procedencia y oferta de traspaso.
+- La compra incorpora la ficha del jugador del mercado a la plantilla, conserva su procedencia y registra el movimiento en noticias y traspasos.
+- Los jugadores que ya están en tu plantilla aparecen como no disponibles para evitar duplicados.
+- Se ajustó la escala de precios para que las ofertas sean más coherentes con los presupuestos iniciales.
+- Caché del service worker actualizada a v1.2.
+
+## Límites de la base de datos
+El mercado usa los personajes que están registrados como jugadores en los clubes de `UNIVERSE_TEAMS`. La base actual contiene jugadores de los universos 2, 3, 4, 6, 7, 9, 10 y 11. Los universos 1, 5, 8 y 12 aparecen en el filtro, pero no tendrán resultados hasta que se incorporen futbolistas mortales canon a sus plantillas. No se asignan universos ni planetas inventados: cuando la procedencia planetaria no está registrada se muestra como no especificada.
+
+El sistema de negociación sigue siendo una compra directa al confirmar una oferta; todavía no simula contraofertas del club vendedor, salarios negociados ni preferencias del jugador.
 
 ## Instalación
 Sustituye el contenido de tu repositorio GitHub Pages por esta carpeta y recarga con Ctrl+F5.
 
 ## Imágenes
-La carga de retratos sigue consultando Dragon Ball Wiki Hispano y Dragon Ball API en tiempo de ejecución. La disponibilidad depende de CORS y de que los proveedores mantengan sus endpoints; esta versión no incluye un paquete local completo de retratos, por lo que no se puede afirmar que todas las imágenes pendientes estén resueltas.
+Los retratos siguen consultando Dragon Ball Wiki Hispano y Dragon Ball API en tiempo de ejecución. La disponibilidad depende de CORS y de que los proveedores mantengan sus endpoints; esta versión no incluye un paquete local completo de retratos, por lo que no se puede afirmar que todas las imágenes pendientes estén resueltas.
