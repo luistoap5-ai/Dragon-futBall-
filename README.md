@@ -25,12 +25,21 @@ Sube **el contenido de esta carpeta** a la rama y carpeta configuradas en GitHub
 - Para cambiar de dispositivo, exporta en el anterior e importa en el nuevo.
 - Borrar los datos del navegador puede eliminar las partidas locales: conserva copias externas.
 
-## Alcance de esta primera versión
+## Alcance del prototipo
 
-Incluye flujo de creación de carrera, 12 universos, generación de 60 clubes por universo (720 en total), plantillas de 25 futbolistas generadas bajo demanda, gestión básica de plantilla, tácticas, mercado de demostración, cantera de demostración, avance diario, noticias, finanzas, estadio, calendario, partido 2D de demostración y exportación/importación.
+Incluye flujo de creación de carrera, 12 universos, generación de 60 clubes por planeta (20 por división), plantillas de 25 futbolistas generadas bajo demanda, gestión básica de plantilla, tácticas, mercado de demostración, cantera de demostración, avance diario, noticias, finanzas, estadio, calendario, partido 2D de demostración y exportación/importación.
 
-Todavía no equivale al alcance final completo acordado: la simulación integral de 720 clubes durante temporadas, ascensos/descensos efectivos, competiciones multiversales completas, negociaciones con IA, editor visual avanzado de personajes/planetas, mapa 3D orbital real y motor táctico profundo necesitan siguientes fases de desarrollo y pruebas. Las presentaciones visuales de personajes son representaciones tipográficas originales; no se incluyen ilustraciones oficiales de Dragon Ball.
+Todavía no equivale al alcance final completo acordado: la simulación integral de todos los 1.080 clubes durante temporadas, ascensos/descensos efectivos, competiciones multiversales completas, negociaciones con IA, editor visual avanzado de personajes/planetas, mapa 3D orbital real y motor táctico profundo necesitan siguientes fases de desarrollo y pruebas. Los retratos de los personajes se cargan desde la API pública Dragon Ball API cuando están disponibles; el resto usa un retrato gráfico de respaldo.
 
 ## Tecnologías
 
 HTML, CSS, JavaScript ES modules, IndexedDB, Canvas 2D y Service Worker para PWA.
+
+
+## Mejoras de plantilla y clubes (v0.2)
+- Cada planeta incluido en la base de datos tiene 20 clubes en cada una de sus 3 divisiones (60 por planeta).
+- Los calendarios de liga se generan con rivales del mismo planeta y división.
+- La selección de universo cambia automáticamente al primer planeta de ese universo, evitando planetas incompatibles.
+- La plantilla muestra once titular sobre un campo táctico, suplentes y los 25 jugadores.
+- Se ha ampliado el catálogo interno a más de 200 personajes y personajes secundarios de Dragon Ball.
+- Los retratos disponibles se cargan desde la API pública Dragon Ball API (58 personajes según su documentación); si no hay imagen o no hay conexión, aparece un retrato gráfico de respaldo. Se necesita conexión a internet para descargar las imágenes.
