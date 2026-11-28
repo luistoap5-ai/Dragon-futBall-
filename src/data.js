@@ -729,7 +729,7 @@ const BALANCED_OVR={
  'cell primera forma':76,'cell segunda forma':80,'cell perfecto':87,'cell super perfecto':90,'cell max':93,
  'trunks super saiyan':86,'trunks ultra super saiyan':88,'trunks super saiyan 2':90,'trunks rage':94,'trunks super saiyan 4':92,
  'gohan super saiyan':91,'gohan super saiyan 2':94,'gohan definitivo':96,'gohan beast':98,
- 'piccolo potencial desatado':90,'orange piccolo':94,
+ 'piccolo potencial desatado':90,'orange piccolo':98,
  'boo super':89,'boo gotenks absorbido':94,'boo gohan absorbido':96,'boo kid':88,
  'goten super saiyan':79,'gotenks':92,'gotenks super saiyan 3':95,
  'kale super saiyan':88,'kale berserker':95,'kale controlada':93,
