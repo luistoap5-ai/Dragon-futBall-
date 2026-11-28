@@ -1,5 +1,5 @@
-const CACHE='galactic-career-v230';
-const FILES=['./','./index.html','./styles.css?v=2.3.0','./manifest.webmanifest','./src/main.js?v=2.3.0','./src/db.js','./src/data.js?v=2.3.0','./assets/icon.svg'];
+const CACHE='galactic-career-v240';
+const FILES=['./','./index.html','./styles.css?v=2.4.0','./manifest.webmanifest','./src/main.js?v=2.4.0','./src/db.js','./src/data.js?v=2.4.0','./assets/icon.svg'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES);await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('galactic-career-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
 self.addEventListener('fetch',event=>{

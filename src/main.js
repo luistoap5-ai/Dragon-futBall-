@@ -1,8 +1,8 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.2.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.4.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview';
-const ART_CACHE_KEY='galactic-career-art-v23';
+const ART_CACHE_KEY='galactic-career-art-v24';
 const LORE_CACHE_KEY='galactic-career-lore-v1';
 try{characterLore=JSON.parse(localStorage.getItem(LORE_CACHE_KEY)||'{}')||{};}catch{}
 try{characterArt=JSON.parse(localStorage.getItem(ART_CACHE_KEY)||'{}')||{};}catch{}
@@ -15,6 +15,81 @@ function toast(msg){const el=document.createElement('div');el.className='toast';
 function save(){if(!active)return;active.updatedAt=new Date().toISOString();putCareer(active).then(()=>{if(active)renderGame();}).catch(()=>toast('No se pudo guardar la carrera.'));}
 function normalizeCharacterName(value){
  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^(android|androide)\s*/,'').replace(/[^a-z0-9]/g,'');
+}
+function cacheCharacterArt(name,url){
+ if(!name||!url)return false;
+ const src=String(url).startsWith('//')?'https:'+String(url):String(url);
+ if(!/^https:\/\//i.test(src))return false;
+ const key=normalizeCharacterName(name);
+ if(!key)return false;
+ characterArt[key]=src;
+ const alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];
+ if(alias)characterArt[normalizeCharacterName(alias)]=src;
+ try{localStorage.setItem('galactic-career-art-v24',JSON.stringify(characterArt));}catch{}
+ document.querySelectorAll('[data-codex-player]').forEach(card=>{
+  if(normalizeCharacterName(card.dataset.codexPlayer)===key){
+   const portrait=card.querySelector('.portrait');
+   if(portrait)portrait.outerHTML=portraitHTML({name},true);
+  }
+ });
+ return true;
+}
+function characterArtUrl(name){
+ const alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];
+ return characterArt[normalizeCharacterName(name)]||(alias&&characterArt[normalizeCharacterName(alias)])||characterArt[String(name||'').toLowerCase()]||'';
+}
+async function resolveCharacterPortrait(name){
+ if(characterArtUrl(name))return characterArtUrl(name);
+ const form=CHARACTER_FORMS.find(item=>normalizeCharacterName(item.name)===normalizeCharacterName(name));
+ const base=form?.base||name;
+ const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
+ const key=normalizeCharacterName(name);
+ for(const lang of ['es','en']){
+  try{
+   const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent('"'+name+'"')+'&gsrnamespace=0&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=900';
+   const response=await fetch(url,{headers:{Accept:'application/json'}});
+   if(!response.ok)continue;
+   const pages=Object.values((await response.json())?.query?.pages||{});
+   const candidates=pages.map(page=>({page,title:normalizeCharacterName(page.title)}))
+    .filter(item=>item.page?.thumbnail?.source)
+    .map(item=>({...item,score:item.title===key?1000:item.title.startsWith(key+'dragonball')?900:item.title.startsWith(key)?800:item.title.includes(key)&&key.length>=7?600:0}))
+    .filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
+   const image=candidates[0]?.page?.thumbnail?.source;
+   if(image){cacheCharacterArt(name,image);return image;}
+  }catch{}
+ }
+ return '';
+}
+async function resolveCharacterWikiDescription(name,modal){
+ const form=CHARACTER_FORMS.find(item=>normalizeCharacterName(item.name)===normalizeCharacterName(name));
+ const base=form?.base||name;
+ const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
+ const terms=form?[name,base]:[name];
+ for(const lang of ['es','en']){
+  for(const term of terms){
+   try{
+    const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent('"'+term+'"')+'&gsrnamespace=0&gsrlimit=8&prop=pageimages|extracts&piprop=thumbnail&pithumbsize=900&exintro=1&explaintext=1&exchars=1400';
+    const response=await fetch(url,{headers:{Accept:'application/json'}});
+    if(!response.ok)continue;
+    const pages=Object.values((await response.json())?.query?.pages||{});
+    const key=normalizeCharacterName(term);
+    const candidates=pages.map(page=>({page,title:normalizeCharacterName(page.title)}))
+     .map(item=>({...item,score:item.title===key?1000:item.title==='son'+key?950:item.title.startsWith(key+'dragonball')?900:item.title.startsWith(key)?800:item.title.includes(key)&&key.length>=7?600:0}))
+     .filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
+    const page=candidates[0]?.page;
+    if(!page)continue;
+    if(page.thumbnail?.source&&!characterArtUrl(name))cacheCharacterArt(name,page.thumbnail.source);
+    if(page.extract){
+     const description=form&&term===base?'Transformación de '+base+'. '+page.extract:page.extract;
+     characterLore[normalizeCharacterName(name)]={...(characterLore[normalizeCharacterName(name)]||{}),description};
+     try{localStorage.setItem(LORE_CACHE_KEY,JSON.stringify(characterLore));}catch{}
+     if(modal?.isConnected)modal.querySelector('[data-dossier-description]').textContent=description;
+     return description;
+    }
+   }catch{}
+  }
+ }
+ return '';
 }
 const CHARACTER_ALIASES={
  'goku':'Son Goku','son goku':'Son Goku','daima goku':'Son Goku','goku (gt)':'Son Goku',
@@ -320,7 +395,7 @@ function loadCharacterArt(){
  })();
 }
 function portraitHTML(p,large=false){
- const alias=CHARACTER_ALIASES[String(p.name||'').toLowerCase()];const src=characterArt[normalizeCharacterName(p.name)]||(alias&&characterArt[normalizeCharacterName(alias)])||characterArt[String(p.name||'').toLowerCase()];
+ const src=characterArtUrl(p.name);
  const initials=String(p.name||'?').split(' ').map(x=>x[0]).join('').slice(0,2);
  return `<div class="portrait ${large?'large':''} ${src?'wiki-portrait':'portrait-pending'}">${src?`<img src="${safe(src)}" alt="Retrato de ${safe(p.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.parentElement.classList.add('portrait-pending');this.parentElement.classList.remove('wiki-portrait');this.innerHTML='<span>${safe(initials)}</span><small>RETRATO NO DISPONIBLE</small>'">`:`<span>${safe(initials)}</span><small>IMAGEN PENDIENTE</small>`}</div>`;
 }
@@ -767,21 +842,59 @@ function showCodexCharacter(name){
  const close=()=>modal.remove();modal.querySelector('.modal-close').onclick=close;modal.querySelector('[data-codex-close]').onclick=close;
  modal.querySelectorAll('[data-codex-form]').forEach(button=>button.onclick=()=>{close();showCodexCharacter(button.dataset.codexForm);});
  modal.onclick=event=>{if(event.target===modal)close();};
- // Resolve the exact API record on demand as a fallback, so the dossier never stays empty.
- if(!lore.description){
-  const lookupName= form ? base : name;
-  const searchName=encodeURIComponent(lookupName);
-  fetch('https://dragonball-api.com/api/characters?name='+searchName,{headers:{Accept:'application/json'}}).then(response=>response.ok?response.json():null).then(payload=>{
-   if(!modal.isConnected)return;
-   const entries=Array.isArray(payload)?payload:(payload?.items||[]);
-   const match=entries.find(item=>normalizeCharacterName(item.name)===normalizeCharacterName(lookupName))||entries[0];
-   if(match?.description){modal.querySelector('[data-dossier-description]').textContent=form?'Forma de '+base+'. '+match.description:match.description;characterLore[normalizeCharacterName(lookupName)]={description:match.description,race:match.race||race,gender:match.gender||'',affiliation:match.affiliation||'',ki:match.ki||'',maxKi:match.maxKi||'',planet:match.originPlanet?.name||''};try{localStorage.setItem(LORE_CACHE_KEY,JSON.stringify(characterLore));}catch{}}
-   if(match?.image&&!characterArt[normalizeCharacterName(lookupName)]){storeArt(lookupName,match.image);if(!form)modal.querySelector('[data-dossier-portrait]').innerHTML=portraitHTML({name},true);persist();}
-   if(match?.race)modal.querySelector('[data-dossier-race]').textContent=match.race;
-   if(match?.affiliation)modal.querySelector('[data-dossier-affiliation]').textContent=match.affiliation;
-   if(match?.originPlanet?.name)modal.querySelector('[data-dossier-planet]').textContent=match.originPlanet.name;
-   if(match?.ki)modal.querySelector('[data-dossier-ki]').textContent=match.ki;
-  }).catch(()=>{});
+ // Recupera la ficha completa por ID: incluye retrato y transformaciones exactas.
+ const lookupName=form?base:name;
+ const needsDescription=!lore.description;
+ const needsPortrait=!characterArtUrl(name);
+ if(needsDescription||needsPortrait){
+  const api='https://dragonball-api.com/api/';
+  const compact=value=>normalizeCharacterName(value)
+   .replace(/^son/,'').replace(/freezer/g,'frieza').replace(/vegito/g,'vegetto')
+   .replace(/supersaiyan1/g,'ssj').replace(/supersaiyan2/g,'ssj2').replace(/supersaiyan3/g,'ssj3').replace(/supersaiyan4/g,'ssj4')
+   .replace(/supersaiyangod/g,'ssjgod').replace(/supersaiyanblue/g,'ssjb').replace(/ultrainstinto/g,'ultrainstinct');
+  const paintPortrait=()=>{
+   const image=characterArtUrl(name);
+   if(image&&modal.isConnected)modal.querySelector('[data-dossier-portrait]').innerHTML=portraitHTML({name},true);
+  };
+  fetch(api+'characters?name='+encodeURIComponent(lookupName),{headers:{Accept:'application/json'}})
+   .then(response=>response.ok?response.json():null)
+   .then(async payload=>{
+    if(!modal.isConnected||!payload)return;
+    const entries=Array.isArray(payload)?payload:(payload?.items||[]);
+    let record=entries.find(item=>normalizeCharacterName(item.name)===normalizeCharacterName(lookupName))||entries[0];
+    if(record?.id){
+     try{const detailResponse=await fetch(api+'characters/'+record.id,{headers:{Accept:'application/json'}});if(detailResponse.ok)record=await detailResponse.json();}catch{}
+    }
+    if(!modal.isConnected||!record)return;
+    if(record.image)cacheCharacterArt(base,record.image);
+    const transformations=Array.isArray(record.transformations)?record.transformations:[];
+    if(form){
+     const wanted=compact(name);
+     const exact=transformations.find(item=>compact(item.name)===wanted);
+     const candidate=exact||transformations.find(item=>{
+      const actual=compact(item.name);
+      return actual&&wanted&&(actual.includes(wanted)||wanted.includes(actual))&&Math.min(actual.length,wanted.length)>=6;
+     });
+     if(candidate?.image)cacheCharacterArt(name,candidate.image);
+    }else if(record.image)cacheCharacterArt(name,record.image);
+    if(record.description){
+     const textDescription=form?'Transformación de '+base+'. '+record.description:record.description;
+     modal.querySelector('[data-dossier-description]').textContent=textDescription;
+     characterLore[normalizeCharacterName(base)]={description:record.description,race:record.race||race,gender:record.gender||'',affiliation:record.affiliation||'',ki:record.ki||'',maxKi:record.maxKi||'',planet:record.originPlanet?.name||''};
+     try{localStorage.setItem(LORE_CACHE_KEY,JSON.stringify(characterLore));}catch{}
+    }
+    if(record.race)modal.querySelector('[data-dossier-race]').textContent=record.race;
+    if(record.affiliation)modal.querySelector('[data-dossier-affiliation]').textContent=record.affiliation;
+    if(record.originPlanet?.name)modal.querySelector('[data-dossier-planet]').textContent=record.originPlanet.name;
+    if(record.ki)modal.querySelector('[data-dossier-ki]').textContent=record.ki;
+    paintPortrait();
+    if(!characterArtUrl(name))resolveCharacterPortrait(name).then(paintPortrait);
+   }).catch(error=>console.warn('No se pudo recuperar la ficha de '+name,error));
+  // Los personajes fuera del catálogo comunitario también buscan un retrato exacto en la Wiki.
+  if(needsPortrait)resolveCharacterPortrait(name).then(()=>{
+   if(modal.isConnected){const image=characterArtUrl(name);if(image)modal.querySelector('[data-dossier-portrait]').innerHTML=portraitHTML({name},true);}
+  });
+  if(!lore.description)resolveCharacterWikiDescription(name,modal);
  }
 }
 function showPlayer(id){const p=active.roster.find(x=>x.id===id);if(!p)return;const modal=document.createElement('div');modal.className='modal-backdrop';modal.innerHTML=`<div class="player-modal"><button class="modal-close">✕</button><div class="player-modal-art" style="--player-hue:${(p.rating*4)%360}">${portraitHTML(p,true)}<div><small>${p.position} · ${p.race}</small><h2>${safe(p.name)}</h2><strong class="modal-ovr ${p.tier?.toLowerCase()||'bronze'}">${p.rating}<small>${p.tier||'BRONCE'}</small></strong></div></div><div class="player-modal-body"><div class="player-meta"><span>EDAD<b>${p.age}</b></span><span>POTENCIAL<b>${p.potential}</b></span><span>VALOR<b>${money(p.value)}</b></span><span>CONTRATO<b>${p.contract} años</b></span></div><h3>Atributos futbolísticos</h3>${[['Ritmo',p.pace],['Tiro',p.shooting],['Pase',p.passing],['Regate',p.dribbling],['Defensa',p.defending],['Físico',p.physical],['Resistencia',p.stamina],['Control de Ki',p.ki]].map(([n,val])=>`<div class="attribute"><span>${n}</span><div><i style="width:${val}%"></i></div><b>${val}</b></div>`).join('')}<h3>Transformaciones</h3><div class="tag-list">${(Array.isArray(p.transformations)?p.transformations:[]).map(t=>`<span>${safe(t)}</span>`).join('')}</div><h3>Gestión de plantilla</h3><div class="player-actions"><button class="btn secondary" id="toggle-starter">${(active.starterIds||active.roster.slice(0,11).map(x=>x.id)).includes(p.id)?'Mandar al banquillo':'Añadir al 11 titular'}</button><button class="btn ghost" id="close-player">CERRAR</button></div></div></div>`;document.body.append(modal);modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.querySelector('#close-player').onclick=()=>modal.remove();modal.querySelector('#toggle-starter').onclick=()=>{const roster=active.roster||[];if(!Array.isArray(active.starterIds))active.starterIds=roster.slice(0,11).map(x=>x.id);const ids=active.starterIds.slice();while(ids.length<11)ids.push(null);const isStarter=ids.includes(p.id);if(isStarter){ids[ids.indexOf(p.id)]=null;active.starterIds=ids;}else{const empty=ids.findIndex(id=>!id);if(empty>=0){ids[empty]=p.id;active.starterIds=ids;}else{const same=ids.map(id=>roster.find(x=>x.id===id)).filter(Boolean);const replace=same.find(x=>x.position===p.position)||same.slice().sort((a,b)=>(a.rating||0)-(b.rating||0))[0];active.starterIds=ids.map(id=>id===replace?.id?p.id:id);}}putCareer(active).then(()=>{modal.remove();renderView();toast(isStarter?'Jugador enviado al banquillo.':'¡Jugador incorporado al once!');});};modal.onclick=e=>{if(e.target===modal)modal.remove();};}
