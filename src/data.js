@@ -624,7 +624,7 @@ const NON_PLAYER_ENTRIES=new Set([
  'heeters','parabrothers','parabrothers','autómatasdelagalaxia',
  'escuelatortuga','escuelagrulla','patrullagalactica','ejercitodebabidi'
 ]);
-const ROSTER_PROFILE=[['POR',2],['DFC',3],['LI',1],['LD',1],['MCD',2],['MC',2],['MCO',2],['EI',1],['ED',1],['DC',3]];
+const ROSTER_PROFILE=[['POR',1],['DFC',3],['LI',1],['LD',1],['MCD',2],['MC',2],['MCO',2],['EI',2],['ED',2],['DC',2]];
 function isPlayableCharacter(name){const key=rosterKey(name);return !!key&&!DIVINE_PLAYER_EXCLUSIONS.has(key)&&!NON_PLAYER_ENTRIES.has(key);}
 function buildUniverseLeagueTeams(universeId){
  const base=(UNIVERSE_TEAMS[universeId]||[]).map(t=>({...t,players:[...(t.players||[])]}));
@@ -640,8 +640,8 @@ function buildUniverseLeagueTeams(universeId){
   let guard=0;
   while(players.length<18&&guard++<pool.length*2){
    const role=ROSTER_PROFILE.slice().sort((a,b)=>(roleCounts[a[0]]/a[1])-(roleCounts[b[0]]/b[1]))[0][0];
-   let name=pool.find(n=>!used.has(rosterKey(n))&&!reservedOriginal.has(rosterKey(n))&&playerRole(n)===role);
-   if(!name)name=pool.find(n=>!used.has(rosterKey(n))&&!reservedOriginal.has(rosterKey(n)));
+   let name=pool.find(n=>!used.has(rosterKey(n))&&(!reservedOriginal.has(rosterKey(n))||role==='POR')&&playerRole(n)===role);
+   if(!name)name=pool.find(n=>!used.has(rosterKey(n))&&(!reservedOriginal.has(rosterKey(n))||playerRole(n)==='POR'));
    if(!name)break;add(name);
   }
   teams.push({id:universeId+'-canon-'+(i+1),name:original?.name||LEAGUE_TEAM_NAMES[universeId][i],division,planet:original?.planet||('Universo '+(universeIndex+1)),players,reputation:Math.max(52,91-i*3+(universeIndex%3)),budget:division===1?30000000:12000000,fans:division===1?65000:28000,stadium:'Estadio '+(original?.planet||('Universo '+(universeIndex+1))),capacity:division===1?52000:26000,philosophy:['Posesión','Contraataque','Presión alta','Juego directo','Ataque por bandas','Control del Ki'][i%6],canon:false,rosterCanon:true});
@@ -665,7 +665,7 @@ const POSITION_GROUPS={
  DC:['Goku','Vegeta','Bardock','Raditz','Broly','Freezer','Frieza','Cell','Majin Buu','Super Buu','Kid Buu','Janemba','Omega Shenron','Syn Shenron','Baby','Goku Black','Gogeta','Vegito','Gotenks','Turles','Cooler','Gas','Moro','Tapion','Baby Vegeta','Garlic Jr.','King Piccolo Jr.','Android 21','Seven-Three','Elec','Hearts','Cumber','Shallot','Giblet','Great Saiyaman','General Rilldo','Luud','Hatchiyack','Cell-X','Bio-Broly','Gokua','Chilled','King Vegeta','Kefla','Majuub','Ryu Shenron','Nuova Shenron','Eis Shenron','Naturon Shenron','Oceanus Shenron','Rage Shenron','Haze Shenron','Shenron','Porunga','Dolltaki','Wheelo','Dr. Myuu','Baby Janemba','Fused Zamasu','Zamas Pothala','Moro','Granolah','Gas','Gomah','Arinsu']
 };
 const CHARACTER_POSITION_MAP=Object.fromEntries(Object.entries(POSITION_GROUPS).flatMap(([role,names])=>names.map(name=>[rosterKey(name),role])));
-const POSITION_BALANCE_BUCKET=['POR','POR','DFC','DFC','DFC','LI','LD','MCD','MCD','MC','MC','MCO','MCO','EI','ED','DC','DC','DC'];
+const POSITION_BALANCE_BUCKET=['DFC','DFC','DFC','LI','LD','MCD','MCD','MC','MC','MCO','MCO','EI','EI','ED','ED','DC','DC'];
 function playerRole(name){
  const key=rosterKey(name),fixed=CHARACTER_POSITION_MAP[key];if(fixed)return fixed;
  let hash=2166136261;for(const char of key)hash=Math.imul(hash^char.charCodeAt(0),16777619)>>>0;
