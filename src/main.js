@@ -73,7 +73,7 @@ function loadCharacterArt(){
  };
  const resolveCategoryImage=async(lang,name,categories)=>{
   try{
-   const keys=variants(name),category=categories.find(title=>{const label=String(title).replace(/^(Categoría|Category):/i,'').replace(/^(Imágenes de|Images of|Imágenes por|Images by)\s*/i,'');const normalized=normalizeCharacterName(label);return keys.some(k=>k===normalized||normalized===k+'dbz'||normalized===k+'dragonball'||normalized.startsWith(k+''));});
+   const keys=variants(name),categoryLabel=title=>normalizeCharacterName(String(title).replace(/^(Categoría|Category):/i,'').replace(/^(Imágenes de|Images of|Imágenes por|Images by)\s*/i,'')),exact=categories.find(title=>{const normalized=categoryLabel(title);return keys.some(k=>k===normalized||normalized===k+'dbz'||normalized===k+'dragonball');}),prefix=categories.find(title=>{const normalized=categoryLabel(title);return keys.some(k=>k.length>=6&&normalized.startsWith(k));}),category=exact||prefix;
    if(!category)return;
    const url=endpoint(lang)+'?action=query&format=json&origin=*&generator=categorymembers&gcmtitle='+encodeURIComponent(category)+'&gcmtype=file&gcmlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=800';
    const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)return;
