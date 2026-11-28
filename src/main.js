@@ -324,7 +324,7 @@ if(tab==='squad'){
  const formation=coords[active.formation]||coords['4-3-3'];const formationRoles={'4-3-3':['POR','LI','DFC','DFC','LD','MCD','MC','MCO','EI','DC','ED'],'4-2-3-1':['POR','LI','DFC','DFC','LD','MCD','MC','EI','MCO','ED','DC'],'4-4-2':['POR','LI','DFC','DFC','LD','EI','MC','MC','ED','DC','DC'],'3-5-2':['POR','DFC','DFC','DFC','LI','MCD','MC','MCO','LD','DC','DC'],'5-3-2':['POR','LI','DFC','DFC','DFC','LD','MCD','MC','MCO','DC','DC']}[active.formation]||['POR','LI','DFC','DFC','LD','MCD','MC','MCO','EI','DC','ED'];if(!Array.isArray(active.starterIds))active.starterIds=roster.slice(0,11).map(p=>p.id);const starters=active.starterIds.map(id=>roster.find(p=>p.id===id)).filter(Boolean),bench=roster.filter(p=>!active.starterIds.includes(p.id));
  v.innerHTML=`<div class="view-heading"><div><div class="eyebrow">PRIMER EQUIPO · ${safe(active.club.name)}</div><h1>Plantilla</h1><p>Tu once titular sobre el césped y el resto de la plantilla al estilo de un modo carrera.</p></div><div class="heading-stat"><b>${roster.length}</b><small>JUGADORES</small></div></div>
  <div class="squad-summary"><span>MEDIA <b>${Math.round(roster.reduce((a,p)=>a+p.rating,0)/roster.length)}</b></span><span>EDAD MEDIA <b>${(roster.reduce((a,p)=>a+p.age,0)/roster.length).toFixed(1)}</b></span><span>VALOR TOTAL <b>${money(roster.reduce((a,p)=>a+p.value,0))}</b></span></div>
- <div class="squad-layout"><section class="squad-pitch-panel"><div class="pitch-heading"><div><small>ALINEACIÓN TITULAR · MODO CARRERA</small><h3>${safe(active.formation||'4-3-3')}</h3></div><span>${starters.length}/11 TITULARES · ${roster.length} EN PLANTILLA</span></div><div class="fifa-pitch"><div class="pitch-line halfway"></div><div class="pitch-circle"></div><div class="pitch-box top"></div><div class="pitch-box bottom"></div><div class="pitch-goal top"></div><div class="pitch-goal bottom"></div>${formation.map((xy,i)=>{const p=starters[i];return p?`<button class="pitch-player ${p.tier?.toLowerCase()||''}" data-player="${p.id}" style="left:${xy[0]}%;top:${xy[1]}%">${portraitHTML(p)}<b>${safe(p.name)}</b><small>${formationRoles[i]} · ${p.rating}</small></button>`:`<button class="pitch-player empty-slot" style="left:${xy[0]}%;top:${xy[1]}%" disabled><span>＋</span><b>POSICIÓN ${i+1}</b><small>Sin jugador</small></button>`}).join('')}</div><div class="pitch-legend"><span>${starters.length}/11 posiciones ocupadas</span><span>Pulsa una carta para ver su ficha y gestionar el once</span></div></section>
+ <div class="squad-layout"><section class="squad-pitch-panel"><div class="pitch-heading"><div><small>ALINEACIÓN TITULAR · MODO CARRERA</small><h3>${safe(active.formation||'4-3-3')}</h3></div><span>${starters.length}/11 TITULARES · ${roster.length} EN PLANTILLA</span></div><div class="fifa-pitch"><div class="pitch-line halfway"></div><div class="pitch-circle"></div><div class="pitch-box top"></div><div class="pitch-box bottom"></div><div class="pitch-goal top"></div><div class="pitch-goal bottom"></div>${formation.map((xy,i)=>{const p=starters[i];return p?`<button type="button" class="pitch-player ${p.tier?.toLowerCase()||''}" data-player="${p.id}" data-slot="${i}" data-role="${formationRoles[i]}" aria-label="Mover ${safe(p.name)} desde ${formationRoles[i]}" style="left:${xy[0]}%;top:${xy[1]}%">${portraitHTML(p)}<b>${safe(p.name)}</b><small>${formationRoles[i]} · ${p.rating}</small><span class="drag-hint">MOVER</span></button>`:`<button type="button" class="pitch-player empty-slot" data-slot="${i}" data-role="${formationRoles[i]}" aria-label="Añadir jugador: ${formationRoles[i]}" style="left:${xy[0]}%;top:${xy[1]}%"><span>＋</span><b>${formationRoles[i]}</b><small>Soltar jugador</small></button>`}).join('')}</div><div class="pitch-legend"><span>${starters.length}/11 posiciones ocupadas</span><span>Pulsa una carta para ver su ficha y gestionar el once</span></div></section>
  <section class="squad-side"><div class="squad-side-head"><div><small>RESERVAS Y SUPLENTES</small><h3>${bench.length} jugadores</h3></div><span>PLANTILLA ${roster.length}/18</span></div><div class="bench-list">${bench.map(p=>`<button class="bench-player" data-player="${p.id}">${portraitHTML(p)}<span><b>${safe(p.name)}</b><small>${p.position} · ${p.age} años</small></span><strong class="bench-ovr ${p.tier?.toLowerCase()||'bronze'}">${p.rating}<small>${p.tier||'BRONCE'}</small></strong><i>VER / TITULAR</i></button>`).join('')}</div></section></div>
  <div class="squad-all"><div class="squad-side-head"><div><small>INFORME DE PLANTILLA</small><h3>Todos los futbolistas</h3></div><span>${roster.length} JUGADORES</span></div><div class="player-grid">${roster.map((p,i)=>`<button class="player-card" data-player="${p.id}" style="--player-hue:${(i*41)%360}">${portraitHTML(p,true)}<div class="player-data"><small>${p.position} · ${p.age} AÑOS</small><b>${safe(p.name)}</b><div class="player-rating ${p.tier?.toLowerCase()||'bronze'}"><strong>${p.rating}</strong><span>MEDIA · ${p.tier||'BRONCE'}</span></div><div class="mini-bars"><i style="width:${p.pace}%"></i><i style="width:${p.shooting}%"></i><i style="width:${p.passing}%"></i></div></div></button>`).join('')}</div></div>`;
 }
@@ -367,7 +367,62 @@ if(tab==='stats')v.innerHTML=`<div class="view-heading"><div><div class="eyebrow
  }
 if(tab==='saves')v.innerHTML=`<div class="view-heading"><div><div class="eyebrow">CENTRO DE DATOS</div><h1>Gestión de partidas</h1><p>Tus carreras son tuyas. Exporta, importa y protege tu progreso.</p></div></div><div class="backup-grid"><div class="backup-card"><span>⇩</span><h3>Exportar esta carrera</h3><p>Descarga una copia de seguridad de la carrera actual.</p><button class="btn primary" id="export-one">EXPORTAR CARRERA</button></div><div class="backup-card"><span>⇧</span><h3>Exportar todas</h3><p>Guarda todas las carreras almacenadas en este dispositivo.</p><button class="btn secondary" id="export-all">EXPORTAR TODO</button></div><div class="backup-card"><span>◫</span><h3>Importar copia</h3><p>Recupera una copia .galacticbackup sin borrar tus carreras actuales.</p><button class="btn secondary" id="import-game">SELECCIONAR ARCHIVO</button></div></div><div class="note-card">El guardado automático utiliza IndexedDB en este navegador. Para cambiar de dispositivo, exporta la carrera e importa el archivo en el otro dispositivo. GitHub Pages no sincroniza partidas por sí solo.</div><div class="panel"><h3>Carreras almacenadas en este dispositivo</h3><div id="save-list">Cargando…</div></div>`;
 wireView();}
-function wireView(){const jump=document.querySelectorAll('[data-jump]');jump.forEach(b=>b.onclick=()=>{tab=b.dataset.jump;renderGame();});$('#advance-day')?.addEventListener('click',advanceDay);$('#advance-calendar')?.addEventListener('click',advanceDay);$('#calendar-prev')?.addEventListener('click',()=>{const [y,m]=calendarMonth.split('-').map(Number);calendarMonth=monthKey(new Date(y,m-2,1));renderView();});$('#calendar-next')?.addEventListener('click',()=>{const [y,m]=calendarMonth.split('-').map(Number);calendarMonth=monthKey(new Date(y,m,1));renderView();});$('#calendar-today')?.addEventListener('click',()=>{calendarMonth=active.date.slice(0,7);renderView();});document.querySelectorAll('[data-player]').forEach(b=>b.onclick=()=>showPlayer(b.dataset.player));document.querySelectorAll('[data-play]').forEach(b=>b.onclick=playMatch);document.querySelectorAll('[data-promote]').forEach(b=>b.onclick=()=>{const p=makePlayer(b.dataset.name,Date.now()%999999,active.roster.length);p.age=17;p.potential=90;active.roster.push(p);active.news.push({date:active.date,title:`${p.name} se incorpora a la cantera`,body:'Una nueva promesa comienza su camino en el primer equipo.',type:'academy'});save();toast('Joven incorporado a la plantilla.');});document.querySelectorAll('[data-formation]').forEach(b=>b.onclick=()=>{active.formation=b.dataset.formation;renderView();});$('#save-tactics')?.addEventListener('click',()=>{active.tactic=$('#tactic-select').value;active.defence=$('#defence-select').value;save();toast('Tácticas guardadas.');});wireMarket();$('#scout')?.addEventListener('click',scout);$('#upgrade-stadium')?.addEventListener('click',upgradeStadium);$('#export-one')?.addEventListener('click',()=>downloadBackup({format:'GALACTIC_CAREER_BACKUP',version:1,exportedAt:new Date().toISOString(),careers:[active]},`${slug(active.club.name)}.galacticbackup`));$('#export-all')?.addEventListener('click',async()=>{const data=await exportAll();downloadBackup(data,'galactic-career-backup.galacticbackup');});$('#import-game')?.addEventListener('click',()=>$('#import-file').click());if(tab==='saves')renderSaveList();}
+function wireView(){const jump=document.querySelectorAll('[data-jump]');jump.forEach(b=>b.onclick=()=>{tab=b.dataset.jump;renderGame();});$('#advance-day')?.addEventListener('click',advanceDay);$('#advance-calendar')?.addEventListener('click',advanceDay);$('#calendar-prev')?.addEventListener('click',()=>{const [y,m]=calendarMonth.split('-').map(Number);calendarMonth=monthKey(new Date(y,m-2,1));renderView();});$('#calendar-next')?.addEventListener('click',()=>{const [y,m]=calendarMonth.split('-').map(Number);calendarMonth=monthKey(new Date(y,m,1));renderView();});$('#calendar-today')?.addEventListener('click',()=>{calendarMonth=active.date.slice(0,7);renderView();});document.querySelectorAll('[data-player]').forEach(b=>b.onclick=()=>showPlayer(b.dataset.player));if(tab==='squad')wireSquadDrag();document.querySelectorAll('[data-play]').forEach(b=>b.onclick=playMatch);document.querySelectorAll('[data-promote]').forEach(b=>b.onclick=()=>{const p=makePlayer(b.dataset.name,Date.now()%999999,active.roster.length);p.age=17;p.potential=90;active.roster.push(p);active.news.push({date:active.date,title:`${p.name} se incorpora a la cantera`,body:'Una nueva promesa comienza su camino en el primer equipo.',type:'academy'});save();toast('Joven incorporado a la plantilla.');});document.querySelectorAll('[data-formation]').forEach(b=>b.onclick=()=>{active.formation=b.dataset.formation;renderView();});$('#save-tactics')?.addEventListener('click',()=>{active.tactic=$('#tactic-select').value;active.defence=$('#defence-select').value;save();toast('Tácticas guardadas.');});wireMarket();$('#scout')?.addEventListener('click',scout);$('#upgrade-stadium')?.addEventListener('click',upgradeStadium);$('#export-one')?.addEventListener('click',()=>downloadBackup({format:'GALACTIC_CAREER_BACKUP',version:1,exportedAt:new Date().toISOString(),careers:[active]},`${slug(active.club.name)}.galacticbackup`));$('#export-all')?.addEventListener('click',async()=>{const data=await exportAll();downloadBackup(data,'galactic-career-backup.galacticbackup');});$('#import-game')?.addEventListener('click',()=>$('#import-file').click());if(tab==='saves')renderSaveList();}
+function wireSquadDrag(){
+ const view=$('#view');if(!view)return;
+ const roleGroups={POR:['POR'],DFC:['DFC'],LI:['LI'],LD:['LD'],MCD:['MCD','MC'],MC:['MC','MCD','MCO'],MCO:['MCO','MC','EI','ED'],EI:['EI','ED','MCO'],ED:['ED','EI','MCO'],DC:['DC','EI','ED']};
+ let drag=null,ghost=null,over=null,dragJustEnded=false;
+ const canPlay=(player,role)=>!!player&&((roleGroups[role]||[role]).includes(player.position));
+ const clearTarget=()=>{if(over)over.classList.remove('drag-over');over=null;};
+ const finish=async target=>{
+  if(!drag||!target)return;
+  const slot=Number(target.dataset.slot),ids=Array.isArray(active.starterIds)?active.starterIds.slice():active.roster.slice(0,11).map(p=>p.id);
+  const player=active.roster.find(p=>p.id===drag.id);if(!player)return;
+  const sourceSlot=ids.indexOf(drag.id),role=target.dataset.role;
+  if(!canPlay(player,role)){toast(player.name+' no ocupa la posición '+role+'.');return;}
+  if(sourceSlot===slot)return;
+  if(sourceSlot>=0){
+   const displaced=active.roster.find(p=>p.id===ids[slot]);
+   const sourceRole=view.querySelector('[data-slot="'+sourceSlot+'"]')?.dataset.role;
+   if(displaced&&!canPlay(displaced,sourceRole)){toast('El intercambio dejaría a '+displaced.name+' fuera de su posición natural.');return;}
+   const next=ids.slice();
+   if(ids[slot]){next[sourceSlot]=ids[slot];next[slot]=drag.id;active.starterIds=next;}
+   else{next[sourceSlot]=null;next[slot]=drag.id;active.starterIds=next.filter(Boolean);}
+  }else{
+   const next=ids.slice();next[slot]=drag.id;active.starterIds=next.filter(Boolean);
+  }
+  await putCareer(active);renderView();toast('Alineación actualizada. '+player.name+' · '+role);
+ };
+ view.addEventListener('pointerdown',e=>{
+  const source=e.target.closest('.pitch-player[data-player],.bench-player[data-player],.player-card[data-player]');
+  if(!source||e.button!==0||!e.isPrimary)return;
+  drag={id:source.dataset.player,x:e.clientX,y:e.clientY,started:false,source};
+ },{passive:true});
+ document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(!drag.started&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+  if(!drag.started){
+   drag.started=true;drag.source.classList.add('is-dragging');
+   ghost=document.createElement('div');ghost.className='squad-drag-ghost';ghost.textContent=active.roster.find(p=>p.id===drag.id)?.name||'Jugador';document.body.append(ghost);
+   document.body.classList.add('squad-dragging');
+  }
+  if(ghost){ghost.style.left=(e.clientX+16)+'px';ghost.style.top=(e.clientY+16)+'px';}
+  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.pitch-player[data-slot]');
+  if(target!==over){clearTarget();over=target;if(over)over.classList.add('drag-over');}
+ },{passive:true});
+ document.addEventListener('pointerup',async e=>{
+  if(!drag)return;
+  const current=drag,target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.pitch-player[data-slot]');
+  if(current.started){
+   dragJustEnded=true;current.source.classList.remove('is-dragging');clearTarget();document.body.classList.remove('squad-dragging');ghost?.remove();ghost=null;
+   try{await finish(target);}catch(err){console.error(err);toast('No se pudo actualizar la alineación.');}
+  }
+  drag=null;
+ },{passive:true});
+ view.addEventListener('click',e=>{
+  if(dragJustEnded){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();dragJustEnded=false;}
+ },true);
+}
 function buildMarketCatalogue(){
  const affiliation=new Map();
  Object.entries(UNIVERSE_TEAMS).forEach(([universeId,teams])=>teams.forEach(team=>team.players.forEach(name=>{
@@ -383,9 +438,26 @@ function buildMarketCatalogue(){
   return p;
  });
 }
+function marketCardHTML(p){
+ const owned=active.roster.some(x=>x.name.toLowerCase()===p.name.toLowerCase());
+ const tier=(p.tier||'BRONCE').toLowerCase();
+ return `<article class="market-player-card" data-market-card>
+  <div class="market-card-main">
+   <div class="market-card-portrait">${portraitHTML(p,true)}<span class="market-tier-tag ${tier}">${safe(p.tier||'BRONCE')}</span></div>
+   <div class="market-card-info">
+    <div class="market-card-kicker">${safe(p.universeName)} · ${safe(p.planet||'ORIGEN DESCONOCIDO')}</div>
+    <h3>${safe(p.name)}</h3>
+    <div class="market-card-meta"><span>${safe(p.position)}</span><span>${p.age} AÑOS</span><span>POT ${p.potential}</span></div>
+    <div class="market-card-rating ${tier}"><b>${p.rating}</b><small>MEDIA</small></div>
+   </div>
+  </div>
+  <div class="market-card-stats"><span><small>RITMO</small><b>${p.pace}</b></span><span><small>TIRO</small><b>${p.shooting}</b></span><span><small>PASE</small><b>${p.passing}</b></span><span><small>REGATE</small><b>${p.dribbling}</b></span></div>
+  <footer class="market-card-footer"><div><small>VALOR ESTIMADO</small><b>${money(p.value)}</b></div><button class="btn small ${owned?'market-owned':'market-sign'}" data-buy="${safe(p.id)}" ${owned?'disabled':''}>${owned?'EN PLANTILLA':'VER JUGADOR  →'}</button></footer>
+ </article>`;
+}
 function marketHTML(){
  if(!marketPlayers.length)buildMarketCatalogue();
- return marketPlayers.map(p=>{const owned=active.roster.some(x=>x.name.toLowerCase()===p.name.toLowerCase());return `<div class="market-row" data-mrow data-id="${safe(p.id)}"><div class="market-person">${portraitHTML(p)}<div class="market-player-name"><b>${safe(p.name)}</b><small>${safe(p.universeName)} · ${safe(p.planet||'Planeta no especificado')} · ${p.age} años</small></div></div><span class="market-position">${p.position}</span><strong class="market-rating ${p.tier?.toLowerCase()||'bronce'}">${p.rating}<small>${p.tier||'BRONCE'}</small></strong><span class="market-potential">${p.potential}</span><span class="market-value">${money(p.value)}</span><button class="btn small ${owned?'market-owned':''}" data-buy="${safe(p.id)}" ${owned?'disabled':''}>${owned?'EN PLANTILLA':'VER / FICHAR'}</button></div>`;}).join('');
+ return marketPlayers.map(marketCardHTML).join('');
 }
 function wireMarket(){
  const list=$('#market-list');if(!list)return;
@@ -396,7 +468,7 @@ function wireMarket(){
   let results=marketPlayers.filter(p=>p.name.toLocaleLowerCase('es').includes(q)&&(!universe||p.universeId===universe)&&(!planet||(planet==='__unknown'?!p.planet:p.planet===planet))&&(!pos||p.position===pos)&&(!tier||p.tier===tier)&&p.rating>=minRating&&p.potential>=minPotential&&p.value<=max&&p.age<=maxAge);
   results.sort((a,b)=>sort==='potential'?b.potential-a.potential:sort==='value-asc'?a.value-b.value:sort==='value-desc'?b.value-a.value:sort==='age'?a.age-b.age:sort==='name'?a.name.localeCompare(b.name,'es'):b.rating-a.rating);
   $('#market-count').textContent=`${results.length} de ${marketPlayers.length} objetivos encontrados`;
-  list.innerHTML=results.length?results.map(p=>{const owned=active.roster.some(x=>x.name.toLowerCase()===p.name.toLowerCase());return `<div class="market-row" data-mrow><div class="market-person">${portraitHTML(p)}<div class="market-player-name"><b>${safe(p.name)}</b><small>${safe(p.universeName)} · ${safe(p.planet||'Planeta no especificado')} · ${p.age} años</small></div></div><span class="market-position">${p.position}</span><strong class="market-rating ${p.tier?.toLowerCase()||'bronce'}">${p.rating}<small>${p.tier||'BRONCE'}</small></strong><span class="market-potential">${p.potential}</span><span class="market-value">${money(p.value)}</span><button class="btn small ${owned?'market-owned':''}" data-buy="${safe(p.id)}" ${owned?'disabled':''}>${owned?'EN PLANTILLA':'VER / FICHAR'}</button></div>`;}).join(''):'<div class="market-empty"><b>No hay jugadores que coincidan con esos filtros.</b><span>Prueba a ampliar la búsqueda o reinicia los filtros.</span></div>';
+  list.innerHTML=results.length?results.map(marketCardHTML).join(''):'<div class="market-empty"><b>No hay jugadores que coincidan con esos filtros.</b><span>Prueba a ampliar la búsqueda o reinicia los filtros.</span></div>';
   list.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>openMarketPlayer(b.dataset.buy));
  };
  controls.forEach(sel=>{const el=$(sel);el?.addEventListener(el.type==='range'?'input':'change',filter);if(el&&el.type==='search')el.addEventListener('input',filter);});
