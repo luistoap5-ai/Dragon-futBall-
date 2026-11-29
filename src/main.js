@@ -1,8 +1,8 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.14.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.15.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
-const ART_CACHE_KEY='galactic-career-art-v33';
+const ART_CACHE_KEY='galactic-career-art-v34';
 const LORE_CACHE_KEY='galactic-career-lore-v1';
 const CHARACTER_API_CACHE=new Map(),CHARACTER_ART_PENDING=new Map();
 try{characterLore=JSON.parse(localStorage.getItem(LORE_CACHE_KEY)||'{}')||{};}catch{}
@@ -642,9 +642,9 @@ function migrateCareerLeague(career){
  return true;
 }
 function migrateCareerRoster(career){
- // Versión 6: reconstrucción de plantillas sin evoluciones. No se conserva ningún jugador,
+ // Versión 7: reconstrucción de plantillas sin evoluciones. No se conserva ningún jugador,
  // estadística individual, titularidad ni historial de plantillas anteriores.
- if(career.rosterVersion>=6&&(career.roster||[]).length===18&&(career.roster||[]).every(p=>p.isCanonCharacter&&p.position===playerPosition(p.name))&&!(career.formerPlayers||[]).length)return false;
+ if(career.rosterVersion>=7&&(career.roster||[]).length===18&&(career.roster||[]).every(p=>p.isCanonCharacter&&p.position===playerPosition(p.name))&&!(career.formerPlayers||[]).length)return false;
  const clubs=generateUniverseClubs(career.universeId);
  const freshClub=clubs.find(c=>c.id===career.club?.id)||clubs.find(c=>c.name===career.club?.name);
  if(!freshClub)return false;
@@ -653,7 +653,7 @@ function migrateCareerRoster(career){
  career.club={...freshClub,...career.club,players:freshClub.players.slice()};
  career.starterIds=freshRoster.slice(0,11).map(player=>player.id);
  career.formerPlayers=[];
- career.rosterVersion=6;
+ career.rosterVersion=7;
  career.ratingVersion=12;
  career.news=Array.isArray(career.news)?career.news:[];
  career.news.push({date:career.date,title:'Reconstrucción integral de personajes',body:'Se ha creado una plantilla nueva sin transformaciones desde el catálogo actual. Se han retirado los jugadores, estadísticas individuales, titulares e historiales de plantilla anteriores; se conserva el progreso general de la carrera.',type:'club'});
