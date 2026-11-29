@@ -117,15 +117,14 @@ export const CHARACTERS = [...new Set([
  'Babidi',
  'Dabura',
  'Majin Buu',
- 'Super Buu',
- 'Kid Buu',
+
  'Mr. Satan',
  'Android 16',
  'Android 19',
  'Dr. Gero',
  'Gamma 1',
  'Gamma 2',
- 'Cell Max',
+
  'Garlic Jr.',
  'Cooler',
  'Turles',
@@ -136,7 +135,7 @@ export const CHARACTERS = [...new Set([
  'Bojack',
  'Zangya',
  'Baby',
- 'Super 17',
+
  'Omega Shenron',
  'Syn Shenron',
  'Nuova Shenron',
@@ -279,7 +278,7 @@ export const CHARACTERS = [...new Set([
  'Lemo',
  'Broly (Super)',
  'Shin (Daima)',
- 'Baby Vegeta',
+
  'Baby Janemba',
  'Hatchiyack',
  'Dr. Myuu',
@@ -462,7 +461,7 @@ export const CHARACTERS = [...new Set([
  'Sumo Sacerdote','Grand Priest','Daishinkan',
  'Android 21',
  'Cell-X',
- 'Bio-Broly',
+ 
  'Amond',
  'Cacao',
  'Daiz',
@@ -551,27 +550,7 @@ export const CHARACTERS = [...new Set([
  'Martinu' ])];
 
 
-/* Transformaciones jugables: cada estado es un futbolista independiente. */
-export export const CHARACTER_FORMS = [];
-CHARACTERS.push(...['Gotenks','Boo','Broly (Z)','Hyper Meta-Rilldo','Eis Shenron','Oceanus Shenron','Rage Shenron','Naturon Shenron'].filter(name=>!CHARACTERS.includes(name)));
-const FORM_OVR = {
- 'goku super saiyan 1':91,'goku super saiyan 2':93,'goku super saiyan 3':94,'goku super saiyan 4':96,'goku super saiyan god':96,'goku super saiyan blue':98,'goku ultra instinto':99,
- 'vegeta super saiyan':90,'vegeta super saiyan 2':93,'vegeta majin':94,'vegeta super saiyan god':95,'vegeta super saiyan blue':97,'vegeta blue evolution':98,'vegeta ultra ego':99,'vegeta super saiyan 4':96,
- 'broly wrathful':91,'broly super saiyan':94,'broly super saiyan legendario':97,'broly full power':99,'bio-broly':88,
- 'freezer segunda forma':84,'freezer tercera forma':87,'freezer forma final':91,'freezer 100 por ciento':93,'freezer golden':97,'freezer black':99,
- 'cell primera forma':78,'cell segunda forma':82,'cell perfecto':88,'cell super perfecto':91,'cell max':94,
- 'trunks super saiyan':88,'trunks ultra super saiyan':90,'trunks super saiyan 2':92,'trunks rage':96,'trunks super saiyan 4':94,
- 'gohan super saiyan':90,'gohan super saiyan 2':95,'gohan definitivo':96,'gohan beast':99,
- 'piccolo potencial desatado':91,'orange piccolo':96,
- 'boo super':91,'boo gotenks absorbido':95,'boo gohan absorbido':97,'boo kid':92,
- 'goten super saiyan':83,'gotenks':90,'gotenks super saiyan 3':94,
- 'kale super saiyan':90,'kale berserker':95,'kale controlada':93,
- 'caulifla super saiyan':88,'caulifla super saiyan 2':92,
- 'zamas fusionado':95,'zamas fusionado corrupto':98,'baby vegeta':92,'super baby 2':97,
- 'syn shenron':93,'omega shenron':98,'goku black super saiyan rose':96,'goku black rose 2':98,
- 'cooler quinta forma':94,'cooler final':96,'janemba super':95,'android 21 malvada':92,'android 21 majin':95,
- 'gas desatado':98
-};
+export const CHARACTER_FORMS = [];
 
 export const RACES=['Saiyan','Humano','Namekiano','Androide','Majin','Demonio del frío','Raza extraterrestre'];
 export const POSITIONS=['POR','DFC','LI','LD','MCD','MC','MCO','EI','ED','DC'];
@@ -640,14 +619,6 @@ const POWER_OVR={
  'broly':95
 };
 const normalizePowerKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[()]/g,'').trim();
-for(const form of CHARACTER_FORMS){
- const key=normalizePowerKey(form.name);
- if(FORM_OVR[key]==null){
-  const baseKey=normalizePowerKey(form.base),base=POWER_OVR[baseKey]??78;
-  FORM_OVR[key]=Math.min(99,Math.max(35,base+Math.min(13,form.form*2)));
- }
-}
-
 const BALANCED_OVR={
  // Escala de juego (35-99), ordenada por hazañas y etapa narrativa; no son cifras oficiales.
  'goku':91,'son goku':91,'goku base':91,'goku gt':91,'vegeta':90,'vegeta base':90,'vegeta gt':90,'gohan':88,'gohan gt':82,'piccolo':85,'goten':70,'goten base':70,'goten gt':70,'trunks':82,'future trunks':84,'trunks gt':82,'pan gt':75,'uub gt':85,'majuub':87,'goku jr.':68,'vegeta jr.':68,
@@ -706,53 +677,11 @@ const BALANCED_OVR={
  'broly ikari':94,'broly super saiyan full power':99,'kale super saiyan berserker':95,'kale super saiyan controlada':94,'goku black super saiyan rose':97,'jiren full power':99,'toppo modo destructor':96,
  'gas instinto desatado':98,'gas forma adulta':99,'gas forma envejecida':95,'super baby 1':94,'golden great ape baby':98,'goku jr super saiyan':85,'vegeta jr super saiyan':85
 };
-// Valoraciones explícitas para las formas de Goku que aparecen en el archivo de transformaciones.
-// La progresión es deliberada: SSJ1 queda por debajo de God, Blue y Ultra Instinto.
-const FORM_RATING_OVERRIDES={
- 'goku kaioken':92,'goku kaioken x2':92,'goku kaioken x3':93,'goku kaioken x4':93,
- 'goku kaioken x10':94,'goku kaioken x20':95,'goku falso super saiyan':92,
- 'goku super saiyan 1':93,'goku super saiyan ultra':94,'goku super saiyan maximo':95,
- 'goku super saiyan 2':94,'goku super saiyan 3':95,'goku super saiyan 4':96,
- 'goku super saiyan god':96,'goku super saiyan blue':97,'goku super kaioken':96,
- 'goku super saiyan blue kaio-ken x20':98,'goku super saiyan blue perfeccionado':98,
- 'goku ultra instinto senal':98,'goku ultra instinto':99,'goku verdadero ultra instinto':99,
- 'goku oozaru dorado':96,'goku super saiyan 4 full power':97,
- 'vegeta oozaru':91,'vegeta super saiyan ascendido':94,'vegeta oozaru dorado':95,
- 'gohan oozaru':82,'gohan super saiyan maximo':94,'piccolo asimilacion nail':88,'piccolo fusion con kami':90,
- 'trunks super saiyan ascendido':91,'freezer primera forma':78,'mecha freezer':89,
- 'true golden freezer':97,'garlick junior super makian':82,'super android 13':91,
- 'broly super saiyan restringido':94,'broly ikari':94,'broly super saiyan full power':99,
- 'boo maldad pura':92,'super boo':94,'goten super saiyan 1':84,
- 'gotenks super saiyan':91,'goku black super saiyan rose':96,'jiren full power':98,
- 'toppo modo destructor':97,'gas instinto desatado':99,'gas forma adulta':97,'gas forma envejecida':95,
- 'hirudegarn fusion tapion':91,'nuova shenron super':95,'omega shenron full power':99,
- 'goku xeno super saiyan 3':96,'goku xeno super saiyan 4':98,
- 'vegeta xeno super saiyan 3':95,'vegeta xeno super saiyan 4':97,
- 'gohan xeno super saiyan 4':97,'broly z legendary super saiyan':97
-};
-const inferFormRating=form=>{
- const key=normalizePowerKey(form.name),baseKey=normalizePowerKey(form.base);
- const base=BALANCED_OVR[baseKey]??POWER_OVR[baseKey]??78;
- const rules=[
-  [/black freezer|freezer black|black frieza/,10],[/ultra instinto|verdadero ultra instinto|ultra ego|beast|bestia|full power|full power/,9],
-  [/blue|god|orange|golden|legendario|berserker|corrupto|destructor/,7],
-  [/super saiyan 4|ssj4|super saiyan 3|ssj3|super perfecto|perfecto/,6],
-  [/super saiyan 2|ssj2|rage|definitivo|absorbido|fusionado/,5],
-  [/super saiyan|ssj|kaioken x20|forma final|quinta forma/,3],
-  [/kaioken|ascendido|segunda forma|tercera forma|transformed/,2],
-  [/oozaru|great ape|primera forma/,1]
- ];
- const rule=rules.find(([pattern])=>pattern.test(key));
- const offset=rule?rule[1]:Math.min(7,Math.max(1,form.form));
- return Math.max(35,Math.min(99,base+offset));
-};
+// Valoraciones de personajes individuales; las transformaciones no forman parte del catálogo.
 export function powerRating(name,r){
  const key=normalizePowerKey(name);
  const compact=value=>normalizePowerKey(value).replace(/[^a-z0-9]/g,'');
- let value=FORM_RATING_OVERRIDES[key];
- if(value==null)value=BALANCED_OVR[key];
- if(value==null){const form=CHARACTER_FORMS.find(item=>normalizePowerKey(item.name)===key);if(form)value=inferFormRating(form);}
- if(value==null)value=FORM_OVR[key];
+ let value=BALANCED_OVR[key];
  if(value==null)value=POWER_OVR[key];
  if(value==null){const normalized=compact(key);const hit=Object.entries(BALANCED_OVR).find(([k])=>compact(k)===normalized)||Object.entries(POWER_OVR).find(([k])=>compact(k)===normalized);value=hit?.[1]??60;}
  return Math.max(35,Math.min(99,value));
@@ -859,7 +788,7 @@ export function generateUniverseClubs(universeId){
 }
 const POSITION_GROUPS={
  POR:['Monaka','Mr. Satan','Bubbles','Gregory','Eighter','Bacterian','King Chappa','Pamput','Oolong','Puar','Shu','Pilaf','Ox-King','Korin','King Yemma','Annin','Yajirobe','Magetta','Botamo','Maron','Fortuneteller Baba','Upa','Android 8','Chaoz'],
- DFC:['Anilaza','Piccolo','Jiren','Nappa','Dodoria','Recoome','Android 16','Android 19','Cell Max','Saonel','Pirina','Bergamo','Kale','Bojack','Hirudegarn','Dabura','King Piccolo','Slug','King Cold','Android 13','Android 14','Android 15','Cell Jr.','Gamisalas','Murichim','Napapa','Tupper','Zoire','Nigrissi','Biarra','Kochiarator','Shantza','Hatchiyack'],
+ DFC:['Anilaza','Piccolo','Jiren','Nappa','Dodoria','Recoome','Android 16','Android 19','Saonel','Pirina','Bergamo','Kale','Bojack','Hirudegarn','Dabura','King Piccolo','Slug','King Cold','Android 13','Android 14','Android 15','Cell Jr.','Gamisalas','Murichim','Napapa','Tupper','Zoire','Nigrissi','Biarra','Kochiarator','Shantza','Hatchiyack'],
  LI:['Jaco','General Blue','Mercenary Tao','Cocotte','Catopesra','Videl','Cheelai','Zangya','Bikal','Harmira','Launch','Ranfan','Giran','Tao Pai Pai','Yurin','Caway','Jimizu','Kettle','Vewon'],
  LD:['Dyspo','Dispo','Jeice','Burter','Lavender','Rozie','Zarbon','Rabanra','Zirloin','Fasha','Pan','Pan (GT)','Trunks (GT)','Carmine','Magenta','Ledgic','General Rilldo','Gir'],
  MCD:['Tien','Ginyu','Toppo','Paragus','Koitsukai','Obni','Nink','Roh','Murisam','Dercori','Prum','Kahseral','Tora','Shugesh','Borgos','Gowasu','Kibito','Zamas','Zamasu','Shisami','Tagoma','Sorbet','Kikono'],
@@ -867,7 +796,7 @@ const POSITION_GROUPS={
  MCO:['Goten','Chronoa','Gohan','Hit','Roshi','Guldo','Paparoni','Dium','Mira','Fu','Demigra','Gotenks','Panchy','Dr. Arinsu','Glorio','Panzy','Neva','Degesu','Kuu','Duu','Great Saiyaman','Great Saiyaman 2','Shen','Mutaito','Kibito Kai'],
  EI:['Caulifla','Kakunsa','Android 18','Pan','Launch','Fasha','Videl','Cheelai','Zangya','Kefla','Ribrianne','Kamin','Lagss','Mai','Bra','Pansy','Arale Norimaki','Yurin','Caway','Oceanus Shenron','Rage Shenron','Haze Shenron'],
  ED:['Android 17','Dyspo','Dispo','Jeice','Burter','Lavender','Rozie','Frost','Cooler','Cui','Appule','Blueberry','Chopsui','Malaka','Namole','Raspberry','Chili','Banan','Daiz','Rasin','Rakasei','Amond','Cacao','Shugesh'],
- DC:['Goku','Vegeta','Bardock','Raditz','Broly','Freezer','Frieza','Cell','Majin Buu','Super Buu','Kid Buu','Janemba','Omega Shenron','Syn Shenron','Baby','Goku Black','Gogeta','Vegito','Gotenks','Turles','Cooler','Gas','Tapion','Baby Vegeta','Garlic Jr.','King Piccolo Jr.','Android 21','Seven-Three','Elec','Hearts','Cumber','Shallot','Giblet','Great Saiyaman','General Rilldo','Luud','Hatchiyack','Cell-X','Bio-Broly','Gokua','Chilled','King Vegeta','Kefla','Majuub','Ryu Shenron','Nuova Shenron','Eis Shenron','Naturon Shenron','Oceanus Shenron','Rage Shenron','Haze Shenron','Shenron','Porunga','Dolltaki','Wheelo','Dr. Myuu','Baby Janemba','Fused Zamasu','Zamas Pothala','Gas','Gomah','Arinsu']
+ DC:['Goku','Vegeta','Bardock','Raditz','Broly','Freezer','Frieza','Cell','Majin Buu','Janemba','Omega Shenron','Syn Shenron','Baby','Goku Black','Gogeta','Vegito','Gotenks','Turles','Cooler','Gas','Tapion','Garlic Jr.','King Piccolo Jr.','Android 21','Seven-Three','Elec','Hearts','Cumber','Shallot','Giblet','Great Saiyaman','General Rilldo','Luud','Hatchiyack','Cell-X','Gokua','Chilled','King Vegeta','Kefla','Majuub','Ryu Shenron','Nuova Shenron','Eis Shenron','Naturon Shenron','Oceanus Shenron','Rage Shenron','Haze Shenron','Shenron','Porunga','Dolltaki','Wheelo','Dr. Myuu','Baby Janemba','Fused Zamasu','Zamas Pothala','Gas','Gomah','Arinsu']
 };
 const CHARACTER_POSITION_MAP=Object.fromEntries(Object.entries(POSITION_GROUPS).flatMap(([role,names])=>names.map(name=>[rosterKey(name),role])));
 const DIVINE_POSITION_MAP={
