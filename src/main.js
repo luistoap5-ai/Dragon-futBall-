@@ -1,5 +1,5 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter,isTournamentOfPowerPlayer} from './data.js?v=2.30.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter,isTournamentOfPowerPlayer} from './data.js?v=2.32.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,squadSort='rating',characterArt={},characterLore={},dragonApiLoaded=false,calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
 const ART_CACHE_KEY='galactic-career-art-v36';
@@ -1007,14 +1007,14 @@ function playMatch(){
   const def=statValue(defender,defendStat)+rand()*17+(!isAttack&&mentality==='defend'?6:0);
   const success=atk>=def;
   if(isAttack&&action==='shot'){
-   shotsUser++;activeEvent={type:'aim',attacker,keeper:rivalPlayers.find(p=>p.position==='POR')||rivalPlayers[0],attackScore:atk,deadline:Date.now()+4800,duration:4800};fieldPosition=clamp(fieldPosition+9,25,91);renderOpportunity();return;
+   shotsUser++;const shotKeeper=rivalPlayers.find(p=>p.position==='POR')||rivalPlayers[0];addLog(attacker.name+' prepara el disparo · TIRO '+Math.round(atk)+' contra '+shotKeeper.name+' · DEFENSA '+statValue(shotKeeper,'defending')+'.','chance');activeEvent={type:'aim',attacker,keeper:shotKeeper,attackScore:atk,deadline:Date.now()+4800,duration:4800};fieldPosition=clamp(fieldPosition+9,25,91);renderOpportunity();return;
   }
   if(isAttack){
-   if(success){if(action==='pass'||action==='switch')passesUser++;fieldPosition=clamp(fieldPosition+(action==='dribble'?13:action==='switch'?9:11),15,91);addLog(attacker.name+(action==='dribble'?' supera a su marcador.':action==='switch'?' cambia el juego hacia la otra banda.':' filtra un pase entre líneas.'),'positive');homePossession=true;}
-   else{addLog(defender.name+' corta la jugada y recupera el balón.','turnover');switchPossession(false);}
+   if(success){if(action==='pass'||action==='switch')passesUser++;fieldPosition=clamp(fieldPosition+(action==='dribble'?13:action==='switch'?9:11),15,91);addLog(attacker.name+' · '+attackStat.toUpperCase()+' '+Math.round(atk)+' vs '+defender.name+' · '+defendStat.toUpperCase()+' '+Math.round(def)+'. '+(action==='dribble'?'Supera a su marcador.':action==='switch'?'Cambia el juego hacia la otra banda.':'Filtra un pase entre líneas.'),'positive');homePossession=true;}
+   else{addLog(defender.name+' · '+defendStat.toUpperCase()+' '+Math.round(def)+' gana a '+attacker.name+' · '+attackStat.toUpperCase()+' '+Math.round(atk)+' y recupera el balón.','turnover');switchPossession(false);}
   }else{
-   if(success){addLog(chosen.name+(action==='tackle'?' entra limpio y roba el balón.':action==='anticipate'?' se adelanta al pase y corta la acción.':action==='press'?' fuerza el error del rival.':' aguanta y cierra el camino al área.'),'positive');switchPossession(true);}
-   else{fieldPosition=clamp(fieldPosition-10,8,90);addLog(rivalAttacker.name+' supera la presión y gana metros.','turnover');homePossession=false;if(rand()<.24){shotsRival++;if(rand()<.28){rivalGoals++;addLog('¡Gol de '+rivalAttacker.name+'! El rival castiga el espacio.','goal');}else addLog('El disparo rival se marcha fuera.','normal');}}
+   if(success){addLog(chosen.name+' · '+defendStat.toUpperCase()+' '+Math.round(def)+' gana a '+rivalAttacker.name+' · '+attackStat.toUpperCase()+' '+Math.round(atk)+'. '+(action==='tackle'?'Entra limpio y roba el balón.':action==='anticipate'?'Se adelanta al pase y corta la acción.':action==='press'?'Fuerza el error del rival.':'Aguanta y cierra el camino al área.'),'positive');switchPossession(true);}
+   else{fieldPosition=clamp(fieldPosition-10,8,90);addLog(rivalAttacker.name+' · '+attackStat.toUpperCase()+' '+Math.round(atk)+' supera a '+chosen.name+' · '+defendStat.toUpperCase()+' '+Math.round(def)+' y gana metros.','turnover');homePossession=false;if(rand()<.24){shotsRival++;if(rand()<.28){rivalGoals++;addLog('¡Gol de '+rivalAttacker.name+'! El rival castiga el espacio.','goal');}else addLog('El disparo rival se marcha fuera.','normal');}}
   }
   if(superAttackActive)superAttackActive=false;
   nextPlay();
