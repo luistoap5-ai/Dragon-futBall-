@@ -42,61 +42,6 @@ function characterArtUrl(name){
 }
 async function fetchCharacterPortrait(name){
  if(characterArtUrl(name))return characterArtUrl(name);
- const form=CHARACTER_FORMS.find(item=>normalizeCharacterName(item.name)===normalizeCharacterName(name));
- const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
- const key=normalizeCharacterName(name);
- if(form){
-  // La API ofrece retratos por transformación; solo se acepta una coincidencia de forma, nunca la imagen del estado base.
-  try{
-   const apiKey=normalizeCharacterName(form.base);
-   let request=CHARACTER_API_CACHE.get(apiKey);
-   if(!request){
-    request=fetch('https://dragonball-api.com/api/characters?name='+encodeURIComponent(form.base),{headers:{Accept:'application/json'}})
-     .then(response=>response.ok?response.json():null).then(async payload=>{
-      const entries=Array.isArray(payload)?payload:(payload?.items||[]);
-      let record=entries.find(item=>normalizeCharacterName(item.name)===apiKey)||entries[0];
-      if(record?.id){try{const detail=await fetch('https://dragonball-api.com/api/characters/'+record.id,{headers:{Accept:'application/json'}});if(detail.ok)record=await detail.json();}catch{}}
-      return record||null;
-     }).catch(()=>null);
-    CHARACTER_API_CACHE.set(apiKey,request);
-   }
-   const record=await request;
-   const canonical=value=>normalizeCharacterName(value)
-    .replace(/^son/,'').replace(/supersaiyan1/g,'supersaiyan').replace(/ssj1/g,'ssj')
-    .replace(/frieza/g,'freezer').replace(/ultrainstinto/g,'ultrainstinct')
-    .replace(/segundaforma|2ndform/g,'secondform').replace(/terceraforma|3rdform/g,'thirdform').replace(/formafinal/g,'finalform')
-    .replace(/senal/g,'sign').replace(/maximo/g,'mastered').replace(/kaio-?ken/g,'kaioken');
-   const baseKey=canonical(form.base);
-   const descriptor=value=>{
-    const normalized=canonical(value);
-    return normalized.startsWith(baseKey)?normalized.slice(baseKey.length):normalized;
-   };
-   const target=descriptor(form.name);
-   const transformations=Array.isArray(record?.transformations)?record.transformations:[];
-   const exact=transformations.find(item=>descriptor(item.name||'')===target);
-   if(exact?.image){cacheCharacterArt(name,exact.image,true);return exact.image;}
-  }catch{}
-  const aliases=[];
-  const terms=[name,...aliases];
-  const strictKeys=[...new Set(terms.map(term=>normalizeCharacterName(term).replace(/^(son|adult|future|kid)/,'' )).filter(Boolean))];
-  for(const lang of ['es','en']){
-   for(const term of terms){
-    try{
-     const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent('"'+term+'"')+'&gsrnamespace=0&gsrlimit=10&prop=pageimages&piprop=thumbnail&pithumbsize=900';
-     const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)continue;
-     const pages=Object.values((await response.json())?.query?.pages||{});
-     const exact=pages.find(page=>{
-      if(!page?.thumbnail?.source)return false;
-      const title=normalizeCharacterName(page.title).replace(/^(son|adult|future|kid)/,'');
-      return strictKeys.some(candidate=>title===candidate||['dragonball','dragonballz','dragonballsuper','dbz','dbs','character','form'].some(suffix=>title===candidate+suffix));
-     });
-     if(exact){cacheCharacterArt(name,exact.thumbnail.source,true);return exact.thumbnail.source;}
-    }catch{}
-   }
-  }
-  // Una forma sin imagen exacta se queda sin retrato: nunca hereda el de su personaje base.
-  return '';
- }
  // Si el catálogo completo aún no está disponible, intenta una búsqueda individual en la API.
  if(!dragonApiLoaded){
  try{
@@ -194,116 +139,7 @@ function loadCharacterArt(){
  const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
  const pages=data=>Object.values(data?.query?.pages||{});
 
- const FORM_ART_ALIASES={
- 'goku super saiyan 1':['son goku super saiyan','goku super saiyan','son goku ssj','goku ssj1'],
- 'goku super saiyan 2':['son goku super saiyan 2','goku ssj2'],
- 'goku super saiyan 3':['son goku super saiyan 3','goku ssj3'],
- 'goku super saiyan 4':['son goku super saiyan 4','goku ssj4','goku gt super saiyan 4'],
- 'goku super saiyan god':['son goku super saiyan god','goku ssj god','goku dios'],
- 'goku super saiyan blue':['son goku super saiyan blue','goku ssj blue','goku ssj azul'],
- 'goku ultra instinto':['goku ultra instinct','son goku ultra instinct','goku migatte no gokui'],
- 'bardock super saiyan':['super saiyan bardock','bardock ssj'],
- 'bardock super saiyan 3':['bardock ssj3','bardock super saiyan 3'],
- 'bardock super saiyan 4':['bardock ssj4'],
- 'gogeta super saiyan 4':['ss4 gogeta','super saiyan 4 gogeta'],
- 'gogeta super saiyan blue':['ssb gogeta','super saiyan blue gogeta'],
- 'vegito super saiyan blue':['vegito blue','super saiyan blue vegito'],
- 'kefla super saiyan 2':['kefla ssj2'],
- 'super 17':['super android 17','super 17 dragon ball gt'],
- 'turles super saiyan':['super saiyan turles'],
- 'turles great ape':['great ape turles','o great ape turles'],
- 'zarbon transformed':['monster zarbon','transformed zarbon'],
- 'lord slug giant form':['giant lord slug'],
- 'shallot super saiyan':['super saiyan shallot'],
- 'shallot super saiyan 2':['shallot ssj2'],
- 'shallot super saiyan 3':['shallot ssj3'],
- 'shallot super saiyan god':['shallot super saiyan god'],
- 'giblet super saiyan':['super saiyan giblet'],
- 'giblet dark ki':['dark ki giblet'],
- 'cumber super saiyan':['super saiyan cumber'],
- 'cumber super saiyan 3':['cumber ssj3'],
- 'cumber evil saiyan':['evil saiyan cumber'],
- 'hearts godslayer':['godslayer hearts'],
- 'janemba super':['super janemba'],
- 'nuova shenron super':['super nuova shenron'],
- 'omega shenron full power':['full power omega shenron'],
- 'super baby 1':['super baby vegeta 1'],
- 'super baby 2':['super baby vegeta 2'],
- 'golden great ape baby':['golden oozaru baby'],
- 'goku xeno super saiyan 3':['xeno goku ssj3'],
- 'goku xeno super saiyan 4':['ss4 xeno goku'],
- 'vegeta xeno super saiyan 3':['xeno vegeta ssj3'],
- 'vegeta xeno super saiyan 4':['ss4 xeno vegeta'],
- 'trunks xeno super saiyan':['xeno trunks ssj'],
- 'trunks xeno super saiyan 3':['xeno trunks ssj3'],
- 'gohan xeno super saiyan 4':['ss4 xeno gohan'],
- 'broly z legendary super saiyan':['z broly legendary super saiyan'],
- 'cooler metal':['metal cooler'],
- 'vegeta super saiyan':['vegeta super saiyan','vegeta ssj'],
- 'vegeta super saiyan 2':['vegeta ssj2'],
- 'vegeta majin':['majin vegeta','vegeta majin'],
- 'vegeta super saiyan god':['vegeta super saiyan god'],
- 'vegeta super saiyan blue':['vegeta super saiyan blue','vegeta ssj blue'],
- 'vegeta blue evolution':['vegeta super saiyan blue evolution','vegeta evolved blue'],
- 'vegeta ultra ego':['ultra ego vegeta'],
- 'vegeta super saiyan 4':['vegeta ssj4'],
- 'broly wrathful':['broly wrathful form'],
- 'broly super saiyan':['broly super saiyan'],
- 'broly super saiyan legendario':['legendary super saiyan broly','broly legendary super saiyan'],
- 'broly full power':['broly full power super saiyan'],
- 'freezer segunda forma':['frieza second form','freezer segunda forma'],
- 'freezer tercera forma':['frieza third form','freezer tercera forma'],
- 'freezer forma final':['frieza final form','freezer final form'],
- 'freezer 100 por ciento':['frieza full power','100% frieza'],
- 'freezer golden':['golden frieza','golden freezer'],
- 'freezer black':['black frieza','black freezer'],
- 'cell primera forma':['imperfect cell','cell first form'],
- 'cell segunda forma':['semi perfect cell','cell second form'],
- 'cell perfecto':['perfect cell'],
- 'cell super perfecto':['super perfect cell'],
- 'cell max':['cell max'],
- 'trunks super saiyan':['future trunks super saiyan','trunks ssj'],
- 'trunks ultra super saiyan':['super trunks','ultra super saiyan trunks'],
- 'trunks super saiyan 2':['trunks ssj2'],
- 'trunks rage':['super saiyan rage trunks','trunks rage'],
- 'gohan definitivo':['ultimate gohan','mystic gohan'],
- 'gohan beast':['beast gohan','son gohan beast'],
- 'orange piccolo':['orange piccolo'],
- 'piccolo potencial desatado':['potential unleashed piccolo','piccolo awakened'],
- 'kale berserker':['berserk kale','legendary super saiyan kale'],
- 'zamas fusionado corrupto':['corrupted fused zamasu','fused zamasu corrupted'],
- 'goku super saiyan god':['son goku super saiyan god','goku ssg','goku dios'],
- 'vegeta super saiyan god':['vegeta ssg','super saiyan god vegeta'],
- 'vegeta blue evolution':['evolved super saiyan blue vegeta','vegeta ssb evolution'],
- 'vegeta ultra ego':['ultra ego vegeta'],
- 'broly wrathful':['broly ikari','broly wrathful form'],
- 'broly full power':['broly full power super saiyan','full power broly'],
- 'freezer black':['black frieza','black freezer'],
- 'cell max':['cell max dragon ball super'],
- 'goku black super saiyan rosé':['goku black rose','goku black super saiyan rose'],
- 'goku black rosé 2':['goku black rose 2','goku black rose second form'],
- 'android 17 super':['super android 17','android 17 super form'],
- 'android 18 limit breaker':['android 18 limit breaker'],
- 'bardock super saiyan':['super saiyan bardock','bardock ssj'],
- 'bardock super saiyan 3':['bardock ssj3','bardock super saiyan 3'],
- 'bardock super saiyan 4':['bardock ssj4'],
- 'bardock super saiyan blue':['bardock blue'],
- 'gogeta super saiyan':['super saiyan gogeta','gogeta ssj'],
- 'vegito super saiyan':['super saiyan vegito','vegetto ssj'],
- 'kefla super saiyan':['kefla ssj'],
- 'kefla super saiyan 2':['kefla ssj2'],
- 'moro absorcion':['moro absorbed','moro seven-three absorbed'],
- 'moro planeta':['planet moro','moro planet form'],
- 'gas desatado':['gas full power','gas unleashed'],
- 'cumber super saiyan':['super saiyan cumber'],
- 'cumber super saiyan 3':['cumber ssj3'],
- 'cumber evil saiyan':['evil saiyan cumber'],
- 'hearts godslayer':['godslayer hearts'],
- 'omega shenron full power':['full power omega shenron'],
- 'golden great ape baby':['golden oozaru baby']
- };
-
- const variants=name=>{const key=String(name||'').toLowerCase(),extra=({'sumo sacerdote':['gran sacerdote','grand priest','daishinkan'],'gran sacerdote':['sumo sacerdote','grand priest','daishinkan'],'grand priest':['sumo sacerdote','gran sacerdote','daishinkan'],'daishinkan':['sumo sacerdote','gran sacerdote','grand priest'],'shin':['supreme kai','kaio shin'],'supreme kai':['shin','kaio shin'],'bills':['beerus'],'beerus':['bills'],'cus':['kusu','angel cus'],'kusu':['cus','angel cus'],'gran sacerdote':['sumo sacerdote','grand priest','daishinkan'],'sumo sacerdote':['gran sacerdote','grand priest','daishinkan'],'grand priest':['sumo sacerdote','gran sacerdote','daishinkan'],'daishinkan':['sumo sacerdote','gran sacerdote','grand priest'],'zeno':['rey de todo','zeno sama'],'zeno del futuro':['rey de todo del futuro alternativo','zeno futuro'],'bills':['beerus'],'beerus':['bills'],'liquiir':['liquier','liquir'],'liquir':['liquier','liquiir'],'liquier':['liquiir','liquir'],'iru':['ill','ille'],'ill':['iru','ille'],'campahri':['camparli','camparri'],'camparri':['camparli','campahri'],'camparli':['campahri','camparri'],'anato':['anat'],'peru':['perú'],'fuwa':['huwa'],'huwa':['fuwa'],'roh':['lou'],'lou':['roh'],'gowas':['gowasu'],'gowasu':['gowas'],'khai':['kai'],'kai':['khai'],'rumoosh':['rumsshi','rhumou-shi'],'rhumoushi':['rumoosh','rumsshi'],'rhumou-shi':['rumoosh','rumsshi'],'geen':['geene','giin'],'geene':['geen','giin'],'giin':['geen','geene'],'androide numero 17':['android 17'],'androide numero 18':['android 18'],'son goku':['goku'],'goku':['son goku'],'son gohan':['gohan'],'gohan':['son gohan']}[key]||[]);return [name,canonical(name),...(FORM_ART_ALIASES[key]||[]),...extra].filter(Boolean).map(normalizeCharacterName);};
+ const variants=name=>{const key=String(name||'').toLowerCase(),extra=({'sumo sacerdote':['gran sacerdote','grand priest','daishinkan'],'gran sacerdote':['sumo sacerdote','grand priest','daishinkan'],'grand priest':['sumo sacerdote','gran sacerdote','daishinkan'],'daishinkan':['sumo sacerdote','gran sacerdote','grand priest'],'shin':['supreme kai','kaio shin'],'supreme kai':['shin','kaio shin'],'bills':['beerus'],'beerus':['bills'],'cus':['kusu','angel cus'],'kusu':['cus','angel cus'],'gran sacerdote':['sumo sacerdote','grand priest','daishinkan'],'sumo sacerdote':['gran sacerdote','grand priest','daishinkan'],'grand priest':['sumo sacerdote','gran sacerdote','daishinkan'],'daishinkan':['sumo sacerdote','gran sacerdote','grand priest'],'zeno':['rey de todo','zeno sama'],'zeno del futuro':['rey de todo del futuro alternativo','zeno futuro'],'bills':['beerus'],'beerus':['bills'],'liquiir':['liquier','liquir'],'liquir':['liquier','liquiir'],'liquier':['liquiir','liquir'],'iru':['ill','ille'],'ill':['iru','ille'],'campahri':['camparli','camparri'],'camparri':['camparli','campahri'],'camparli':['campahri','camparri'],'anato':['anat'],'peru':['perú'],'fuwa':['huwa'],'huwa':['fuwa'],'roh':['lou'],'lou':['roh'],'gowas':['gowasu'],'gowasu':['gowas'],'khai':['kai'],'kai':['khai'],'rumoosh':['rumsshi','rhumou-shi'],'rhumoushi':['rumoosh','rumsshi'],'rhumou-shi':['rumoosh','rumsshi'],'geen':['geene','giin'],'geene':['geen','giin'],'giin':['geen','geene'],'androide numero 17':['android 17'],'androide numero 18':['android 18'],'son goku':['goku'],'goku':['son goku'],'son gohan':['gohan'],'gohan':['son gohan']}[key]||[]);return [name,canonical(name),...extra].filter(Boolean).map(normalizeCharacterName);};
  const matches=(name,title)=>{const b=normalizeCharacterName(title);const keys=variants(name);return keys.some(a=>a===b||b===a+'dragonball'||b===a+'z'||b===a+'dbz'||b===a+'dbs'||b===a+'character'||b===a+'form'||b.startsWith(a+'dragonball')||(a.length>=7&&b.startsWith(a)&&/character|dragonball|wiki|saga|anime|manga|form/.test(b.slice(a.length))));};
  const resolveTitles=async(lang,batch)=>{
   const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=640&titles='+encodeURIComponent(batch.map(canonical).join('|'));
@@ -333,37 +169,6 @@ function loadCharacterArt(){
   }catch{}
  };
 
- const resolveTransformationGalleryImage=async(name)=>{
-  try{
-   const form=CHARACTER_FORMS.find(x=>normalizeCharacterName(x.name)===normalizeCharacterName(name));if(!form)return;
-   const base=String(form.base||''),terms=[name,...(FORM_ART_ALIASES[String(name||'').toLowerCase()]||[])];
-   const strictKeys=[...new Set(terms.flatMap(term=>{const key=normalizeCharacterName(term).replace(/^(son|adult|future|kid)/,'');return [key,'son'+key,'adult'+key,'future'+key];}).filter(Boolean))];
-   const isExactTitle=title=>{const key=normalizeCharacterName(title).replace(/^(son|adult|future|kid)/,'');return strictKeys.some(candidate=>key===candidate||['dragonball','dragonballz','dragonballsuper','dbz','dbs','character','form'].some(suffix=>key===candidate+suffix));};
-   for(const lang of ['es','en']){
-    for(const term of terms){
-     const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent('"'+term+'"')+'&gsrnamespace=0&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=900';
-     const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)continue;
-     const found=pages(await response.json());
-     const exact=found.find(page=>page?.thumbnail?.source&&isExactTitle(page.title));
-     if(exact){storeArt(name,exact.thumbnail.source,true);persist();return;}
-    }
-   }
-   for(const lang of ['es','en']){
-    const pageTitle=lang==='es'?canonical(base):base,url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&prop=images&imlimit=200&titles='+encodeURIComponent(pageTitle);
-    const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)continue;
-    const page=pages(await response.json()).find(p=>p?.images?.length);if(!page)continue;
-    const formWords=normalizeCharacterName(form.name).replace(normalizeCharacterName(base),'');
-    const files=page.images.map(x=>x.title).filter(file=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|group)/i.test(file));
-    const strictFileKeys=strictKeys;
-    const score=file=>{const f=normalizeCharacterName(String(file).replace(/^(file|archivo)/i,'').replace(/\.(png|jpe?g|webp|gif)$/i,''));return strictFileKeys.some(k=>f===k||['dragonball','dragonballz','dragonballsuper','dbz','dbs','character','form'].some(suffix=>f===k+suffix))?formWords.length+100:0;};
-    files.sort((x,y)=>score(y)-score(x));const selected=files[0];if(!selected||!score(selected))continue;
-    const infoUrl=endpoint(lang)+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=900&titles='+encodeURIComponent(selected);
-    const ir=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!ir.ok)continue;
-    const p=pages(await ir.json())[0],info=p?.imageinfo?.[0],src=info?.thumburl||info?.url;
-    if(src){storeArt(name,src,true);persist();return;}
-   }
-  }catch{}
- };
  const resolveCategoryIndex=async(lang)=>{
   try{
    const category=lang==='es'?'Categoría:Imágenes por personajes':'Category:Images by character';
@@ -466,8 +271,6 @@ function loadCharacterArt(){
    persist();missing=names.filter(name=>!characterArt[normalizeCharacterName(name)]);if(!missing.length)break;
   }
   let pending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
-  const missingForms=pending.filter(name=>CHARACTER_FORMS.some(form=>normalizeCharacterName(form.name)===normalizeCharacterName(name)));
-  for(let i=0;i<missingForms.length;i+=5)await Promise.all(missingForms.slice(i,i+5).map(resolveTransformationGalleryImage));
   persist();pending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
   const categories=await resolveCategoryIndex('es');
   for(let i=0;i<pending.length;i+=6){
