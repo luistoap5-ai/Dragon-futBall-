@@ -955,18 +955,26 @@ function playMatch(){
   if(isHome)attacksHome++;else attacksAway++;
   const success=attackValue+rand()*9>=defendValue;
   let headline='';
-  if(choice==='Disparo'){
-   if(isHome)shotsHome++;else shotsAway++;
+  if(isHome&&choice==='Disparo'){
+   shotsHome++;
    const keeperValue=(keeper.defending||keeper.rating||70)*(.88+rand()*.24);
    const shot=attackValue+rand()*18,goal=shot>keeperValue+12&&rand()<.52;
-   if(goal){if(isHome)hs++;else as++;headline=`¡GOOOOL! ${attacker.name} supera al portero con un disparo decisivo.`;homePossession=!isHome;}
-   else{headline=shot>keeperValue?'El portero detiene el disparo de '+attacker.name+'.':'La defensa bloquea el remate de '+attacker.name+'.';if(rand()<.24){if(isHome)cornersHome++;else cornersAway++;headline+=' Córner.';}homePossession=!isHome;}
+   if(goal){hs++;headline=`¡GOOOOL! ${attacker.name} supera al portero con un disparo decisivo.`;}
+   else{headline=shot>keeperValue?'El portero detiene el disparo de '+attacker.name+'.':'La defensa bloquea el remate de '+attacker.name+'.';if(rand()<.24){cornersHome++;headline+=' Córner.';}}
+   homePossession=false;
+  }else if(!isHome){
+   const rivalShoots=success&&rand()<.28;
+   if(rivalShoots){
+    shotsAway++;const homeKeeper=goalkeeper(homeRoster),keeperValue=(homeKeeper.defending||homeKeeper.rating||70)*(.88+rand()*.24),shot=(attacker.shooting||attacker.rating||70)*(.82+rand()*.35)+rand()*12;
+    if(shot>keeperValue+14&&rand()<.43){as++;headline='¡Gol del rival! '+attacker.name+' culmina la jugada.';}
+    else{headline='El rival prueba desde la frontal, pero '+homeKeeper.name+' evita el gol.';if(rand()<.2)cornersAway++;}
+    homePossession=true;
+   }else if(success){headline=attacker.name+' supera la presión y el rival conserva la posesión.';homePossession=false;}
+   else{headline=choice==='Repliegue'?'El bloque cierra espacios y recupera el balón.':choice==='Intercepción'?'¡Intercepción! Se corta el pase rival.':'La presión obliga al rival a perder el balón.';homePossession=true;}
   }else if(success){
-   headline=choice==='Regate'?attacker.name+' deja atrás a su marcador.':choice==='Contraataque'?attacker.name+' lanza una transición vertiginosa.':choice==='Presión'?'La presión fuerza una pérdida rival.':choice==='Intercepción'?'¡Lectura perfecta! Se corta el pase rival.':choice==='Repliegue'?'El bloque defensivo cierra los espacios.':attacker.name+' encuentra una línea de pase.';
-   if(choice==='Presión'||choice==='Intercepción'||choice==='Repliegue')homePossession=true;
-   else if(rand()<.18){headline+=' El rival recupera el balón.';homePossession=!isHome;}
-   else homePossession=isHome;
-  }else{headline=defender.name+' gana el duelo y recupera la posesión.';homePossession=!isHome;}
+   headline=choice==='Regate'?attacker.name+' deja atrás a su marcador.':choice==='Contraataque'?attacker.name+' lanza una transición vertiginosa.':attacker.name+' encuentra una línea de pase.';
+   if(rand()<.18){headline+=' El rival recupera el balón.';homePossession=false;}else homePossession=true;
+  }else{headline=defender.name+' gana el duelo y recupera la posesión.';homePossession=false;}
   pushLog(headline);
   if(minute>=90){minute=90;update();if(!automatic)finishMatch(false);return;}
   renderActions();
