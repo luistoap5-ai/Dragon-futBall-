@@ -17,7 +17,7 @@ function save(){if(!active)return;active.updatedAt=new Date().toISOString();putC
 function normalizeCharacterName(value){
  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^(android|androide)\s*/,'').replace(/[^a-z0-9]/g,'');
 }
-function isCharacterForm(name){return CHARACTER_FORMS.some(item=>normalizeCharacterName(item.name)===normalizeCharacterName(name));}
+function isCharacterForm(){return false;}
 function cacheCharacterArt(name,url,exactForm=false){
  if(!name||!url||(isCharacterForm(name)&&!exactForm))return false;
  const src=String(url).startsWith('//')?'https:'+String(url):String(url);
@@ -134,9 +134,7 @@ function loadCharacterArt(){
  const canonical=name=>CHARACTER_ALIASES[String(name||'').toLowerCase()]||({'sumo sacerdote':'Gran Sacerdote','gran sacerdote':'Gran Sacerdote','daishinkan':'Gran Sacerdote','grand priest':'Gran Sacerdote','beerus':'Bills','shin':'Supreme Kai','supreme kai':'Shin','cus':'Kusu'}[String(name||'').toLowerCase()]||name);
  const storeArt=(name,url,exactForm=false)=>{if(!name||!url||(isCharacterForm(name)&&!exactForm))return;const src=String(url).startsWith('//')?'https:'+String(url):String(url);if(!/^https:\/\//i.test(src))return;const key=normalizeCharacterName(name),alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];if(key)characterArt[key]=src;if(alias)characterArt[normalizeCharacterName(alias)]=src;};
  const persist=()=>{try{localStorage.setItem(ART_CACHE_KEY,JSON.stringify(characterArt));}catch{}};
- // Catálogo explícito de retratos de transformación: cada URL corresponde a una forma concreta.
- // Evita depender de búsquedas ambiguas por título o de que la API devuelva el mismo alias.
- // Las transformaciones están desactivadas: solo se cargan retratos de personajes individuales.
+ // Solo se guardan retratos de personajes individuales; el catálogo de transformaciones está desactivado.
  persist();
  const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
  const pages=data=>Object.values(data?.query?.pages||{});
