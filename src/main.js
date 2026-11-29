@@ -995,7 +995,8 @@ function tick(){
    targetBall={x:direction===1?790:110,y:190+rand()*120};
    addEvent(String(Math.floor(minute)).padStart(2,'0')+"' · Pared en el último tercio, buscan el remate");
   }
-  if(eventStage===1&&elapsed>1.8){eventStage=2;const direction=attackSide===0?1:-1;targetBall={x:direction===1?850:50,y:250+(rand()-.5)*90};addEvent(String(Math.floor(minute)).padStart(2,'0')+"' · Centro al área: buscan el remate");}\n  if(eventStage===2&&elapsed>2.65)resolveShot();
+  if(eventStage===1&&elapsed>1.8){eventStage=2;const direction=attackSide===0?1:-1;targetBall={x:direction===1?850:50,y:250+(rand()-.5)*90};addEvent(String(Math.floor(minute)).padStart(2,'0')+"' · Centro al área: buscan el remate");}
+  if(eventStage===2&&elapsed>2.65)resolveShot();
  }
  const ballEase=1-Math.exp(-dt*.0038);
  ball.x=lerp(ball.x,targetBall.x,ballEase);ball.y=lerp(ball.y,targetBall.y,ballEase);
