@@ -680,6 +680,7 @@ const BALANCED_OVR={
 // Los participantes del Torneo del Poder reciben una media competitiva uniforme de 80–88.
 const TOURNAMENT_OF_POWER_PLAYERS=new Set(["Goku","Son Goku","Vegeta","Gohan","Piccolo","Krillin","Androide 18","Androide 17","Freezer","Roshi","Ten Shinhan","Tenshinhan","Hit","Cabba","Frost","Caulifla","Kale","Botamo","Magetta","Ribrianne","Kakunsa","Rozie","Zirloin","Rabanra","Zarbuto","Prum","Harmira","Bikal","Anilaza","Catopesra","Koitsukai","Pancea","Borareta","Paparoni","Ganos","Damon","Gamisaras","Shantsa","Majora","Caway","Dercori","Monna","Nink","Bergamo","Lavender","Basil","Hop","Oregano","Chappil","Comfrey","Roselle","Sorrel","Hyssop","Obuni","Murichim","Napapa","Rubalt","Zircor","Dium","Murisam","Methiop","Jiren","Toppo","Dyspo","Kahseral","Cocotte","Kettle","Tupper","Zoire","K'nsi","Kochiarator"].map(name=>normalizePowerKey(name).replace(/[^a-z0-9]/g,'')));
 // Valoraciones de personajes individuales; las transformaciones no forman parte del catálogo.
+export function isTournamentOfPowerPlayer(name){return TOURNAMENT_OF_POWER_PLAYERS.has(normalizePowerKey(name).replace(/[^a-z0-9]/g,''));}
 export function powerRating(name,r){
  const key=normalizePowerKey(name);
  const compact=value=>normalizePowerKey(value).replace(/[^a-z0-9]/g,'');
