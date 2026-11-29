@@ -42,6 +42,8 @@ function characterArtUrl(name){
 }
 async function fetchCharacterPortrait(name){
  if(characterArtUrl(name))return characterArtUrl(name);
+ const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
+ const key=normalizeCharacterName(name);
  // Si el catálogo completo aún no está disponible, intenta una búsqueda individual en la API.
  if(!dragonApiLoaded){
  try{
