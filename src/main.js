@@ -1,5 +1,5 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.16.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.17.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},dragonApiLoaded=false,calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
 const ART_CACHE_KEY='galactic-career-art-v36';
@@ -461,7 +461,7 @@ async function loadCareer(id){active=careers.find(c=>c.id===id)||null;if(!active
  const starterSet=new Set(active.roster.map(p=>p.id));active.starterIds=(active.starterIds||[]).filter(id=>starterSet.has(id));
  if(!Array.isArray(active.starterIds))active.starterIds=(active.roster||[]).slice(0,11).map(p=>p.id);
  const ratingNeedsUpdate=active.ratingVersion!==13;
- if(ratingNeedsUpdate){(active.roster||[]).forEach((p,i)=>{const rng=seeded([...String(p.name)].reduce((a,ch)=>a+ch.charCodeAt(0),i+11));p.rating=powerRating(p.name,rng);p.tier=ratingTier(p.rating);p.value=Math.round((p.rating*p.rating*1300)/1000)*1000;const stat=spread=>Math.max(30,Math.min(99,Math.round(p.rating-8+rng()*(spread||12))));for(const key of ['pace','shooting','passing','dribbling','defending','physical','stamina'])p[key]=stat(12);p.ki=Math.min(99,Math.max(30,p.rating+Math.floor(rng()*5)));p.position=playerPosition(p.name);});active.ratingVersion=13;}else{(active.roster||[]).forEach(p=>p.tier=ratingTier(p.rating));}
+ if(ratingNeedsUpdate){(active.roster||[]).forEach((p,i)=>{const seed=[...String(p.name)].reduce((a,ch)=>a+ch.charCodeAt(0),i+11),generated=makePlayer(p.name,seed,i);for(const key of ['rating','tier','value','position','potential','pace','shooting','passing','dribbling','defending','physical','stamina','ki'])p[key]=generated[key];p.transformations=[];});active.ratingVersion=13;}else{(active.roster||[]).forEach(p=>p.tier=ratingTier(p.rating));}
  if(migrated||rosterMigrated||ratingNeedsUpdate)await putCareer(active);
  renderGame();}}
 
