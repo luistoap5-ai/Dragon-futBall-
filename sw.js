@@ -1,4 +1,4 @@
-const CACHE='galactic-career-v331';
+const CACHE='galactic-career-v332';
 const IMAGE_CACHE='galactic-career-images-v2';
 const FILES=['./','./index.html','./styles.css?v=2.41.0','./manifest.webmanifest','./src/main.js?v=2.41.0','./src/db.js','./src/data.js?v=2.41.0','./assets/icon.svg'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES);await self.skipWaiting();})()));
