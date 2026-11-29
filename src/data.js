@@ -809,10 +809,52 @@ const BALANCED_OVR={
  'broly ikari':94,'broly super saiyan full power':99,'kale super saiyan berserker':95,'kale super saiyan controlada':94,'goku black super saiyan rose':97,'jiren full power':99,'toppo modo destructor':96,
  'gas instinto desatado':98,'gas forma adulta':99,'gas forma envejecida':95,'super baby 1':94,'golden great ape baby':98,'goku jr super saiyan':85,'vegeta jr super saiyan':85
 };
+// Valoraciones explícitas para las formas de Goku que aparecen en el archivo de transformaciones.
+// La progresión es deliberada: SSJ1 queda por debajo de God, Blue y Ultra Instinto.
+const FORM_RATING_OVERRIDES={
+ 'goku kaioken':92,'goku kaioken x2':92,'goku kaioken x3':93,'goku kaioken x4':93,
+ 'goku kaioken x10':94,'goku kaioken x20':95,'goku falso super saiyan':92,
+ 'goku super saiyan 1':93,'goku super saiyan ultra':94,'goku super saiyan maximo':95,
+ 'goku super saiyan 2':94,'goku super saiyan 3':95,'goku super saiyan 4':96,
+ 'goku super saiyan god':96,'goku super saiyan blue':97,'goku super kaioken':96,
+ 'goku super saiyan blue kaio-ken x20':98,'goku super saiyan blue perfeccionado':98,
+ 'goku ultra instinto senal':98,'goku ultra instinto':99,'goku verdadero ultra instinto':99,
+ 'goku oozaru dorado':96,'goku super saiyan 4 full power':97,
+ 'vegeta oozaru':91,'vegeta super saiyan ascendido':94,'vegeta oozaru dorado':95,
+ 'gohan oozaru':82,'gohan super saiyan maximo':94,'piccolo asimilacion nail':88,'piccolo fusion con kami':90,
+ 'trunks super saiyan ascendido':91,'freezer primera forma':78,'mecha freezer':89,
+ 'true golden freezer':97,'garlick junior super makian':82,'super android 13':91,
+ 'broly super saiyan restringido':94,'broly ikari':94,'broly super saiyan full power':99,
+ 'boo maldad pura':92,'super boo':94,'goten super saiyan 1':84,
+ 'gotenks super saiyan':91,'goku black super saiyan rose':96,'jiren full power':98,
+ 'toppo modo destructor':97,'gas instinto desatado':99,'gas forma adulta':97,'gas forma envejecida':95,
+ 'hirudegarn fusion tapion':91,'nuova shenron super':95,'omega shenron full power':99,
+ 'goku xeno super saiyan 3':96,'goku xeno super saiyan 4':98,
+ 'vegeta xeno super saiyan 3':95,'vegeta xeno super saiyan 4':97,
+ 'gohan xeno super saiyan 4':97,'broly z legendary super saiyan':97
+};
+const inferFormRating=form=>{
+ const key=normalizePowerKey(form.name),baseKey=normalizePowerKey(form.base);
+ const base=BALANCED_OVR[baseKey]??POWER_OVR[baseKey]??78;
+ const rules=[
+  [/black freezer|freezer black|black frieza/,10],[/ultra instinto|verdadero ultra instinto|ultra ego|beast|bestia|full power|full power/,9],
+  [/blue|god|orange|golden|legendario|berserker|corrupto|destructor/,7],
+  [/super saiyan 4|ssj4|super saiyan 3|ssj3|super perfecto|perfecto/,6],
+  [/super saiyan 2|ssj2|rage|definitivo|absorbido|fusionado/,5],
+  [/super saiyan|ssj|kaioken x20|forma final|quinta forma/,3],
+  [/kaioken|ascendido|segunda forma|tercera forma|transformed/,2],
+  [/oozaru|great ape|primera forma/,1]
+ ];
+ const rule=rules.find(([pattern])=>pattern.test(key));
+ const offset=rule?rule[1]:Math.min(7,Math.max(1,form.form));
+ return Math.max(35,Math.min(99,base+offset));
+};
 export function powerRating(name,r){
  const key=normalizePowerKey(name);
  const compact=value=>normalizePowerKey(value).replace(/[^a-z0-9]/g,'');
- let value=BALANCED_OVR[key];
+ let value=FORM_RATING_OVERRIDES[key];
+ if(value==null)value=BALANCED_OVR[key];
+ if(value==null){const form=CHARACTER_FORMS.find(item=>normalizePowerKey(item.name)===key);if(form)value=inferFormRating(form);}
  if(value==null)value=FORM_OVR[key];
  if(value==null)value=POWER_OVR[key];
  if(value==null){const normalized=compact(key);const hit=Object.entries(BALANCED_OVR).find(([k])=>compact(k)===normalized)||Object.entries(POWER_OVR).find(([k])=>compact(k)===normalized);value=hit?.[1]??60;}
