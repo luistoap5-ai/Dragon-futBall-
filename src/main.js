@@ -475,6 +475,13 @@ function loadCharacterArt(){
    }));
    if(i%24===0){persist();if(['squad','divine','market','codex'].includes(tab))renderView();}
   }
+  // Último barrido individual: cubre personajes que no estaban en el índice de la wiki ni en el primer listado.
+  let finalPending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
+  for(let i=0;i<finalPending.length;i+=5){
+   await Promise.all(finalPending.slice(i,i+5).map(name=>resolveCharacterPortrait(name).catch(()=>'')));
+   persist();
+   if(i%20===0&&['squad','market','codex','divine'].includes(tab))renderView();
+  }
   persist();
   await cacheCharacterPortraits();
   if(['squad','divine','market','codex'].includes(tab))renderView();
@@ -524,7 +531,7 @@ async function retryCharacterPortrait(name,img){
  try{localStorage.setItem(ART_CACHE_KEY,JSON.stringify(characterArt));}catch{}
  img.onerror=null;
  const src=await fetchCharacterPortrait(name).catch(()=> '');
- if(src){img.src=src;return;}
+ if(src&&src!==img.currentSrc&&src!==img.src){img.src=src;return;}
  const holder=img.parentElement;if(!holder)return;
  holder.classList.remove('wiki-portrait');holder.classList.add('portrait-pending');
  const initials=String(name||'?').split(' ').map(x=>x[0]).join('').slice(0,2);
@@ -1056,11 +1063,21 @@ const homeColor=active.club.colors?.[0]||'#55d8ff',awayColor=rivalClub?.colors?.
 let ball={x:450,y:250};
 function draw(){
  ctx.clearRect(0,0,900,500);
- const grass=ctx.createLinearGradient(0,0,900,500);grass.addColorStop(0,'#1b714d');grass.addColorStop(1,'#14583f');ctx.fillStyle=grass;ctx.fillRect(0,0,900,500);
- for(let i=0;i<10;i++){ctx.fillStyle=i%2?'rgba(255,255,255,.025)':'rgba(0,0,0,.035)';ctx.fillRect(20+i*86,20,86,460);}
- ctx.fillStyle='rgba(5,12,20,.32)';ctx.fillRect(0,0,900,18);ctx.fillRect(0,482,900,18);
- ctx.strokeStyle='rgba(255,255,255,.78)';ctx.lineWidth=2.2;ctx.strokeRect(20,20,860,460);
- ctx.beginPath();ctx.moveTo(450,20);ctx.lineTo(450,480);ctx.stroke();
+ const stadium=ctx.createLinearGradient(0,0,0,500);stadium.addColorStop(0,'#17283a');stadium.addColorStop(.5,'#0c1725');stadium.addColorStop(1,'#17283a');ctx.fillStyle=stadium;ctx.fillRect(0,0,900,500);
+ // Gradas y focos: dan profundidad de retransmisión sin distraer del juego.
+ for(let row=0;row<3;row++){
+  ctx.fillStyle=row%2?'rgba(104,142,164,.12)':'rgba(4,10,18,.3)';
+  ctx.fillRect(0,row*9,900,7);ctx.fillRect(0,473+row*9,900,7);
+ }
+ for(let x=28;x<890;x+=22){
+  ctx.fillStyle=(x/22)%2?'rgba(197,218,226,.28)':'rgba(105,161,171,.24)';
+  ctx.fillRect(x,5,3,3);ctx.fillRect(x,492,3,3);
+ }
+ const grass=ctx.createLinearGradient(0,25,900,475);grass.addColorStop(0,'#267b58');grass.addColorStop(.52,'#1d704e');grass.addColorStop(1,'#14583f');ctx.fillStyle=grass;ctx.fillRect(20,30,860,440);
+ for(let i=0;i<10;i++){ctx.fillStyle=i%2?'rgba(255,255,255,.035)':'rgba(0,0,0,.045)';ctx.fillRect(20+i*86,30,86,440);}
+ ctx.fillStyle='rgba(5,12,20,.5)';ctx.fillRect(0,0,900,25);ctx.fillRect(0,475,900,25);
+ ctx.strokeStyle='rgba(255,255,255,.82)';ctx.lineWidth=2.2;ctx.strokeRect(20,30,860,440);
+ ctx.beginPath();ctx.moveTo(450,30);ctx.lineTo(450,470);ctx.stroke();
  ctx.beginPath();ctx.arc(450,250,70,0,Math.PI*2);ctx.stroke();
  ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.arc(450,250,3,0,Math.PI*2);ctx.fill();
  ctx.strokeRect(20,145,115,210);ctx.strokeRect(765,145,115,210);ctx.strokeRect(20,195,45,110);ctx.strokeRect(835,195,45,110);
