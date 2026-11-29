@@ -1,5 +1,5 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter,isTournamentOfPowerPlayer} from './data.js?v=2.36.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter,isTournamentOfPowerPlayer} from './data.js?v=2.37.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,squadSort='rating',characterArt={},characterLore={},dragonApiLoaded=false,calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
 const ART_CACHE_KEY='galactic-career-art-v36';
@@ -880,7 +880,13 @@ async function renderSaveList(){const list=await getCareers();$('#save-list').in
 $('#import-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());const n=await importBackup(data);careers=await getCareers();toast(`Copia importada (${n} carreras).`);if(active)renderGame();else renderHome();}catch(err){alert(err.message||'No se pudo importar el archivo.');}e.target.value='';});
 function playMatch(){
  if(matchTimer){clearInterval(matchTimer);cancelAnimationFrame(matchTimer);matchTimer=null;}
- if(!active.calendar.length)generateSchedule();
+ if(!Array.isArray(active.calendar))active.calendar=[];
+ if(!active.calendar.some(m=>!m.played))generateSchedule();
+ if(!Array.isArray(active.roster))active.roster=[];
+ if(active.roster.length<11&&active.club){
+  const generated=makeRoster(active.club,'');
+  if(Array.isArray(generated)&&generated.length)active.roster=generated;
+ }
  const next=active.calendar.find(m=>!m.played);
  if(!next){toast('No hay partidos pendientes.');return;}
  const rivalClub=careerLeagueClubs().find(c=>c.name===next.opponent)||generateUniverseClubs(active.universeId).find(c=>c.name===next.opponent);
@@ -902,7 +908,7 @@ function playMatch(){
  document.body.append(modal);
  let minute=0,userGoals=0,rivalGoals=0,shotsUser=0,shotsRival=0,cornersUser=0,cornersRival=0,attacksUser=0,attacksRival=0,passesUser=0,subsUsed=0;
  let momentum=50;const playerEnergy=new Map([...userRoster,...rivalPlayers].map(p=>[p.id,Math.max(45,Math.min(100,Number(p.fitness??100)))]));
- let homePossession=true,fieldPosition=48,mentality='balanced',superAttackAvailable=true,matchEnded=false,activeEvent=null,nextEventAt=3,lastTick=performance.now(),lastUi=0,userPossessionTime=0,rivalPossessionTime=0;
+ let homePossession=true,fieldPosition=48,mentality='balanced',superAttackAvailable=true,matchEnded=false,activeEvent=null,nextEventAt=.8,lastTick=performance.now(),lastUi=0,userPossessionTime=0,rivalPossessionTime=0;
  const rand=seeded((Date.now()^Math.floor(Math.random()*1e9))>>>0);
  const roster=active.roster||[];
  if(!Array.isArray(active.starterIds))active.starterIds=roster.slice(0,11).map(p=>p.id);
@@ -1147,7 +1153,7 @@ function playMatch(){
  matchTimer=setInterval(()=>{
   if(matchEnded)return;
   const now=performance.now(),delta=Math.min(.35,Math.max(0,(now-lastTick)/1000));lastTick=now;
-  if(!document.hidden){minute=Math.min(90,minute+delta*.66);if(homePossession)userPossessionTime+=delta;else rivalPossessionTime+=delta;const drain=delta*.055;userRoster.forEach(p=>changeEnergy(p,drain));rivalPlayers.forEach(p=>changeEnergy(p,drain*.92));}
+  minute=Math.min(90,minute+delta*.66);if(homePossession)userPossessionTime+=delta;else rivalPossessionTime+=delta;const drain=delta*.055;userRoster.forEach(p=>changeEnergy(p,drain));rivalPlayers.forEach(p=>changeEnergy(p,drain*.92));
   if(!activeEvent&&minute>=nextEventAt&&minute<90)createOpportunity();
   if(activeEvent&&Date.now()>=activeEvent.deadline)resolveAutomatic();
   if(Date.now()-lastUi>250){lastUi=Date.now();update();}
