@@ -1,5 +1,5 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.23.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.24.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},dragonApiLoaded=false,calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
 const ART_CACHE_KEY='galactic-career-art-v36';
@@ -985,9 +985,14 @@ function tick(){
   }
   if(eventStage===1&&elapsed>1.8)resolveShot();
  }
- const ballEase=1-Math.exp(-dt*.008);
+ const ballEase=1-Math.exp(-dt*.0038);
  ball.x=lerp(ball.x,targetBall.x,ballEase);ball.y=lerp(ball.y,targetBall.y,ballEase);
  movePlayers(dt);
+ if(eventActive){
+  const chasing=attackSide===0?home:away;
+  const chaser=chasing.reduce((best,p)=>Math.hypot(p.x-ball.x,p.y-ball.y)<Math.hypot(best.x-ball.x,best.y-ball.y)?p:best,chasing[0]);
+  if(chaser){const chaseEase=1-Math.exp(-dt*.0019);chaser.x=lerp(chaser.x,ball.x+(attackSide===0?-13:13),chaseEase);chaser.y=lerp(chaser.y,ball.y,chaseEase);}
+ }
  const matchSeconds=Math.min(90*60,minute*60),clockMinutes=Math.floor(matchSeconds/60),clockWholeSeconds=Math.floor(matchSeconds%60),clockTenths=Math.floor((matchSeconds%1)*10);$('#match-minute').textContent=String(clockMinutes).padStart(2,'0')+':'+String(clockWholeSeconds).padStart(2,'0')+'.'+clockTenths;
  draw();
  if(minute>=90){minute=90;$('#match-minute').textContent='90:00.0';finishMatch(false);}

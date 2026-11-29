@@ -1661,3 +1661,44 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ui-green)!
  .match-tools .btn{flex:1;min-width:0;font-size:9px;padding:9px 6px}
  .match-log{min-height:48px;padding:6px 9px}
 }
+
+/* FIX REAL DEL VISOR DE PARTIDO: el canvas se limita al hueco central */
+.match-screen{
+ height:100vh!important;height:100dvh!important;min-height:0!important;
+ display:grid!important;
+ grid-template-rows:auto auto minmax(0,1fr) auto auto!important;
+ align-items:stretch!important;justify-items:stretch!important;
+ gap:clamp(5px,1vh,10px)!important;
+ padding:clamp(8px,1.3vh,16px) clamp(10px,2vw,30px)!important;
+ overflow:hidden!important;
+}
+.match-screen>header{min-height:0!important;width:100%!important}
+.match-screen>.match-score{margin:0!important;min-height:0!important}
+.match-screen>.match-pitch{
+ width:100%!important;max-width:min(100%,calc((100dvh - 210px)*1.8))!important;
+ height:100%!important;min-height:0!important;min-width:0!important;
+ flex:none!important;justify-self:center!important;align-self:center!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ overflow:hidden!important;aspect-ratio:9/5!important;
+}
+.match-screen>.match-pitch>canvas{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;aspect-ratio:9/5!important;
+}
+.match-screen>.match-tools{margin:0!important;min-height:0!important;flex-wrap:wrap!important}
+.match-screen>.match-log{min-height:0!important;height:clamp(42px,7vh,62px)!important;max-height:clamp(42px,7vh,62px)!important;overflow:auto!important}
+.match-screen #match-minute{font-variant-numeric:tabular-nums!important;min-width:92px!important;text-align:center!important}
+@media(max-width:900px){
+ .match-screen{grid-template-rows:auto auto minmax(180px,1fr) auto auto!important;overflow:hidden!important}
+ .match-screen>.match-pitch{width:100%!important;max-width:100%!important;max-height:100%!important}
+ .match-screen>.match-pitch>canvas{width:100%!important;height:100%!important}
+}
+@media(max-width:600px){
+ .match-screen{padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;gap:6px!important}
+ .match-screen>header b{font-size:13px!important}
+ .match-screen>.match-score strong{font-size:27px!important}
+ .match-screen>.match-pitch{min-height:0!important;width:100%!important}
+ .match-screen>.match-tools .btn{font-size:9px!important;padding:8px 6px!important}
+ .match-screen>.match-log{height:44px!important;max-height:44px!important}
+}
