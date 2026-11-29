@@ -2076,3 +2076,22 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ui-green)!
 .live-match-moment.show{animation:matchMomentPop 1.8s cubic-bezier(.16,.84,.24,1) both;}
 @keyframes matchMomentPop{0%{opacity:0;transform:translate(-50%,-35%) scale(.55)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-68%) scale(.94)}}
 @media(prefers-reduced-motion:reduce){.game-shell button,.live-match-screen button{transition:none}.live-match-moment.show{animation:none;opacity:1}}
+
+
+/* Match decisions as centered MADFUT-style modal popups */
+.live-opportunity.is-popup{position:fixed!important;inset:0!important;z-index:10050!important;display:grid!important;place-items:center!important;width:100vw!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0!important;padding:18px!important;overflow-y:auto!important;border:0!important;border-radius:0!important;background:rgba(2,8,15,.80)!important;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.live-opportunity.is-popup .live-opportunity-dialog{width:min(580px,100%);max-height:min(84dvh,720px);overflow-y:auto;padding:20px;border:1px solid #70cbd577;border-radius:18px;background:linear-gradient(145deg,#102b3e 0%,#0b1726 100%);box-shadow:0 24px 90px #000b,0 0 34px #53c9d522;animation:matchDecisionPopup .18s ease-out}
+.live-opportunity.is-popup .live-opportunity-top{margin-bottom:14px}
+.live-opportunity.is-popup .live-event-tag{font-size:11px}
+.live-opportunity.is-popup .live-opportunity-title{font-size:18px;margin-bottom:14px}
+.live-opportunity.is-popup .live-featured-player{padding:12px;margin:10px 0 14px}
+.live-opportunity.is-popup .live-player-select{gap:9px}
+.live-opportunity.is-popup .live-player-select>button{padding:11px;min-height:62px}
+.live-opportunity.is-popup .live-action-title{font-size:10px;margin:15px 0 9px}
+.live-opportunity.is-popup .live-action-grid{gap:9px}
+.live-opportunity.is-popup .live-action-card{min-height:82px;padding:12px}
+.live-opportunity.is-popup .live-action-card b{font-size:11px}
+.live-opportunity.is-popup .live-action-card small{font-size:9px}
+.live-opportunity.is-popup .live-aim-zones button{min-height:94px}
+@keyframes matchDecisionPopup{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:560px){.live-opportunity.is-popup{padding:12px!important}.live-opportunity.is-popup .live-opportunity-dialog{padding:15px;border-radius:15px;max-height:88dvh}.live-opportunity.is-popup .live-opportunity-title{font-size:15px}.live-opportunity.is-popup .live-player-select>button{padding:8px;min-height:54px}.live-opportunity.is-popup .live-action-card{min-height:68px;padding:9px}.live-opportunity.is-popup .live-aim-zones button{min-height:80px}}
