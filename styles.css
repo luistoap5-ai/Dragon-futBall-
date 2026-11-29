@@ -1825,3 +1825,27 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ui-green)!
 .live-pitch-label{z-index:2;max-width:70%;font-size:9px;opacity:.88;pointer-events:none}
 @media(max-width:900px){.live-pitch{height:clamp(220px,32vh,320px)}}
 @media(max-width:560px){.live-pitch{height:210px}#live-pitch-canvas{height:100%}}
+
+/* Campo con proporciones reales y jugadores representados como camisetas */
+.live-pitch{
+ width:min(100%,780px)!important;
+ height:auto!important;
+ aspect-ratio:3/2!important;
+ margin:0 auto!important;
+ background:#236d4d!important;
+}
+#live-pitch-canvas{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:fill}
+.live-pitch-wrap{display:flex;justify-content:center;align-items:center}
+.live-featured-player{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0 10px;border:1px solid #ffffff20;border-radius:9px;background:linear-gradient(100deg,#19374a,#14283a)}
+.live-featured-player .portrait{width:42px;height:50px;flex:none}
+.live-featured-player>span{display:grid;gap:4px;min-width:0}
+.live-featured-player>span b{font:900 12px var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live-featured-player>span small{font-size:9px;color:#a8bacb}
+.live-featured-player>strong{margin-left:auto;color:#f0d18a;font:900 19px var(--display)}
+.live-featured-player>em{font-style:normal;font-size:7px;letter-spacing:.8px;color:#8fd7c2}
+@media(max-width:560px){
+ .live-pitch{width:100%!important;aspect-ratio:3/2!important;height:auto!important}
+ .live-featured-player{gap:7px;padding:7px}
+ .live-featured-player .portrait{width:34px;height:42px}
+ .live-featured-player>em{max-width:62px;text-align:right}
+}
