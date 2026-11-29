@@ -64,7 +64,7 @@ async function fetchCharacterPortrait(name){
    const canonical=value=>normalizeCharacterName(value)
     .replace(/^son/,'').replace(/supersaiyan1/g,'supersaiyan').replace(/ssj1/g,'ssj')
     .replace(/frieza/g,'freezer').replace(/ultrainstinto/g,'ultrainstinct')
-    .replace(/segundaforma/g,'secondform').replace(/terceraforma/g,'thirdform').replace(/formafinal/g,'finalform')
+    .replace(/segundaforma|2ndform/g,'secondform').replace(/terceraforma|3rdform/g,'thirdform').replace(/formafinal/g,'finalform')
     .replace(/senal/g,'sign').replace(/maximo/g,'mastered').replace(/kaio-?ken/g,'kaioken');
    const baseKey=canonical(form.base);
    const descriptor=value=>{
