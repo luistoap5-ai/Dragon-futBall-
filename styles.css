@@ -1225,3 +1225,27 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(51,111,166,.2),transpar
 @media(prefers-reduced-motion:reduce){
  .nav-item,.player-card,.codex-card,.club-option,.competition-card,.btn,.portrait img{transition:none!important}
 }
+
+
+/* Career Mode refresh — broadcast-quality football management UI */
+:root{--bg:#07111d;--panel:#111f30;--panel2:#172a40;--line:rgba(177,204,226,.14);--cyan:#73e0d1;--gold:#e8c77d}
+.game-shell{min-height:100vh;background:radial-gradient(ellipse at 82% -8%,rgba(49,120,155,.2),transparent 38%),linear-gradient(180deg,#091725,#07111d 60%,#080f19)}
+.game-main{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto auto 1fr;min-height:100vh}
+.topbar{grid-column:1/-1;height:78px;padding:0 clamp(18px,3vw,44px);background:rgba(7,16,27,.94);border-bottom:1px solid rgba(147,184,211,.16);backdrop-filter:blur(16px)}
+.topbar-brand{display:flex;align-items:center;gap:12px}.topbar-brand .brand-emblem{width:42px;height:42px;border-radius:10px;background:linear-gradient(145deg,#b8e4df,#368b99);color:#061722;box-shadow:0 6px 20px #0005}
+.topbar-brand b{font:900 17px var(--display);letter-spacing:1px}.topbar-brand small{display:block;margin-top:4px;color:#8da7bd;font-size:9px;letter-spacing:1px}
+.topbar-meta{display:flex;align-items:center;gap:20px}.topbar-meta>div{display:grid;gap:4px}.topbar-meta small{color:#8199ad;font-size:8px;letter-spacing:1.2px}.topbar-meta b{color:#f2f6fa;font-size:12px}
+.career-nav{grid-column:1;grid-row:2/4;position:sticky;top:0;align-self:start;height:calc(100vh - 78px);overflow:auto;padding:20px 12px;background:linear-gradient(180deg,#0b1928,#091421);border-right:1px solid rgba(147,184,211,.14)}
+.nav-group{margin-bottom:20px}.nav-group-label{display:block;padding:0 12px 8px;color:#6e879d;font-size:8px;font-weight:900;letter-spacing:1.8px}
+.nav-group-items{display:grid;gap:4px}.nav-item{margin:0 2px;padding:11px 12px;border-radius:8px;color:#a8b8c8;font-size:11px}
+.nav-item span{font-size:16px;color:#83a2b8}.nav-item.active{background:linear-gradient(100deg,rgba(86,191,180,.2),rgba(53,114,155,.12));box-shadow:inset 3px 0 #72dfd0;color:#f6fbff}
+.view{grid-column:2;grid-row:2/4;width:100%;max-width:1700px;padding:28px clamp(18px,2.6vw,42px) 60px}
+.view-heading{margin-bottom:25px}.view-heading h1{font-size:clamp(28px,3vw,42px);letter-spacing:-1.3px}.view-heading p{font-size:12px}
+.panel,.metric-card,.squad-pitch-panel,.squad-side,.squad-all,.calendar-app,.market-results,.market-filters{border-radius:14px;border-color:rgba(158,190,216,.14);box-shadow:0 14px 36px rgba(0,0,0,.2)}
+.panel{background:linear-gradient(145deg,rgba(21,39,58,.97),rgba(12,24,38,.98))}
+.metric-card{background:linear-gradient(145deg,#1a3048,#101e30);border-radius:12px}.metric-card small{letter-spacing:1.4px}
+.btn{border-radius:8px}.btn.primary{background:linear-gradient(110deg,#5fc8b9,#317fa1);color:#041923}
+.player-card,.club-option,.competition-card{border-radius:12px}
+@media(max-width:900px){.game-main{grid-template-columns:190px minmax(0,1fr)}}
+@media(max-width:700px){.game-main{display:flex;flex-direction:column}.topbar{height:auto;min-height:68px;padding:10px 12px}.topbar-brand b{font-size:12px}.topbar-brand small{font-size:7px}.topbar-meta{gap:8px}.topbar-meta>div{display:none}.career-nav{position:sticky;z-index:20;top:0;width:100%;height:auto;max-height:none;overflow-x:auto;overflow-y:hidden;padding:7px 8px;border-right:0;border-bottom:1px solid var(--line)}.career-nav .nav-group{display:none}.career-nav .nav-group-items{display:flex;gap:4px;white-space:nowrap}.career-nav .nav-item{flex:0 0 auto;padding:9px 10px}.career-nav .nav-item small{font-size:9px}.view{padding:18px 12px 80px}}
+@media(prefers-reduced-motion:no-preference){.panel,.metric-card,.player-card,.competition-card,.market-results{animation:careerRise .42s ease both}@keyframes careerRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}

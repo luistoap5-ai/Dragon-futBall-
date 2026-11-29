@@ -14,7 +14,7 @@ export const UNIVERSES = [
 ].map(([id,name,destroyer,kaioshin,angel,mood],i)=>({id,name,destroyer,kaioshin,angel,mood,index:i+1,accent:['#5ce1e6','#ed70c5','#8d9cff','#c4a0ff','#e9c46a','#ff965c','#52a7ff','#92d17d','#ed6c74','#b6a2ff','#ffce68','#70c6a5'][i]}));
 
 export const DIVINE_AUTHORITIES = {
- supreme:'Sumo Sacerdote',
+ supreme:'Daishinkan',
  rulers:['Zeno','Zeno del Futuro'],
  note:'Los nombres de las deidades se normalizan para el juego; algunas transliteraciones varían entre doblajes y fuentes.'
 };
@@ -547,7 +547,7 @@ export const CHARACTERS = [...new Set([
  'Mojito',
  'Kus',
  'Marcarita',
- 'Martinu' ])];
+ 'Martinu' ])].filter(name=>!['sumosacerdote','gransacerdote','grandpriest'].includes(String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')));
 
 
 export const CHARACTER_FORMS = [];
@@ -563,7 +563,7 @@ export function seeded(seed){let x=seed>>>0;return ()=>{x=(x*1664525+1013904223)
 // Valoraciones futbolísticas inspiradas en la escala de poder relativa de Dragon Ball.
 // ORO 80-99 · PLATA 65-79 · BRONCE 40-64. No son niveles oficiales de poder.
 const POWER_OVR={
- 'goku':96,'son goku':96,'vegeta':95,'gohan':94,'gohan beast':98,'gohan bestia':98,'piccolo':88,'orange piccolo':93,'broly':95,'broly (super)':95,'gogeta':99,'vegito':99,'vegetto':99,'jiren':96,'beerus':99,'bills':99,'whis':99,'vados':99,'champa':96,'hit':91,'toppo':90,'dyspo':87,'freezer':96,'frieza':96,'golden freezer':97,'black freezer':99,'cell':86,'cell max':91,'majin buu':88,'boo':88,'kid buu':89,'super buu':90,'android 17':88,'androide 17':88,'androide 18':82,'krillin':73,'krillin':73,'yamcha':68,'tien':72,'ten shinhan':72,'roshi':66,'master roshi':66,'trunks':87,'future trunks':89,'goten':79,'caulifla':85,'kale':88,'kefla':94,'cabba':82,'frost':82,'zamasu':90,'goku black':94,'fused zamasu':97,'zamas pothala':97,'raditz':65,'nappa':70,'bardock':76,'king vegeta':74,'paragus':68,'zarbon':65,'dodoria':64,'ginyu':72,'jeice':66,'burter':67,'recoome':68,'guldo':55,'king cold':77,'cooler':91,'janemba':91,'omega shenron':98,'baby':89,'super 17':91,'gas':95,'merus':92,'gamma 1':84,'gamma 2':84,'cell jr':68,'saonel':76,'pilina':76,'bergamo':78,'lavender':73,'basil':73,'ribrianne':70,'anilaza':89,'obuni':75,'kakunsa':67,'rozie':68,'botamo':63,'magetta':71,'monaka':45,'mr satan':40,'mr. satan':40,'yamcha':68,'dende':48,'bulma':35,'videl':49,'pan':78,'uub':84,'nail':72,'kami':65,'king kai':62,'supreme kai':74,'shin':74,'kibito':68,'kibitoshin':78,'grand priest':99,'zeno':99,'rey de todo':99,'porunga':88,'shenron':85,
+ 'goku':96,'son goku':96,'vegeta':95,'gohan':94,'gohan beast':98,'gohan bestia':98,'piccolo':88,'orange piccolo':93,'broly':95,'broly (super)':95,'gogeta':99,'vegito':99,'vegetto':99,'jiren':96,'beerus':99,'bills':99,'whis':99,'vados':99,'champa':96,'hit':91,'toppo':90,'dyspo':87,'freezer':96,'frieza':96,'golden freezer':97,'black freezer':99,'cell':86,'cell max':91,'majin buu':88,'boo':88,'kid buu':89,'super buu':90,'android 17':88,'androide 17':88,'androide 18':82,'krillin':73,'krillin':73,'yamcha':68,'tien':72,'ten shinhan':72,'roshi':66,'master roshi':66,'trunks':87,'future trunks':89,'goten':79,'caulifla':85,'kale':88,'kefla':94,'cabba':82,'frost':82,'zamasu':90,'goku black':94,'fused zamasu':97,'zamas pothala':97,'raditz':65,'nappa':70,'bardock':76,'king vegeta':74,'paragus':68,'zarbon':65,'dodoria':64,'ginyu':72,'jeice':66,'burter':67,'recoome':68,'guldo':55,'king cold':77,'cooler':91,'janemba':91,'omega shenron':98,'baby':89,'super 17':91,'gas':95,'merus':92,'gamma 1':84,'gamma 2':84,'cell jr':68,'saonel':76,'pilina':76,'bergamo':78,'lavender':73,'basil':73,'ribrianne':70,'anilaza':89,'obuni':75,'kakunsa':67,'rozie':68,'botamo':63,'magetta':71,'monaka':45,'mr satan':40,'mr. satan':40,'yamcha':68,'dende':48,'bulma':35,'videl':49,'pan':78,'uub':84,'nail':72,'kami':65,'king kai':62,'supreme kai':74,'shin':74,'kibito':68,'kibitoshin':78,'grand priest':99,'daishinkan':99,'daishinkan':99,'zeno':99,'rey de todo':99,'porunga':88,'shenron':85,
  'pikkon':83,'tapion':78,'hirudegarn':89,'bojack':87,'turles':78,'slug':78,'garlic jr.':70,'android 16':77,'android 19':61,'dr gero':63,'dr. gero':63,'mercenary tao':61,'king piccolo':74,'tambourine':57,'nam':50,'jaco':58,'arale':95,'shallot':82,'giblet':84,'cumber':92,'hearts':94,'mira':89,'towa':55,'fu':90,'demigra':90,'chronoa':80,
  'sumo sacerdote':99,
  'gran sacerdote':99,
@@ -687,7 +687,7 @@ export function powerRating(name,r){
  return Math.max(35,Math.min(99,value));
 }
 export function ratingTier(rating){return rating>=80?'ORO':rating>=65?'PLATA':'BRONCE';}
-export function makePlayer(name,seed,index=0){const r=seeded(seed+index*977);const pos=POSITIONS[Math.floor(r()*POSITIONS.length)];const rating=powerRating(name,r),tier=ratingTier(rating);const stat=(base,spread=12)=>Math.max(30,Math.min(99,Math.round(rating-8+r()*spread)));return {id:`pl-${seed}-${index}`,name,age:Math.floor(17+r()*18),position:playerRole(name),rating,tier,potential:Math.min(99,rating+Math.floor(r()*Math.max(2,12+(95-rating)*.3))),pace:stat(),shooting:stat(),passing:stat(),dribbling:stat(),defending:stat(),physical:stat(),stamina:stat(),ki:Math.min(99,Math.max(30,rating+Math.floor(r()*9))),morale:70,fitness:100,energy:100,value:Math.round((rating*rating*1300)/1000)*1000,salary:Math.round(rating*1700/100)*100,contract:Math.floor(1+r()*4),race:RACES[Math.floor(r()*RACES.length)],transformations:r()<.38?['Estado base','Super Saiyan']:['Estado base'],injury:null,goals:0,assists:0,apps:0,origin:'Personaje canon'};}
+export function makePlayer(name,seed,index=0){const r=seeded(seed+index*977),position=playerRole(name),rating=powerRating(name,r),tier=ratingTier(rating);const profile={POR:{pace:-12,shooting:-24,passing:-3,dribbling:-12,defending:12,physical:7},DFC:{pace:-3,shooting:-15,passing:-2,dribbling:-8,defending:13,physical:10},LI:{pace:7,shooting:-5,passing:3,dribbling:5,defending:7,physical:3},LD:{pace:7,shooting:-5,passing:3,dribbling:5,defending:7,physical:3},MCD:{pace:-2,shooting:-5,passing:8,dribbling:1,defending:9,physical:5},MC:{pace:1,shooting:1,passing:10,dribbling:7,defending:2,physical:0},MCO:{pace:3,shooting:7,passing:10,dribbling:9,defending:-8,physical:-2},EI:{pace:11,shooting:8,passing:1,dribbling:10,defending:-9,physical:-1},ED:{pace:11,shooting:8,passing:1,dribbling:10,defending:-9,physical:-1},DC:{pace:5,shooting:13,passing:-3,dribbling:6,defending:-16,physical:7}}[position]||{};const stat=key=>Math.max(25,Math.min(99,Math.round(rating-7+(profile[key]||0)+(r()*10-5))));return {id:`pl-${seed}-${index}`,name,age:Math.floor(17+r()*18),position,rating,tier,potential:Math.min(99,rating+Math.floor(r()*Math.max(2,12+(95-rating)*.3))),pace:stat('pace'),shooting:stat('shooting'),passing:stat('passing'),dribbling:stat('dribbling'),defending:stat('defending'),physical:stat('physical'),stamina:Math.max(30,Math.min(99,Math.round(rating-4+r()*9))),ki:Math.min(99,Math.max(30,rating+Math.floor(r()*9))),morale:70,fitness:100,energy:100,value:Math.round((rating*rating*1300)/1000)*1000,salary:Math.round(rating*1700/100)*100,contract:Math.floor(1+r()*4),race:RACES[Math.floor(r()*RACES.length)],transformations:[],injury:null,goals:0,assists:0,apps:0,origin:'Personaje canon'};}
 
 /* Plantillas base de grupos canon. La carrera amplía cada universo a 16 clubes, dos divisiones de ocho y 18 personajes de Dragon Ball por club. Los nombres de los clubes son identidades de juego; los futbolistas son personajes existentes de Dragon Ball. */
 export const UNIVERSE_TEAMS = {
@@ -757,7 +757,7 @@ const NON_PLAYER_ENTRIES=new Set([
  'heeters','parabrothers','parabrothers','autómatasdelagalaxia',
  'escuelatortuga','escuelagrulla','patrullagalactica','ejercitodebabidi'
 ]);
-const ROSTER_PROFILE=[['POR',1],['DFC',3],['LI',1],['LD',1],['MCD',2],['MC',2],['MCO',2],['EI',2],['ED',2],['DC',2]];
+const ROSTER_PROFILE=[['POR',2],['DFC',3],['LI',1],['LD',1],['MCD',2],['MC',2],['MCO',2],['EI',1],['ED',1],['DC',3]];
 export function isPlayableCharacter(name){const key=rosterKey(name);return !!key&&!DIVINE_PLAYER_EXCLUSIONS.has(key)&&!NON_PLAYER_ENTRIES.has(key);}
 function buildUniverseLeagueTeams(universeId){
  const base=(UNIVERSE_TEAMS[universeId]||[]).map(t=>({...t,players:[...(t.players||[])]}));
@@ -800,8 +800,8 @@ const POSITION_GROUPS={
 };
 const CHARACTER_POSITION_MAP=Object.fromEntries(Object.entries(POSITION_GROUPS).flatMap(([role,names])=>names.map(name=>[rosterKey(name),role])));
 const DIVINE_POSITION_MAP={
- 'Goku':'DC','Vegeta':'DC','Freezer':'DC','Frieza':'DC','Jiren':'DC','Broly':'DC',
- 'Sumo Sacerdote':'MCO','Gran Sacerdote':'MCO','Grand Priest':'MCO','Daishinkan':'MCO','Zeno':'DC','Zeno del Futuro':'MCO',
+ 'Goku':'DC','Vegeta':'MCD','Freezer':'EI','Frieza':'EI','Jiren':'DFC','Broly':'DC','Gohan':'MCO','Piccolo':'DFC','Whis':'POR','Beerus':'MCD','Bills':'MCD','Hit':'MC','Toppo':'DFC','Dyspo':'LD','Android 17':'ED','Androide 17':'ED',
+ 'Daishinkan':'MCO','Sumo Sacerdote':'MCO','Gran Sacerdote':'MCO','Grand Priest':'MCO','Zeno':'DC','Zeno del Futuro':'MCO',
  'Iwen':'DC','Araq':'DC','Vermoud':'DC','Rhumou-shi':'DC','Liquier':'EI','Jerez':'EI','Mosco':'DC','Quitela':'ED','Arak':'DC','Champa':'DC','Beerus':'DC','Liquiir':'EI','Sidra':'DC','Belmod':'DC','Rumsshi':'DC','Geene':'MC',
  'Anat':'MCO','Perú':'MCO','Ea':'MCO','Kur':'MCO','Ogma':'MC','Huwa':'MC','Shin':'MCO','Ill':'MC','Lou':'MCO','Gowas':'MCO','Kai':'MC','Ugg':'MCO',
  'Awamo':'ED','Sour':'EI','Camparli':'ED','Conic':'EI','Cucatail':'ED','Vados':'ED','Whis':'EI','Korn':'ED','Mojito':'EI','Kus':'ED','Marcarita':'EI','Martinu':'ED'
