@@ -7,7 +7,7 @@ self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET')return;
  const url=new URL(event.request.url);
  const isAppAsset=url.pathname.endsWith('.js')||url.pathname.endsWith('.css')||url.pathname.endsWith('.svg')||url.pathname.endsWith('.webmanifest');
- const isDragonBallImage=/\.(png|jpe?g|webp|gif)$/i.test(url.pathname)&&/(dragonball-api\.com|fandom\.com|wikimedia\.org)$/i.test(url.hostname);
+ const isDragonBallImage=/\.(png|jpe?g|webp|gif)$/i.test(url.pathname)&&/(dragonball-api\.com|fandom\.com|wikia\.nocookie\.net|wikimedia\.org)$/i.test(url.hostname);
  event.respondWith(caches.match(event.request).then(hit=>hit||fetch(event.request).then(response=>{if(response.ok||response.type==='opaque'){const copy=response.clone();caches.open(isDragonBallImage?IMAGE_CACHE:CACHE).then(c=>c.put(event.request,copy));}return response;}).catch(()=>{
    if(event.request.mode==='navigate')return caches.match('./index.html');
    return new Response('Recurso no disponible sin conexión',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
