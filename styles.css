@@ -2238,3 +2238,21 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#6ed
  .metric-card{min-height:88px!important;padding:12px!important}
 }
 @media(prefers-reduced-motion:reduce){.view{animation:none!important}.career-nav .nav-item,.metric-card,.btn{transition:none!important}}
+
+/* v2.47 — viewport sizing and desktop layout correction */
+html,body,#app{width:100%;max-width:none;min-height:100%;overflow-x:hidden}
+.game-shell{width:100%;min-height:100vh;overflow-x:clip}
+.game-main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;display:block!important;overflow:visible}
+.view{width:100%!important;max-width:none!important;margin:0!important;padding:clamp(16px,2.2vw,34px) clamp(18px,3vw,52px) 72px!important}
+.topbar{width:100%;display:flex;flex-wrap:wrap;gap:clamp(12px,1.8vw,28px);padding-inline:clamp(14px,2.5vw,40px)!important}
+.topbar-brand{flex:0 1 auto}
+.top-career-nav{flex:1 1 400px;display:flex;justify-content:center;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.top-career-nav .top-tab{white-space:nowrap}
+.topbar-meta{flex:0 0 auto;margin-left:auto}
+.career-nav{width:100%;justify-content:center;flex-wrap:nowrap}
+.view>*{min-width:0}
+.view-heading{flex-wrap:wrap}
+.dashboard-hero,.dashboard-layout,.metric-grid,.two-col,.competition-hub,.divine-grid,.player-grid{max-width:none}
+@media(min-width:1500px){.view{padding-inline:clamp(34px,3.4vw,70px)!important}.metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.two-col{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+@media(max-width:1050px){.topbar{height:auto;min-height:68px;padding-block:12px!important}.top-career-nav{order:3;flex-basis:100%;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}.topbar-meta{margin-left:auto}}
+@media(max-width:760px){.view{padding:16px 12px 50px!important}.topbar{gap:10px}.top-career-nav{gap:4px}.career-nav{justify-content:flex-start}}
