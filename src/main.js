@@ -914,7 +914,7 @@ function playMatch(){
 
  const rivalPlayers=awayRoster.length?awayRoster:roster.slice(0,11);
  // Campo 2D con posiciones y movimiento continuo para los 22 jugadores.
- const pitchCanvas=el('live-pitch-canvas'),pitchCtx=pitchCanvas.getContext('2d');
+ const pitchCanvas=modal.querySelector('#live-pitch-canvas'),pitchCtx=pitchCanvas.getContext('2d');
  const formation=[[65,280],[205,105],[205,220],[205,340],[205,455],[390,130],[420,280],[390,430],[650,130],[700,280],[650,430]];
  const makePitchSide=(players,team)=>players.slice(0,11).map((p,i)=>{const base=formation[i]||[300,280];return {p,i,team,x:team==='user'?base[0]:1000-base[0],y:base[1],tx:team==='user'?base[0]:1000-base[0],ty:base[1]};});
  const pitchPlayers=[...makePitchSide(userRoster,'user'),...makePitchSide(rivalPlayers,'rival')];
