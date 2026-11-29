@@ -974,7 +974,7 @@ function resolveShot(){
 function tick(){
  if(paused||matchEnded)return;
  const now=performance.now(),dt=Math.min(50,now-lastTick);lastTick=now;
- minute+=dt/1000*speed;
+ minute+=dt/6000*speed;
  if(!eventActive&&minute>=nextEventMinute)startAttack();
  if(eventActive){
   const elapsed=minute-eventStartMinute;
