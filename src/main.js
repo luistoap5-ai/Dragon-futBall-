@@ -97,6 +97,19 @@ async function fetchCharacterPortrait(name){
   // Una forma sin imagen exacta se queda sin retrato: nunca hereda el de su personaje base.
   return '';
  }
+ // Para personajes normales, consulta también el endpoint individual por nombre.
+ // Solo acepta coincidencias de nombre (o alias conocido), evitando asignar el retrato de otro personaje.
+ try{
+  const response=await fetch('https://dragonball-api.com/api/characters?name='+encodeURIComponent(name),{headers:{Accept:'application/json'}});
+  if(response.ok){
+   const payload=await response.json(),entries=Array.isArray(payload)?payload:(payload?.items||[]);
+   const alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];
+   const wanted=normalizeCharacterName(name),aliasKey=normalizeCharacterName(alias||'');
+   const record=entries.find(item=>normalizeCharacterName(item?.name)===wanted)
+    ||(aliasKey?entries.find(item=>normalizeCharacterName(item?.name)===aliasKey):null);
+   if(record?.image){cacheCharacterArt(name,record.image,false);return record.image;}
+  }
+ }catch{}
  for(const lang of ['es','en']){
   try{
    const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent('"'+name+'"')+'&gsrnamespace=0&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=900';
