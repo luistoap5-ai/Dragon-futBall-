@@ -1629,3 +1629,35 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ui-green)!
  .transfer-history-row>*:nth-child(4){grid-column:1!important}
  .transfer-history-row>*:nth-child(5){grid-column:2!important;grid-row:2!important}
 }
+
+/* Partido 2D: campo completo y reloj de retransmisión */
+.match-screen{height:100dvh;min-height:0;overflow:hidden;gap:0;padding:clamp(10px,1.8vh,22px) clamp(12px,3vw,48px)}
+.match-screen header{flex:0 0 auto;min-height:48px}
+.match-screen header b{font-size:clamp(16px,1.8vw,24px)}
+.match-score{flex:0 0 auto;margin:clamp(4px,1vh,12px) 0;gap:clamp(10px,2vw,22px)}
+.match-score strong{font-size:clamp(30px,4vh,44px)}
+.match-score small{font-variant-numeric:tabular-nums;min-width:76px;font-size:clamp(12px,1.5vh,15px);font-weight:800;letter-spacing:.7px}
+.match-pitch{flex:1 1 auto;min-height:0;width:min(100%,calc((100dvh - 285px)*1.8));max-width:1500px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(151,235,201,.42);border-radius:7px;background:#102b20;box-shadow:0 0 0 4px #07120d,0 16px 55px #0009,0 0 45px #28d99a18}
+.match-pitch canvas{display:block;width:100%;height:auto;max-height:100%;object-fit:contain;aspect-ratio:9/5}
+.match-tools{flex:0 0 auto;margin:clamp(7px,1.2vh,14px) 0;gap:10px}
+.match-log{flex:0 0 auto;width:min(100%,1100px);min-height:52px;max-height:76px;overflow:auto;padding:7px 14px}
+.match-log p{font-variant-numeric:tabular-nums}
+@media(max-width:900px){
+ .match-screen{height:100dvh;overflow-y:auto;justify-content:flex-start}
+ .match-pitch{flex:0 0 auto;width:100%;min-height:0}
+ .match-pitch canvas{width:100%;height:auto;max-height:none}
+ .match-tools{flex-wrap:wrap}
+ .match-log{max-height:110px}
+}
+@media(max-width:600px){
+ .match-screen{padding:10px 8px calc(10px + env(safe-area-inset-bottom))}
+ .match-screen header{min-height:40px}
+ .match-screen header b{font-size:14px}
+ .match-score{gap:9px}
+ .match-score strong{font-size:28px}
+ .match-score small{min-width:68px;font-size:11px}
+ .match-pitch{width:100%;border-radius:4px}
+ .match-tools{gap:6px;margin:9px 0}
+ .match-tools .btn{flex:1;min-width:0;font-size:9px;padding:9px 6px}
+ .match-log{min-height:48px;padding:6px 9px}
+}
