@@ -1017,7 +1017,7 @@ function playMatch(){
  const createOpportunity=()=>{
   const players=homePossession?three(userRoster,'dribbling'):three(userRoster,'defending');
   activeEvent={type:homePossession?'attack':'defend',players,selected:players[0],deadline:Date.now()+8000,duration:8000};
-  ballCarrierTeam=homePossession?'user':'rival';ballCarrierIndex=(homePossession?userRoster:rivalPlayers).findIndex(p=>p.id===players[0]?.id);if(ballCarrierIndex<0)ballCarrierIndex=0;
+  ballCarrierTeam=homePossession?'user':'rival';ballCarrierIndex=homePossession?userRoster.findIndex(p=>p.id===players[0]?.id):pitchRand(rivalPlayers.length);if(ballCarrierIndex<0)ballCarrierIndex=0;
   if(homePossession)attacksUser++;else attacksRival++;
   renderOpportunity();
  };
