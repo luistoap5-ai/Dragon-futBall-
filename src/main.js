@@ -986,9 +986,6 @@ function playMatch(){
   const hs=activeAtHome?userGoals:rivalGoals,as=activeAtHome?rivalGoals:userGoals;
   el('live-home-score').textContent=hs;el('live-away-score').textContent=as;
   el('live-time-progress').style.width=(minute/90*100)+'%';
-  el('live-ball').style.left=clamp(fieldPosition,4,96)+'%';
-  el('live-home-dots').style.transform='translateX('+(fieldPosition-48)*.14+'px)';
-  el('live-away-dots').style.transform='translateX('+(fieldPosition-48)*.14+'px)';
   updateStats();
  };
  const availableActions=()=>homePossession?[
@@ -1050,7 +1047,7 @@ function playMatch(){
    shotsUser++;const shotKeeper=rivalPlayers.find(p=>p.position==='POR')||rivalPlayers[0];ballFlight={x:ownerX(),y:ownerY(),tx:970,ty:280};addLog(attacker.name+' arma la pierna · duelo de tiro contra '+shotKeeper.name+'.','chance');activeEvent={type:'aim',attacker,keeper:shotKeeper,attackScore:atk,deadline:Date.now()+4800,duration:4800};fieldPosition=clamp(fieldPosition+9,25,91);renderOpportunity();return;
   }
   if(isAttack){
-   if(success){if(action==='pass'||action==='switch')passesUser++;fieldPosition=clamp(fieldPosition+(action==='dribble'?13:action==='switch'?9:11),15,91);addLog(attacker.name+' · '+attackStat.toUpperCase()+' '+Math.round(atk)+' vs '+defender.name+' · '+defendStat.toUpperCase()+' '+Math.round(def)+'. '+(action==='dribble'?'Supera a su marcador.':action==='switch'?'Cambia el juego hacia la otra banda.':'Filtra un pase entre líneas.'),'positive');homePossession=true;}
+   if(success){if(action==='pass'||action==='switch'){passesUser++;const options=userRoster.map((p,i)=>({p,i})).filter(x=>x.p.id!==attacker.id);if(options.length)ballCarrierIndex=options[pitchRand(options.length)].i;}fieldPosition=clamp(fieldPosition+(action==='dribble'?13:action==='switch'?9:11),15,91);addLog(attacker.name+' · '+attackStat.toUpperCase()+' '+Math.round(atk)+' vs '+defender.name+' · '+defendStat.toUpperCase()+' '+Math.round(def)+'. '+(action==='dribble'?'Supera a su marcador.':action==='switch'?'Cambia el juego hacia la otra banda.':'Filtra un pase entre líneas.'),'positive');homePossession=true;}
    else{addLog(defender.name+' · '+defendStat.toUpperCase()+' '+Math.round(def)+' gana a '+attacker.name+' · '+attackStat.toUpperCase()+' '+Math.round(atk)+' y recupera el balón.','turnover');switchPossession(false);}
   }else{
    if(success){addLog(chosen.name+' · '+defendStat.toUpperCase()+' '+Math.round(def)+' gana a '+rivalAttacker.name+' · '+attackStat.toUpperCase()+' '+Math.round(atk)+'. '+(action==='tackle'?'Entra limpio y roba el balón.':action==='anticipate'?'Se adelanta al pase y corta la acción.':action==='press'?'Fuerza el error del rival.':'Aguanta y cierra el camino al área.'),'positive');switchPossession(true);}
