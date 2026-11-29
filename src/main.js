@@ -901,7 +901,7 @@ function playMatch(){
  '</main><aside class="live-match-aside"><section class="live-aside-card"><h3>ESTADÍSTICAS</h3><div id="live-stats"></div></section><section class="live-aside-card"><h3>ALINEACIÓN</h3><div id="live-lineup"></div></section><section class="live-aside-card live-bench-card"><h3>SUPLENTES</h3><div id="live-bench"></div></section><button id="match-auto" class="live-quick-sim">⏩ SIMULAR RESTO DEL PARTIDO</button><button id="match-finish" class="live-forfeit">FINALIZAR PARTIDO</button></aside></div>';
  document.body.append(modal);
  let minute=0,userGoals=0,rivalGoals=0,shotsUser=0,shotsRival=0,cornersUser=0,cornersRival=0,attacksUser=0,attacksRival=0,passesUser=0,subsUsed=0;
- let momentum=50;const playerEnergy=new Map([...userRoster,...rivalPlayers].map(p=>[p.id,clamp(Number(p.fitness??100),45,100)]));
+ let momentum=50;const playerEnergy=new Map([...userRoster,...rivalPlayers].map(p=>[p.id,Math.max(45,Math.min(100,Number(p.fitness??100)))]));
  let homePossession=true,fieldPosition=48,mentality='balanced',superAttackAvailable=true,matchEnded=false,activeEvent=null,nextEventAt=3,lastTick=performance.now(),lastUi=0,userPossessionTime=0,rivalPossessionTime=0;
  const rand=seeded((Date.now()^Math.floor(Math.random()*1e9))>>>0);
  const roster=active.roster||[];
