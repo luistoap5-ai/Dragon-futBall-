@@ -1,8 +1,8 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.12.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.13.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
-const ART_CACHE_KEY='galactic-career-art-v31';
+const ART_CACHE_KEY='galactic-career-art-v32';
 const LORE_CACHE_KEY='galactic-career-lore-v1';
 const CHARACTER_API_CACHE=new Map(),CHARACTER_ART_PENDING=new Map();
 try{characterLore=JSON.parse(localStorage.getItem(LORE_CACHE_KEY)||'{}')||{};}catch{}
@@ -97,6 +97,19 @@ async function fetchCharacterPortrait(name){
   // Una forma sin imagen exacta se queda sin retrato: nunca hereda el de su personaje base.
   return '';
  }
+ // Para personajes normales, consulta también el endpoint individual por nombre.
+ // Solo acepta coincidencias de nombre (o alias conocido), evitando asignar el retrato de otro personaje.
+ try{
+  const response=await fetch('https://dragonball-api.com/api/characters?name='+encodeURIComponent(name),{headers:{Accept:'application/json'}});
+  if(response.ok){
+   const payload=await response.json(),entries=Array.isArray(payload)?payload:(payload?.items||[]);
+   const alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];
+   const wanted=normalizeCharacterName(name),aliasKey=normalizeCharacterName(alias||'');
+   const record=entries.find(item=>normalizeCharacterName(item?.name)===wanted)
+    ||(aliasKey?entries.find(item=>normalizeCharacterName(item?.name)===aliasKey):null);
+   if(record?.image){cacheCharacterArt(name,record.image,false);return record.image;}
+  }
+ }catch{}
  for(const lang of ['es','en']){
   try{
    const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent('"'+name+'"')+'&gsrnamespace=0&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=900';
