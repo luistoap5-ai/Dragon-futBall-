@@ -1849,3 +1849,25 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ui-green)!
  .live-featured-player .portrait{width:34px;height:42px}
  .live-featured-player>em{max-width:62px;text-align:right}
 }
+
+/* Match gameplay: live momentum, stamina and player-vs-player duels */
+.live-match-meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.live-meter-card{padding:9px 12px;border:1px solid #ffffff1b;border-radius:10px;background:linear-gradient(110deg,#142c3d,#102231)}
+.live-meter-card>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.live-meter-card b{font:900 8px var(--display);letter-spacing:1px;color:#a9bdcb}
+.live-meter-card strong{font:900 15px var(--display);color:#f2d28c}
+.live-meter-track{display:block;height:6px;margin:7px 0 5px;border-radius:8px;background:#ffffff18;overflow:hidden}
+.live-meter-track em{display:block;height:100%;width:50%;border-radius:8px;background:linear-gradient(90deg,#4d9fc0,#e6c77e);transition:width .25s}
+.live-meter-track.energy em{background:linear-gradient(90deg,#e18c61,#e9d17f,#65c6a5)}
+.live-meter-card>small{font-size:7px;letter-spacing:.8px;color:#8ba3b6;font-weight:900}
+.live-duel-opponent{display:flex;align-items:center;gap:8px;margin:4px 0 9px;padding:7px 9px;border-radius:7px;background:#a85c3a22;border:1px solid #d18a6330}
+.live-duel-opponent span{font-size:7px;letter-spacing:1px;color:#e5ad8b;font-weight:900}
+.live-duel-opponent b{font:900 10px var(--display);color:#f2e5d7}
+.live-duel-opponent strong{margin-left:auto;font-size:8px;color:#d4b69d}
+.live-action-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.live-action-card{position:relative}
+.live-action-odds{margin-top:auto;padding-top:5px;font:900 9px var(--display);color:#91dec1}
+.live-mini-energy{font-size:7px;color:#8fd7c2;font-weight:900;margin-left:2px}
+.live-mini-player{gap:5px}
+@media(max-width:900px){.live-action-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.live-match-meters{gap:5px}.live-meter-card{padding:8px}.live-meter-card b{font-size:7px}.live-meter-card strong{font-size:13px}.live-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
