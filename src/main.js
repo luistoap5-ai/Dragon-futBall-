@@ -999,8 +999,8 @@ function playMatch(){
   const defender=isAttack?rivalDefender:chosen;
   const attacker=isAttack?chosen:rivalAttacker;
   const userAction=isAttack?action:action;
-  const attackStat=isAttack?(action==='shot'?'shooting':action==='dribble'?'dribbling':action==='switch'?'passing':'passing'):(action==='press'?'pace':action==='tackle'?'physical':'defending');
-  const defendStat=isAttack?(action==='dribble'?'defending':'defending'):(action==='press'?'passing':action==='tackle'?'physical':'defending');
+  const attackStat=isAttack?(action==='shot'?'shooting':action==='dribble'?'dribbling':action==='switch'?'passing':'passing'):['pace','dribbling','shooting','passing'][Math.floor(rand()*4)];
+  const defendStat=isAttack?'defending':action==='press'?'pace':action==='tackle'?'physical':action==='anticipate'?'passing':'defending';
   const bonus=mentality==='attack'&&isAttack?5:mentality==='defend'&&!isAttack?6:0;
   const boost=superAttackActive?8:0;
   const atk=statValue(attacker,attackStat)+rand()*17+(isAttack?bonus+boost:0);
@@ -1010,7 +1010,7 @@ function playMatch(){
    shotsUser++;activeEvent={type:'aim',attacker,keeper:rivalPlayers.find(p=>p.position==='POR')||rivalPlayers[0],attackScore:atk,deadline:Date.now()+4800,duration:4800};fieldPosition=clamp(fieldPosition+9,25,91);renderOpportunity();return;
   }
   if(isAttack){
-   if(success){passesUser++;fieldPosition=clamp(fieldPosition+(action==='dribble'?13:action==='switch'?9:11),15,91);addLog(attacker.name+(action==='dribble'?' supera a su marcador.':action==='switch'?' cambia el juego hacia la otra banda.':' filtra un pase entre líneas.'),'positive');homePossession=true;}
+   if(success){if(action==='pass'||action==='switch')passesUser++;fieldPosition=clamp(fieldPosition+(action==='dribble'?13:action==='switch'?9:11),15,91);addLog(attacker.name+(action==='dribble'?' supera a su marcador.':action==='switch'?' cambia el juego hacia la otra banda.':' filtra un pase entre líneas.'),'positive');homePossession=true;}
    else{addLog(defender.name+' corta la jugada y recupera el balón.','turnover');switchPossession(false);}
   }else{
    if(success){addLog(chosen.name+(action==='tackle'?' entra limpio y roba el balón.':action==='anticipate'?' se adelanta al pase y corta la acción.':action==='press'?' fuerza el error del rival.':' aguanta y cierra el camino al área.'),'positive');switchPossession(true);}
