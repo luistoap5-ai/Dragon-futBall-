@@ -1817,3 +1817,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ui-green)!
 @keyframes livePulse{50%{opacity:.35;transform:scale(.88)}}
 @media(max-width:900px){.live-match-layout{grid-template-columns:1fr}.live-match-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.live-bench-card{display:none}.live-quick-sim,.live-forfeit{grid-column:span 1}}
 @media(max-width:560px){.live-match-screen{gap:7px!important;padding:7px!important}.live-match-header{padding:9px}.live-league-tag{font-size:7px}.live-match-brand>b{font-size:12px}.live-header-actions{gap:6px}.live-status{font-size:7px}.live-scoreboard{gap:9px;padding:7px 12px}.live-team-score small{font-size:8px}.live-team-score strong{font-size:31px}.live-clock b{font-size:17px}.live-pitch-wrap{padding:6px}.live-pitch{height:145px}.live-pitch-circle{width:48px;height:48px}.live-player-picks{gap:4px}.live-pick-card{gap:4px;padding:5px}.live-pick-card .portrait{width:26px;height:34px}.live-pick-card>span b{font-size:8px}.live-pick-card>span small{font-size:7px}.live-pick-card>strong{font-size:12px}.live-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.live-action-card{min-height:54px}.live-opportunity{padding:10px}.live-tactics{gap:7px}.live-tactics-label{width:100%}.live-tactics-buttons{flex:1}.live-tactics-buttons button{flex:1;padding:7px 4px;font-size:7px}.live-boost-btn{padding:7px}.live-subs select{flex:1;max-width:none}.live-match-aside{grid-template-columns:1fr}.live-match-aside .live-aside-card:nth-child(2){display:none}}
+
+/* Real-time 2D pitch rendering */
+.live-pitch{height:clamp(240px,36vh,390px);background:#236d4d;}
+.live-pitch:before,.live-pitch:after{display:none}
+#live-pitch-canvas{display:block;width:100%;height:100%;}
+.live-pitch-label{z-index:2;max-width:70%;font-size:9px;opacity:.88;pointer-events:none}
+@media(max-width:900px){.live-pitch{height:clamp(220px,32vh,320px)}}
+@media(max-width:560px){.live-pitch{height:210px}#live-pitch-canvas{height:100%}}
