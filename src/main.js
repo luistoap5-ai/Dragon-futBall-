@@ -2,7 +2,7 @@ import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js'
 import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.16.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},dragonApiLoaded=false,calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
-const ART_CACHE_KEY='galactic-career-art-v35';
+const ART_CACHE_KEY='galactic-career-art-v36';
 const LORE_CACHE_KEY='galactic-career-lore-v1';
 const CHARACTER_API_CACHE=new Map(),CHARACTER_ART_PENDING=new Map();
 try{characterLore=JSON.parse(localStorage.getItem(LORE_CACHE_KEY)||'{}')||{};}catch{}
@@ -124,7 +124,7 @@ const CHARACTER_ALIASES={
  'freezer':'Freezer','frieza':'Freezer','king cold':'Rey Cold','rey cold':'King Cold','gran sacerdote':'Sumo Sacerdote','sumo sacerdote':'Gran Sacerdote','majin buu':'Boo',
  'maj in buu':'Boo','tien':'Ten Shinhan','yamcha':'Yamcha','piccolo':'Piccolo',
  'cell jr.':'Cell Jr.','mr. satan':'Mr. Satán','roshi':'Ermitaño Tortuga',
- 'king piccolo':'Rey Demonio Piccolo','grand priest':'Sumo Sacerdote','gran sacerdote':'Sumo Sacerdote','sumo sacerdote':'Sumo Sacerdote','daishinkan':'Sumo Sacerdote','zeno':'Rey de Todo','zeno del futuro':'Rey de Todo del Futuro Alternativo','rey de todo del futuro':'Rey de Todo del Futuro Alternativo',
+ 'king piccolo':'Rey Demonio Piccolo','grand priest':'Daishinkan','gran sacerdote':'Daishinkan','sumo sacerdote':'Daishinkan','daishinkan':'Daishinkan','zeno':'Rey de Todo','zeno del futuro':'Rey de Todo del Futuro Alternativo','rey de todo del futuro':'Rey de Todo del Futuro Alternativo',
  'beerus':'Bills','whis':'Whis','jiren':'Jiren','liquiir':'Liquier','liquir':'Liquier','liquier':'Liquier','iru':'Ill','ill':'Ill','camparri':'Camparli','camparli':'Camparli','campahri':'Camparli','anato':'Anat','peru':'Perú','fuwa':'Huwa','huwa':'Huwa','roh':'Lou','lou':'Lou','gowas':'Gowas','gowasu':'Gowas','khai':'Kai','kai':'Kai','ugg':'Ugg','geen':'Geene','giin':'Geene','geene':'Geene','rumoosh':'Rhumou-shi','rhumoushi':'Rhumou-shi','rhumou-shi':'Rhumou-shi','auta magetta':'Magetta','pilina':'Pirina','frieza':'Freezer','lord slug':'Slug','mule':'Mosco','dyspo':'Dispo','toppo':'Toppo',
  'cabba':'Cabba','caulifla':'Caulifla','kale':'Kale','kefla':'Kefla',
  'goku black':'Goku Black','fused zamasu':'Zamas Pothala','zamasu':'Zamas',
@@ -133,8 +133,9 @@ const CHARACTER_ALIASES={
  'king gurumes':'Gurumes','launch':'Lunch','chaoz':'Chaoz','tien shinhan':'Ten Shinhan'
 };
 function loadCharacterArt(){
- const names=[...new Set([DIVINE_AUTHORITIES.supreme,...DIVINE_AUTHORITIES.rulers,...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel]),...CHARACTERS,...Object.values(UNIVERSE_TEAMS).flatMap(teams=>teams.flatMap(t=>t.players))])];
- const canonical=name=>CHARACTER_ALIASES[String(name||'').toLowerCase()]||({'sumo sacerdote':'Gran Sacerdote','gran sacerdote':'Gran Sacerdote','daishinkan':'Gran Sacerdote','grand priest':'Gran Sacerdote','beerus':'Bills','shin':'Supreme Kai','supreme kai':'Shin','cus':'Kusu'}[String(name||'').toLowerCase()]||name);
+ const canonicalRosterName=name=>['sumo sacerdote','gran sacerdote','grand priest','daishinkan'].includes(String(name||'').toLowerCase())?'Daishinkan':name;
+ const names=[...new Set([DIVINE_AUTHORITIES.supreme,...DIVINE_AUTHORITIES.rulers,...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel]),...CHARACTERS,...Object.values(UNIVERSE_TEAMS).flatMap(teams=>teams.flatMap(t=>t.players))].map(canonicalRosterName))];
+ const canonical=name=>CHARACTER_ALIASES[String(name||'').toLowerCase()]||({'sumo sacerdote':'Daishinkan','gran sacerdote':'Daishinkan','daishinkan':'Daishinkan','grand priest':'Daishinkan','beerus':'Bills','shin':'Supreme Kai','supreme kai':'Shin','cus':'Kusu'}[String(name||'').toLowerCase()]||name);
  const storeArt=(name,url,exactForm=false)=>{if(!name||!url||(isCharacterForm(name)&&!exactForm))return;const src=String(url).startsWith('//')?'https:'+String(url):String(url);if(!/^https:\/\//i.test(src))return;const key=normalizeCharacterName(name),alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];if(key)characterArt[key]=src;if(alias)characterArt[normalizeCharacterName(alias)]=src;};
  const persist=()=>{try{localStorage.setItem(ART_CACHE_KEY,JSON.stringify(characterArt));}catch{}};
  // Solo se guardan retratos de personajes individuales; el catálogo de transformaciones está desactivado.
@@ -455,9 +456,12 @@ function migrateCareerRoster(career){
 }
 async function loadCareer(id){active=careers.find(c=>c.id===id)||null;if(!active){careers=await getCareers();active=careers.find(c=>c.id===id)||null;}if(active){
  const migrated=migrateCareerLeague(active),rosterMigrated=migrateCareerRoster(active);
+ const canonicalPlayer=name=>['sumo sacerdote','gran sacerdote','grand priest'].includes(String(name||'').toLowerCase())?'Daishinkan':name;
+ const seenPlayers=new Set();active.roster=(active.roster||[]).filter(p=>{p.name=canonicalPlayer(p.name);const key=normalizeCharacterName(p.name);if(seenPlayers.has(key))return false;seenPlayers.add(key);return true;});
+ const starterSet=new Set(active.roster.map(p=>p.id));active.starterIds=(active.starterIds||[]).filter(id=>starterSet.has(id));
  if(!Array.isArray(active.starterIds))active.starterIds=(active.roster||[]).slice(0,11).map(p=>p.id);
- const ratingNeedsUpdate=active.ratingVersion!==12;
- if(ratingNeedsUpdate){(active.roster||[]).forEach((p,i)=>{const rng=seeded([...String(p.name)].reduce((a,ch)=>a+ch.charCodeAt(0),i+11));p.rating=powerRating(p.name,rng);p.tier=ratingTier(p.rating);p.value=Math.round((p.rating*p.rating*1300)/1000)*1000;const stat=spread=>Math.max(30,Math.min(99,Math.round(p.rating-8+rng()*(spread||12))));for(const key of ['pace','shooting','passing','dribbling','defending','physical','stamina'])p[key]=stat(12);p.ki=Math.min(99,Math.max(30,p.rating+Math.floor(rng()*5)));p.position=playerPosition(p.name);});active.ratingVersion=12;}else{(active.roster||[]).forEach(p=>p.tier=ratingTier(p.rating));}
+ const ratingNeedsUpdate=active.ratingVersion!==13;
+ if(ratingNeedsUpdate){(active.roster||[]).forEach((p,i)=>{const rng=seeded([...String(p.name)].reduce((a,ch)=>a+ch.charCodeAt(0),i+11));p.rating=powerRating(p.name,rng);p.tier=ratingTier(p.rating);p.value=Math.round((p.rating*p.rating*1300)/1000)*1000;const stat=spread=>Math.max(30,Math.min(99,Math.round(p.rating-8+rng()*(spread||12))));for(const key of ['pace','shooting','passing','dribbling','defending','physical','stamina'])p[key]=stat(12);p.ki=Math.min(99,Math.max(30,p.rating+Math.floor(rng()*5)));p.position=playerPosition(p.name);});active.ratingVersion=13;}else{(active.roster||[]).forEach(p=>p.tier=ratingTier(p.rating));}
  if(migrated||rosterMigrated||ratingNeedsUpdate)await putCareer(active);
  renderGame();}}
 
@@ -903,7 +907,8 @@ function draw(){
   });
  };
  drawTeam(home,homeColor,false);drawTeam(away,awayColor,true);
- ctx.fillStyle='#fff';ctx.strokeStyle='#263448';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ball.x,ball.y,8,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.save();ctx.globalAlpha=.24;ctx.fillStyle='#02070c';ctx.beginPath();ctx.ellipse(ball.x+3,ball.y+8,10,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.save();ctx.shadowColor='rgba(255,255,255,.75)';ctx.shadowBlur=12;ctx.fillStyle='#fff';ctx.strokeStyle='#263448';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ball.x,ball.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
  ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='800 10px Arial';ctx.textAlign='left';ctx.fillText(active.club.name.toUpperCase(),30,37);
  ctx.textAlign='right';ctx.fillText((rivalClub?.name||next.opponent).toUpperCase(),870,37);
 } 
@@ -916,17 +921,21 @@ const addEvent=line=>{events.unshift(line);events=events.slice(0,7);$('#match-lo
 const updateScore=()=>{$('#home-score').textContent=next.home===false?as:hs;$('#away-score').textContent=next.home===false?hs:as;};
 const lerp=(a,b,t)=>a+(b-a)*t;
 function movePlayers(dt){
- const progress=Math.max(-1,Math.min(1,(ball.x-450)/450));
- const move=(team,slots,direction)=>{
+ const progress=Math.max(-1,Math.min(1,(ball.x-450)/430));
+ const move=(team,slots,direction,isAttacking)=>{
   team.forEach((player,i)=>{
-   const [sx,sy]=slots[i],roleShift=(i===0?0:(i<5?-.05:i<8?.025:.075))*direction;
-   const tx=sx+progress*direction*72+roleShift*70;
-   const ty=sy+(ball.y-250)*(i===0?.08:i<5?.16:.23);
-   const k=1-Math.exp(-dt*.0042);
-   player.x=lerp(player.x,tx,k);player.y=lerp(player.y,ty,k);
+   const [sx,sy]=slots[i],line=i===0?0:i<5?1:i<8?2:3;
+   const press=isAttacking?1:.48,forward=progress*direction*(isAttacking?108:54);
+   const lane=(ball.y-250)*(line===0?.05:line===1?.13:line===2?.22:.3);
+   const support=(i%3-1)*(line===3?24:13);
+   const run=eventActive&&isAttacking&&line>=2?direction*34:0;
+   const tx=sx+forward+run,ty=sy+lane+support*Math.sin((minute*.22)+i);
+   const k=1-Math.exp(-dt*(isAttacking?.0065:.0048));
+   player.x=lerp(player.x,Math.max(32,Math.min(868,tx)),k);
+   player.y=lerp(player.y,Math.max(48,Math.min(452,ty)),k);
   });
  };
- move(home,homeSlots,1);move(away,awaySlots,-1);
+ move(home,homeSlots,1,attackSide===0&&eventActive);move(away,awaySlots,-1,attackSide===1&&eventActive);
 }
 function startAttack(){
  attackSide=rand()<(homeStrength+4)/(homeStrength+awayStrength+8)?0:1;
@@ -952,7 +961,7 @@ function resolveShot(){
   addEvent(String(Math.floor(minute)).padStart(2,'0')+"' · El portero rival detiene el disparo de "+attackName);
  }
  updateScore();
- targetBall={x:450,y:250};eventActive=false;eventStage=0;nextEventMinute=minute+3.5+rand()*5.5;
+ targetBall={x:450,y:250};eventActive=false;eventStage=0;nextEventMinute=minute+2.6+rand()*4.2;
 }
 function tick(){
  if(paused||matchEnded)return;
@@ -968,7 +977,7 @@ function tick(){
   }
   if(eventStage===1&&elapsed>1.8)resolveShot();
  }
- const ballEase=1-Math.exp(-dt*.0055);
+ const ballEase=1-Math.exp(-dt*.008);
  ball.x=lerp(ball.x,targetBall.x,ballEase);ball.y=lerp(ball.y,targetBall.y,ballEase);
  movePlayers(dt);
  $('#match-minute').textContent=String(Math.min(90,Math.floor(minute))).padStart(2,'0')+':00';
