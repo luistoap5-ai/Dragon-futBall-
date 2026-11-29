@@ -2095,3 +2095,103 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ui-green)!
 .live-opportunity.is-popup .live-aim-zones button{min-height:94px}
 @keyframes matchDecisionPopup{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:560px){.live-opportunity.is-popup{padding:12px!important}.live-opportunity.is-popup .live-opportunity-dialog{padding:15px;border-radius:15px;max-height:88dvh}.live-opportunity.is-popup .live-opportunity-title{font-size:15px}.live-opportunity.is-popup .live-player-select>button{padding:8px;min-height:54px}.live-opportunity.is-popup .live-action-card{min-height:68px;padding:9px}.live-opportunity.is-popup .live-aim-zones button{min-height:80px}}
+
+
+/* Match screen v2.45: roomier, balanced layout across viewport sizes */
+.live-match-screen{
+  padding:clamp(12px,1.7vw,24px)!important;
+  gap:clamp(9px,1.15vh,15px)!important;
+  background:radial-gradient(ellipse at 50% -18%,#183b51 0%,#091522 48%,#050b13 100%)!important;
+}
+.live-match-header,.live-scoreboard,.live-time-track,.live-match-layout{width:min(100%,1500px)!important;margin-left:auto!important;margin-right:auto!important}
+.live-match-header{min-height:54px!important;padding:12px 18px!important;border:1px solid #ffffff16!important;border-radius:15px!important;background:linear-gradient(110deg,#142c40,#0c1928)!important;box-shadow:0 8px 24px #0003!important}
+.live-match-brand>b{font-size:clamp(14px,1.35vw,19px)!important;letter-spacing:.025em}
+.live-scoreboard{min-height:76px!important;padding:10px clamp(18px,3vw,42px)!important;border:1px solid #ffffff16!important;border-radius:16px!important;background:linear-gradient(110deg,#142c40,#0b1725)!important;box-shadow:0 8px 24px #0003!important}
+.live-team-score strong{font-size:clamp(30px,4.4vh,48px)!important}
+.live-team-score small{font-size:clamp(10px,1vw,13px)!important}
+.live-clock b{font-size:clamp(20px,3vh,30px)!important}
+.live-time-track{height:5px!important;border-radius:99px!important;overflow:hidden}
+.live-match-layout{grid-template-columns:minmax(0,1fr) minmax(230px,285px)!important;gap:clamp(12px,1.5vw,22px)!important}
+.live-match-main{gap:clamp(9px,1.1vh,14px)!important}
+.live-pitch-wrap{padding:clamp(8px,1vw,14px)!important;border:1px solid #ffffff18!important;border-radius:18px!important;background:linear-gradient(145deg,#102b3c,#0a1926)!important;box-shadow:0 12px 32px #0004!important}
+.live-pitch{width:min(100%,850px)!important;max-width:850px!important;max-height:34vh!important;border-radius:12px!important}
+.live-flow-panel{padding:10px 14px!important;border:1px solid #ffffff12!important;border-radius:13px!important;background:#102131!important}
+.live-latest-event{font-size:clamp(11px,1vw,14px)!important;line-height:1.45!important}
+.live-match-meters{gap:10px!important}
+.live-meter-card{padding:9px 12px!important;border:1px solid #ffffff12!important;border-radius:12px!important;background:#102131!important}
+.live-tactics{padding:10px 12px!important;border:1px solid #ffffff12!important;border-radius:12px!important;background:#102131!important}
+.live-match-aside{gap:10px!important}
+.live-aside-card{padding:13px!important;border:1px solid #ffffff14!important;border-radius:13px!important;background:linear-gradient(145deg,#12283a,#0c1927)!important}
+.live-aside-card h3{font-size:11px!important;letter-spacing:.07em}
+.live-match-screen button{transition:transform .16s cubic-bezier(.2,.8,.2,1),filter .16s ease,background-color .16s ease,border-color .16s ease,box-shadow .16s ease!important}
+.live-match-screen button:hover{filter:brightness(1.12)}
+.live-match-screen button:active{transform:translateY(1px) scale(.975)!important}
+.live-opportunity.is-popup{padding:clamp(18px,3vw,42px)!important;background:rgba(2,8,15,.84)!important}
+.live-opportunity.is-popup .live-opportunity-dialog{width:min(760px,100%)!important;max-height:min(90dvh,860px)!important;padding:clamp(22px,3vw,34px)!important;border-radius:22px!important;border-color:#76dfd388!important;background:radial-gradient(ellipse at 50% 0%,#1c4960 0%,#10283a 42%,#0a1725 100%)!important;box-shadow:0 30px 110px #000c,0 0 0 1px #ffffff0c,0 0 44px #53c9d533!important}
+.live-opportunity.is-popup .live-opportunity-top{margin-bottom:18px!important}
+.live-opportunity.is-popup .live-event-tag{font-size:12px!important;letter-spacing:.12em}
+.live-opportunity.is-popup .live-opportunity-title{font-size:clamp(21px,2.4vw,29px)!important;line-height:1.2!important;margin:12px 0 20px!important}
+.live-opportunity.is-popup .live-player-select{gap:12px!important;margin:14px 0 18px!important}
+.live-opportunity.is-popup .live-player-select>button{min-height:76px!important;padding:13px!important;border-radius:12px!important}
+.live-opportunity.is-popup .live-player-select button>b{font-size:clamp(11px,1.1vw,14px)!important}
+.live-opportunity.is-popup .live-player-select button>small{font-size:11px!important}
+.live-opportunity.is-popup .live-action-title{font-size:12px!important;margin:18px 0 11px!important}
+.live-opportunity.is-popup .live-action-grid{gap:11px!important}
+.live-opportunity.is-popup .live-action-card{min-height:104px!important;padding:14px!important;border-radius:13px!important}
+.live-opportunity.is-popup .live-action-card i{font-size:21px!important}
+.live-opportunity.is-popup .live-action-card b{font-size:clamp(12px,1.15vw,15px)!important}
+.live-opportunity.is-popup .live-action-card small{font-size:11px!important;line-height:1.4!important}
+.live-opportunity.is-popup .live-action-odds{font-size:12px!important}
+.live-opportunity.is-popup .live-aim-zones{gap:12px!important;margin-top:18px!important}
+.live-opportunity.is-popup .live-aim-zones button{min-height:116px!important;border-radius:14px!important}
+.live-countdown{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 12px;margin:10px 0 18px;padding:12px 15px;border:1px solid #75dfd455;border-radius:13px;background:linear-gradient(100deg,#123b3b,#102c3b)}
+.live-countdown>b{grid-row:span 2;min-width:48px;color:#8df5d9;font-size:clamp(31px,4vw,43px);line-height:1;font-variant-numeric:tabular-nums;text-align:center;text-shadow:0 0 18px #65e9c477}
+.live-countdown>span{font-size:10px;font-weight:900;letter-spacing:.12em;color:#d4f5ee}
+.live-countdown>i{display:block;height:6px;overflow:hidden;border-radius:99px;background:#ffffff20}
+.live-countdown>i>em{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#61e6bf,#c8f77c);transition:width .12s linear}
+@media(max-width:900px){
+ .live-match-screen{padding:clamp(8px,1.5vw,14px)!important;gap:8px!important}
+ .live-match-layout{display:flex!important;flex-direction:column!important;gap:9px!important}
+ .live-match-main{gap:8px!important}
+ .live-pitch{width:min(100%,760px)!important;max-height:27vh!important}
+ .live-flow-panel{padding:8px 11px!important}
+ .live-match-meters{gap:8px!important}
+ .live-opportunity.is-popup .live-opportunity-dialog{width:min(700px,100%)!important}
+}
+@media(max-width:560px){
+ .live-match-screen{padding:8px!important;gap:7px!important}
+ .live-match-header{min-height:42px!important;padding:8px 10px!important;border-radius:11px!important}
+ .live-scoreboard{min-height:58px!important;padding:7px 12px!important;border-radius:12px!important}
+ .live-team-score strong{font-size:29px!important}
+ .live-clock b{font-size:19px!important}
+ .live-pitch-wrap{padding:6px!important;border-radius:13px!important}
+ .live-pitch{width:100%!important;max-height:23vh!important;max-width:none!important}
+ .live-flow-panel{padding:7px 9px!important}
+ .live-latest-event{font-size:10px!important}
+ .live-match-meters{gap:6px!important}
+ .live-meter-card{padding:7px!important}
+ .live-opportunity.is-popup{padding:10px!important}
+ .live-opportunity.is-popup .live-opportunity-dialog{padding:17px!important;border-radius:17px!important;max-height:91dvh!important}
+ .live-opportunity.is-popup .live-opportunity-title{font-size:19px!important;margin:10px 0 14px!important}
+ .live-opportunity.is-popup .live-player-select{gap:6px!important}
+ .live-opportunity.is-popup .live-player-select>button{min-height:64px!important;padding:8px!important}
+ .live-opportunity.is-popup .live-player-select button>b{font-size:10px!important}
+ .live-opportunity.is-popup .live-player-select button>small{font-size:9px!important}
+ .live-opportunity.is-popup .live-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ .live-opportunity.is-popup .live-action-card{min-height:82px!important;padding:10px!important}
+ .live-opportunity.is-popup .live-action-card b{font-size:11px!important}
+ .live-opportunity.is-popup .live-action-card small{font-size:9px!important}
+ .live-opportunity.is-popup .live-aim-zones{gap:6px!important}
+ .live-opportunity.is-popup .live-aim-zones button{min-height:82px!important}
+ .live-countdown{margin:8px 0 13px;padding:10px 12px}
+}
+@media(max-height:700px) and (min-width:901px){
+ .live-match-screen{padding:8px 14px!important;gap:6px!important}
+ .live-pitch{max-height:28vh!important}
+ .live-match-header{min-height:44px!important;padding:7px 14px!important}
+ .live-scoreboard{min-height:60px!important;padding:6px 16px!important}
+ .live-match-main{gap:6px!important}
+ .live-flow-panel{padding:6px 9px!important}
+ .live-meter-card{padding:6px 8px!important}
+}
+@media(prefers-reduced-motion:reduce){.live-countdown>i>em{transition:none!important}}
