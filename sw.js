@@ -1,6 +1,6 @@
-const CACHE='galactic-career-v317';
+const CACHE='galactic-career-v318';
 const IMAGE_CACHE='galactic-career-images-v2';
-const FILES=['./','./index.html','./styles.css?v=2.28.0','./manifest.webmanifest','./src/main.js?v=2.28.0','./src/db.js','./src/data.js?v=2.28.0','./assets/icon.svg'];
+const FILES=['./','./index.html','./styles.css?v=2.29.0','./manifest.webmanifest','./src/main.js?v=2.29.0','./src/db.js','./src/data.js?v=2.29.0','./assets/icon.svg'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES);await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('galactic-career-')&&k!==CACHE&&k!==IMAGE_CACHE)await caches.delete(k);await self.clients.claim();})()));
 self.addEventListener('fetch',event=>{

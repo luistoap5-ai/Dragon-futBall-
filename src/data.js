@@ -677,10 +677,14 @@ const BALANCED_OVR={
  'broly ikari':94,'broly super saiyan full power':99,'kale super saiyan berserker':95,'kale super saiyan controlada':94,'goku black super saiyan rose':97,'jiren full power':99,'toppo modo destructor':96,
  'gas instinto desatado':98,'gas forma adulta':99,'gas forma envejecida':95,'super baby 1':94,'golden great ape baby':98,'goku jr super saiyan':85,'vegeta jr super saiyan':85
 };
+// Los participantes del Torneo del Poder reciben una media competitiva uniforme de 80–88.
+const TOURNAMENT_OF_POWER_PLAYERS=new Set(["Goku","Son Goku","Vegeta","Gohan","Piccolo","Krillin","Androide 18","Androide 17","Freezer","Roshi","Ten Shinhan","Tenshinhan","Hit","Cabba","Frost","Caulifla","Kale","Botamo","Magetta","Ribrianne","Kakunsa","Rozie","Zirloin","Rabanra","Zarbuto","Prum","Harmira","Bikal","Anilaza","Catopesra","Koitsukai","Pancea","Borareta","Paparoni","Ganos","Damon","Gamisaras","Shantsa","Majora","Caway","Dercori","Monna","Nink","Bergamo","Lavender","Basil","Hop","Oregano","Chappil","Comfrey","Roselle","Sorrel","Hyssop","Obuni","Murichim","Napapa","Rubalt","Zircor","Dium","Murisam","Methiop","Jiren","Toppo","Dyspo","Kahseral","Cocotte","Kettle","Tupper","Zoire","K'nsi","Kochiarator"].map(name=>normalizePowerKey(name).replace(/[^a-z0-9]/g,'')));
 // Valoraciones de personajes individuales; las transformaciones no forman parte del catálogo.
+export function isTournamentOfPowerPlayer(name){return TOURNAMENT_OF_POWER_PLAYERS.has(normalizePowerKey(name).replace(/[^a-z0-9]/g,''));}
 export function powerRating(name,r){
  const key=normalizePowerKey(name);
  const compact=value=>normalizePowerKey(value).replace(/[^a-z0-9]/g,'');
+ if(TOURNAMENT_OF_POWER_PLAYERS.has(compact(name)))return 80+Math.abs([...compact(name)].reduce((sum,ch)=>sum+ch.charCodeAt(0),0)%9);
  let value=BALANCED_OVR[key];
  if(value==null)value=POWER_OVR[key];
  if(value==null){const normalized=compact(key);const hit=Object.entries(BALANCED_OVR).find(([k])=>compact(k)===normalized)||Object.entries(POWER_OVR).find(([k])=>compact(k)===normalized);value=hit?.[1]??60;}
