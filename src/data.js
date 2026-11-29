@@ -554,7 +554,7 @@ export const CHARACTER_FORMS = [];
 
 export const RACES=['Saiyan','Humano','Namekiano','Androide','Majin','Demonio del frío','Raza extraterrestre'];
 export const POSITIONS=['POR','DFC','LI','LD','MCD','MC','MCO','EI','ED','DC'];
-export const FORMATIONS=['4-3-3','4-2-3-1','4-4-2','3-5-2','5-3-2'];
+export const FORMATIONS=['4-3-3','4-2-3-1','4-4-2','3-5-2','5-3-2','4-1-4-1','4-3-2-1','4-1-2-1-2','3-4-3','3-4-2-1','5-4-1','5-2-3','4-5-1','4-2-2-2','3-1-4-2','3-5-1-1','4-3-1-2','5-3-1-1','4-2-1-3','4-1-3-2'];
 export const TACTICS=['Posesión','Contraataque','Juego directo','Ataque por bandas','Presión ofensiva'];
 export const DEFENCES=['Presión alta','Bloque medio','Bloque bajo','Defensa adelantada','Marcaje'];
 export const FIRST_NAMES=['Kairo','Raito','Zen','Tarek','Nairo','Korin','Varek','Soren','Akiro','Daren','Mira','Liora','Nexa','Toma','Ryu'];
@@ -684,11 +684,26 @@ export function isTournamentOfPowerPlayer(name){return TOURNAMENT_OF_POWER_PLAYE
 export function powerRating(name,r){
  const key=normalizePowerKey(name);
  const compact=value=>normalizePowerKey(value).replace(/[^a-z0-9]/g,'');
- if(TOURNAMENT_OF_POWER_PLAYERS.has(compact(name)))return 80+Math.abs([...compact(name)].reduce((sum,ch)=>sum+ch.charCodeAt(0),0)%9);
+ const id=compact(name);
+ const stable=n=>[...compact(n)].reduce((sum,ch)=>sum+ch.charCodeAt(0),0);
+ const supreme=new Set(['daishinkan','grandpriest','greatpriest','sumosacerdote','gransacerdote','zeno','zenodelfuturo']);
+ if(supreme.has(id))return 99;
+ const destroyers=new Set(UNIVERSES.map(u=>compact(u.destroyer)));
+ ['bills','beerus','champa','iwen','jerez','mosco','quitela','arak','ara q','liquiir','liquier','sidra','rhumoushi','rhumoushi','rumsshi','vermoud','belmod','geene'].forEach(n=>destroyers.add(compact(n)));
+ if(destroyers.has(id))return 95+(stable(name)%2);
+ const angels=new Set(UNIVERSES.map(u=>compact(u.angel)));
+ ['whis','vados','awamo','sour','camparli','conic','cucatail','kus','kusu','korn','mojito','marcarita','martinu'].forEach(n=>angels.add(compact(n)));
+ if(angels.has(id))return 97+(stable(name)%2);
+ const standout={'goku':94,'songoku':94,'son goku':94,'vegeta':93,'gohan':92,'jiren':94,'kefla':93,'hit':92,'freezer':92,'frieza':92,'toppo':90,'android17':89,'androide17':89,'caulifla':89,'kale':90,'dyspo':89,'dispo':89};
+ if(standout[id]!=null)return standout[id];
+ if(TOURNAMENT_OF_POWER_PLAYERS.has(id))return 80+(stable(name)%9);
  let value=BALANCED_OVR[key];
  if(value==null)value=POWER_OVR[key];
  if(value==null){const normalized=compact(key);const hit=Object.entries(BALANCED_OVR).find(([k])=>compact(k)===normalized)||Object.entries(POWER_OVR).find(([k])=>compact(k)===normalized);value=hit?.[1]??60;}
- return Math.max(35,Math.min(99,value));
+ value=Math.max(35,Math.min(99,value));
+ const position=playerRole(name);
+ if(['POR','DFC','LI','LD'].includes(position)&&value>=65&&value<=75)value=79+(stable(name)%5);
+ return value;
 }
 export function ratingTier(rating){return rating>=80?'ORO':rating>=65?'PLATA':'BRONCE';}
 export function makePlayer(name,seed,index=0){const r=seeded(seed+index*977),position=playerRole(name),rating=powerRating(name,r),tier=ratingTier(rating);const profile={POR:{pace:-12,shooting:-24,passing:-3,dribbling:-12,defending:12,physical:7},DFC:{pace:-3,shooting:-15,passing:-2,dribbling:-8,defending:13,physical:10},LI:{pace:7,shooting:-5,passing:3,dribbling:5,defending:7,physical:3},LD:{pace:7,shooting:-5,passing:3,dribbling:5,defending:7,physical:3},MCD:{pace:-2,shooting:-5,passing:8,dribbling:1,defending:9,physical:5},MC:{pace:1,shooting:1,passing:10,dribbling:7,defending:2,physical:0},MCO:{pace:3,shooting:7,passing:10,dribbling:9,defending:-8,physical:-2},EI:{pace:11,shooting:8,passing:1,dribbling:10,defending:-9,physical:-1},ED:{pace:11,shooting:8,passing:1,dribbling:10,defending:-9,physical:-1},DC:{pace:5,shooting:13,passing:-3,dribbling:6,defending:-16,physical:7}}[position]||{};const stat=key=>Math.max(25,Math.min(99,Math.round(rating-7+(profile[key]||0)+(r()*10-5))));return {id:`pl-${seed}-${index}`,name,age:Math.floor(17+r()*18),position,rating,tier,potential:Math.min(99,rating+Math.floor(r()*Math.max(2,12+(95-rating)*.3))),pace:stat('pace'),shooting:stat('shooting'),passing:stat('passing'),dribbling:stat('dribbling'),defending:stat('defending'),physical:stat('physical'),stamina:Math.max(30,Math.min(99,Math.round(rating-4+r()*9))),ki:Math.min(99,Math.max(30,rating+Math.floor(r()*9))),morale:70,fitness:100,energy:100,value:Math.round((rating*rating*1300)/1000)*1000,salary:Math.round(rating*1700/100)*100,contract:Math.floor(1+r()*4),race:RACES[Math.floor(r()*RACES.length)],transformations:[],injury:null,goals:0,assists:0,apps:0,origin:'Personaje canon'};}
