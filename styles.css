@@ -1484,3 +1484,148 @@ body:has(.game-shell){overflow-x:hidden}
  .fifa-right-rail{gap:9px!important}
  .controller-footer{padding:0 12px!important;gap:15px!important}
 }
+
+/* Dragon-futBall · pulido de interfaz, jerarquía, alineación y estados */
+:root{--ui-bg:#050a10;--ui-panel:#0a121b;--ui-panel-2:#0e1a24;--ui-line:rgba(193,215,221,.19);--ui-muted:#a8b5bd;--ui-green:#17e3a7;--ui-gold:#e7c56e}
+*{box-sizing:border-box}
+button{font:inherit}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ui-green)!important;outline-offset:3px!important}
+.game-shell{background:radial-gradient(ellipse at 68% 42%,#182a31 0,#0a151d 43%,#03070c 100%)!important;color:#f5f7f8!important}
+.game-main{grid-template-columns:clamp(190px,15vw,232px) minmax(0,1fr)!important;grid-template-rows:88px minmax(0,1fr)!important}
+.topbar{height:88px!important;min-height:88px!important;padding:0 clamp(16px,2vw,34px)!important;gap:clamp(12px,1.8vw,28px)!important}
+.topbar-brand{flex:0 0 clamp(205px,19vw,285px)!important;min-width:0!important}
+.topbar-brand .brand-emblem{width:54px!important;height:54px!important;font-size:26px!important;flex-shrink:0!important}
+.topbar-brand>div:last-child{min-width:0!important}
+.topbar-brand b{display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:22px!important;line-height:1.05!important}
+.topbar-brand small{font-size:10px!important;letter-spacing:.8px!important}
+.top-career-nav{display:flex!important;align-items:stretch!important;justify-content:space-evenly!important;flex:1 1 0!important;min-width:0!important;overflow:visible!important}
+.top-tab{flex:1 1 0!important;min-width:0!important;padding:0 clamp(6px,.9vw,15px)!important;font-size:clamp(13px,1.1vw,17px)!important;letter-spacing:.1px!important}
+.topbar-meta{gap:clamp(8px,1.2vw,18px)!important;white-space:nowrap!important}
+.topbar-meta>div{min-width:0!important}
+.topbar-meta small{font-size:9px!important;letter-spacing:.7px!important}
+.topbar-meta b{font-size:14px!important}
+.topbar-meta .icon-btn{width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;display:grid!important;place-items:center!important}
+.career-nav{padding:24px 9px 18px!important}
+.career-nav .nav-group{margin:0!important}
+.career-nav .nav-group-label{display:block!important;padding:0 14px 12px!important;color:#6f858e!important;font-size:9px!important;font-weight:800!important;letter-spacing:1.8px!important}
+.career-nav .nav-group-items{gap:5px!important}
+.career-nav .nav-item{position:relative!important;min-height:47px!important;padding:0 13px!important;gap:12px!important;border:1px solid transparent!important;transition:background .18s ease,border-color .18s ease,transform .18s ease!important}
+.career-nav .nav-item span{width:23px!important;font-family:Inter,sans-serif!important;font-size:19px!important;line-height:1!important}
+.career-nav .nav-item small{font-size:15px!important;font-weight:600!important;letter-spacing:.05px!important}
+.career-nav .nav-item:hover{transform:translateX(2px)!important;background:#ffffff0b!important;border-color:#ffffff12!important}
+.career-nav .nav-item.active{background:linear-gradient(100deg,#13dba0,#0eb88a)!important;border-color:#75f6cd!important;box-shadow:0 5px 22px #00d99c36!important}
+.career-nav .nav-item.active:before{content:""!important;position:absolute!important;left:-9px!important;top:7px!important;bottom:7px!important;width:3px!important;border-radius:4px!important;background:#d8fff1!important}
+.view{padding:clamp(14px,1.6vw,24px)!important}
+.fifa-dashboard{max-width:1680px!important;margin:0 auto!important}
+.fifa-dashboard-head{min-height:44px!important;margin-bottom:12px!important}
+.fifa-dashboard-head h1{font-size:clamp(19px,1.7vw,25px)!important;letter-spacing:.1px!important}
+.fifa-kicker{font-size:9px!important;letter-spacing:1.7px!important}
+.fifa-advance{min-height:35px!important;padding:0 14px!important;border-radius:3px!important;font-size:11px!important;white-space:nowrap!important}
+.fifa-dashboard-grid{grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:minmax(380px,1fr) clamp(175px,22vh,215px)!important;gap:12px!important;height:calc(100vh - 169px)!important;min-height:575px!important}
+.fifa-next-match{border-radius:7px!important;border-color:#a6bbc53b!important;box-shadow:0 12px 32px #0006!important}
+.fifa-stadium-bg{background-image:linear-gradient(90deg,#03090feF 0%,#03090fbf 42%,#03090f0a 100%),linear-gradient(0deg,#020a08a6 0%,transparent 40%),url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1900&q=90')!important;background-position:center!important}
+.fifa-match-content{width:67%!important;padding:clamp(18px,2vw,30px)!important}
+.fifa-section-title{font-size:clamp(23px,2vw,31px)!important;letter-spacing:.3px!important}
+.fifa-matchup{margin:clamp(16px,2.4vh,30px) 0 16px!important;gap:clamp(8px,1vw,16px)!important}
+.fifa-crest{width:clamp(72px,7vw,104px)!important;height:clamp(72px,7vw,104px)!important;font-size:clamp(27px,2.6vw,39px)!important}
+.fifa-matchup>strong{font-size:clamp(29px,3vw,43px)!important}
+.fifa-team-home b,.fifa-team-away b{font-size:clamp(12px,1.2vw,16px)!important;max-width:150px!important;overflow-wrap:anywhere!important}
+.fifa-match-details{margin-left:18%!important;font-size:clamp(12px,1vw,14px)!important}
+.fifa-play-button{min-height:48px!important;width:min(270px,85%)!important;padding:10px 18px!important;font-size:16px!important}
+.fifa-hero-character{max-width:46%!important;right:0!important;pointer-events:none!important}
+.fifa-right-rail{grid-template-rows:minmax(0,1.03fr) minmax(0,.97fr)!important;gap:12px!important}
+.fifa-standings-card,.fifa-news-card,.fifa-bottom-card{border-color:#b4c6ce35!important;box-shadow:0 8px 24px #0005!important}
+.fifa-standings-card{padding:12px 13px!important}
+.fifa-card-title{font-size:clamp(15px,1.35vw,19px)!important;letter-spacing:.25px!important}
+.fifa-table-head,.fifa-table-row{grid-template-columns:22px 24px minmax(0,1fr) 25px!important;gap:5px!important}
+.fifa-table-row{min-height:clamp(27px,4.2vh,35px)!important;font-size:clamp(10px,.95vw,13px)!important}
+.fifa-mini-crest{width:22px!important;height:22px!important}
+.fifa-text-link{font-size:11px!important;white-space:nowrap!important}
+.fifa-news-card{grid-template-rows:auto minmax(55px,1fr) auto!important;padding:10px!important}
+.fifa-news-image{min-height:55px!important}
+.fifa-news-copy{padding:7px 8px!important}
+.fifa-news-copy b{font-size:13px!important}
+.fifa-news-copy span{font-size:9px!important;padding-right:60px!important}
+.fifa-bottom-card{padding:10px 11px!important}
+.fifa-calendar-card,.fifa-squad-card,.fifa-tactics-card,.fifa-market-card{min-width:0!important}
+.fifa-fixture-list{gap:5px!important}
+.fifa-fixture-list>div{grid-template-columns:20px 17px minmax(0,1fr)!important;gap:4px!important;font-size:10px!important}
+.fifa-squad-art{height:clamp(80px,11vh,112px)!important}
+.fifa-tactics-board{height:clamp(80px,11vh,112px)!important}
+.fifa-dragon-orb{height:clamp(72px,9vh,100px)!important;width:clamp(72px,9vh,100px)!important;margin:2px auto 0!important}
+.fifa-market-card p{font-size:10px!important}
+.controller-footer{height:34px!important;min-height:34px!important;font-size:11px!important;padding:0 24px!important}
+.view-heading{align-items:flex-end!important;gap:18px!important}
+.view-heading h1{line-height:1.08!important;letter-spacing:-.3px!important}
+.transfer-history{overflow:hidden!important;padding:0!important}
+.transfer-history-head,.transfer-history-row{display:grid!important;grid-template-columns:minmax(150px,1.5fr) minmax(120px,1fr) minmax(100px,.8fr) minmax(110px,.9fr) minmax(90px,.7fr)!important;align-items:center!important;gap:12px!important;padding:15px 18px!important}
+.transfer-history-head{background:#ffffff08!important;color:#92a4ad!important;font-size:9px!important;font-weight:800!important;letter-spacing:1px!important}
+.transfer-history-row{border-top:1px solid var(--ui-line)!important;font-size:13px!important}
+.transfer-history-row strong{color:var(--ui-gold)!important}
+.transfer-history-row em{font-size:9px!important;font-style:normal!important;color:var(--ui-green)!important;font-weight:800!important;letter-spacing:.7px!important}
+.transfer-empty{padding:55px 20px!important;text-align:center!important}
+.transfer-empty>span{font-size:36px!important;color:var(--ui-green)!important}
+.transfer-empty h3{margin:12px 0 5px!important}
+.transfer-empty p{color:var(--ui-muted)!important}
+.settings-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+.settings-card{display:flex!important;align-items:center!important;gap:16px!important;min-height:130px!important;padding:20px!important;border:1px solid var(--ui-line)!important;border-radius:7px!important;background:linear-gradient(145deg,#101d27,#09121a)!important}
+.settings-card>span{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;flex:none!important;border-radius:7px!important;background:#12d99d18!important;color:var(--ui-green)!important;font-size:22px!important}
+.settings-card>div{flex:1 1 auto!important;min-width:0!important}
+.settings-card h3{margin:0 0 5px!important;font-size:16px!important}
+.settings-card p{margin:0!important;color:var(--ui-muted)!important;font-size:12px!important;line-height:1.5!important}
+.settings-card .btn{flex:none!important;white-space:nowrap!important}
+.settings-status{display:inline-block!important;margin-top:8px!important;color:var(--ui-green)!important;font-size:9px!important;font-weight:800!important;letter-spacing:1px!important}
+@media(max-width:1250px) and (min-width:901px){
+ .game-main{grid-template-columns:180px minmax(0,1fr)!important}
+ .topbar{gap:9px!important;padding:0 12px!important}
+ .topbar-brand{flex-basis:190px!important}
+ .topbar-brand .brand-emblem{width:46px!important;height:46px!important}
+ .top-tab{padding:0 5px!important;font-size:13px!important}
+ .topbar-meta{gap:7px!important}
+ .topbar-meta b{font-size:12px!important}
+ .fifa-dashboard-grid{grid-template-rows:minmax(350px,1fr) 178px!important;height:calc(100vh - 155px)!important}
+ .fifa-match-content{width:72%!important}
+ .fifa-match-details{margin-left:12%!important}
+}
+@media(max-width:900px){
+ .game-main{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important}
+ .topbar{height:auto!important;min-height:0!important;padding:10px 12px!important;gap:8px!important}
+ .topbar-brand{flex:1 1 100%!important;min-height:46px!important}
+ .topbar-meta{position:absolute!important;right:12px!important;top:15px!important}
+ .topbar-meta>div{display:none!important}
+ .top-career-nav{order:3!important;flex:1 0 100%!important;min-height:43px!important;overflow-x:auto!important;justify-content:flex-start!important}
+ .top-tab{flex:0 0 auto!important;min-width:92px!important}
+ .career-nav{width:100%!important;height:auto!important;max-height:none!important;padding:6px 8px!important;overflow-x:auto!important;overflow-y:hidden!important}
+ .career-nav .nav-group-label{display:none!important}
+ .career-nav .nav-group-items{display:flex!important;gap:5px!important;width:max-content!important}
+ .career-nav .nav-item{width:auto!important;min-width:76px!important;min-height:52px!important;flex-direction:column!important;justify-content:center!important;gap:3px!important;padding:5px 8px!important}
+ .career-nav .nav-item span{width:auto!important;font-size:16px!important}
+ .career-nav .nav-item small{font-size:10px!important}
+ .view{height:auto!important;overflow:visible!important;padding:12px!important}
+ .fifa-dashboard-grid{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important}
+ .fifa-next-match{min-height:400px!important}
+ .fifa-right-rail{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important}
+ .fifa-standings-card,.fifa-news-card{min-height:220px!important}
+ .fifa-bottom-card{min-height:180px!important}
+ .controller-footer{position:relative!important}
+}
+@media(max-width:600px){
+ .topbar-brand b{font-size:19px!important}
+ .topbar-brand small{font-size:8px!important}
+ .topbar-meta .icon-btn{width:30px!important;height:30px!important;min-width:30px!important}
+ .fifa-next-match{min-height:365px!important}
+ .fifa-match-content{width:88%!important;padding:17px 13px!important}
+ .fifa-hero-character{width:58%!important;height:68%!important;right:-8%!important;opacity:.76!important}
+ .fifa-match-details{margin-left:0!important}
+ .fifa-play-button{width:190px!important;min-height:43px!important}
+ .fifa-right-rail{grid-template-columns:1fr!important}
+ .fifa-standings-card,.fifa-news-card{min-height:210px!important}
+ .settings-grid{grid-template-columns:1fr!important}
+ .settings-card{flex-wrap:wrap!important}
+ .settings-card .btn{margin-left:60px!important}
+ .transfer-history-head{display:none!important}
+ .transfer-history-row{grid-template-columns:1fr auto!important;gap:5px 10px!important}
+ .transfer-history-row>*:nth-child(2),.transfer-history-row>*:nth-child(3){font-size:11px!important;color:var(--ui-muted)!important}
+ .transfer-history-row>*:nth-child(4){grid-column:1!important}
+ .transfer-history-row>*:nth-child(5){grid-column:2!important;grid-row:2!important}
+}
