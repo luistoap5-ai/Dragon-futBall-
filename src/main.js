@@ -264,8 +264,8 @@ function loadCharacterArt(){
  (async()=>{
   // Load the full individual-character catalog first, then resolve missing portraits by exact character name.
   await resolveDragonApi();persist();
-  if(tab==='codex'||tab==='divine')renderView();
-  for(const lang of ['es','en']){for(let i=0;i<names.length;i+=40){try{await resolveTitles(lang,names.slice(i,i+40));}catch{}persist();if(i===0&&tab==='divine')renderView();}persist();}
+  
+  for(const lang of ['es','en']){for(let i=0;i<names.length;i+=40){try{await resolveTitles(lang,names.slice(i,i+40));}catch{}persist();}persist();}
   await resolveCharacterListArt();persist();
   const divineNames=[DIVINE_AUTHORITIES.supreme,...DIVINE_AUTHORITIES.rulers,...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel])];
   for(const lang of ['es','en']){const missingDivine=divineNames.filter(name=>!characterArt[normalizeCharacterName(name)]);for(let i=0;i<missingDivine.length;i+=3)await Promise.all(missingDivine.slice(i,i+3).map(name=>resolveGalleryImage(lang,name)));persist();}
@@ -283,18 +283,18 @@ function loadCharacterArt(){
     if(!characterArt[normalizeCharacterName(name)])await resolveCommonsImage(name);
     if(!characterArt[normalizeCharacterName(name)]&&divineNames.some(d=>normalizeCharacterName(d)===normalizeCharacterName(name)))await resolveGalleryImage('es',name);
    }));
-   if(i%24===0){persist();if(['squad','divine','market','codex'].includes(tab))renderView();}
+   if(i%24===0){persist();}
   }
   // Último barrido individual: cubre personajes que no estaban en el índice de la wiki ni en el primer listado.
   let finalPending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
   for(let i=0;i<finalPending.length;i+=5){
    await Promise.all(finalPending.slice(i,i+5).map(name=>resolveCharacterPortrait(name).catch(()=>'')));
    persist();
-   if(i%20===0&&['squad','market','codex','divine'].includes(tab))renderView();
+   
   }
   persist();
-  await cacheCharacterPortraits();
-  if(['squad','divine','market','codex'].includes(tab))renderView();
+  // Las imágenes quedan bajo demanda en la caché HTTP del navegador; no lanzar una descarga masiva en segundo plano.
+  
  })();
 }
 async function cacheCharacterPortraits(){
@@ -353,7 +353,7 @@ function portraitHTML(p,large=false){
  const initials=String(p.name||'?').split(' ').map(x=>x[0]).join('').slice(0,2);
  return `<div class="portrait ${large?'large':''} ${src?'wiki-portrait':'portrait-pending'}" data-player-name="${safe(p.name)}">${src?`<img src="${safe(src)}" alt="Retrato de ${safe(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="window.retryCharacterPortrait?.(this.parentElement.dataset.playerName,this)">`:`<span>${safe(initials)}</span><small>BUSCANDO RETRATO</small>`}</div>`;
 }
-function boot(){try{loadCharacterArt();getCareers().then(list=>{careers=list;renderHome();window.dispatchEvent(new Event('galactic-career-ready'));}).catch(err=>{console.error('GALACTIC CAREER: no se pudo abrir la base de datos',err);app.innerHTML='<div class="fatal">No se ha podido abrir el guardado local. Prueba en Chrome o Edge, desde una dirección http:// o https:// (no abriendo index.html directamente).</div>';});}catch(err){console.error('GALACTIC CAREER: error de arranque',err);app.innerHTML='<div class="fatal">Error al iniciar el juego. Comprueba que has extraído todos los archivos y recarga la página.</div>';}}
+function boot(){try{setTimeout(()=>{try{loadCharacterArt();}catch(error){console.warn('Retratos aplazados:',error);}},2500);getCareers().then(list=>{careers=list;renderHome();window.dispatchEvent(new Event('galactic-career-ready'));}).catch(err=>{console.error('GALACTIC CAREER: no se pudo abrir la base de datos',err);app.innerHTML='<div class="fatal">No se ha podido abrir el guardado local. Prueba en Chrome o Edge, desde una dirección http:// o https:// (no abriendo index.html directamente).</div>';});}catch(err){console.error('GALACTIC CAREER: error de arranque',err);app.innerHTML='<div class="fatal">Error al iniciar el juego. Comprueba que has extraído todos los archivos y recarga la página.</div>';}}
 function renderHome(){active=null;tab='home';app.innerHTML=`<div class="landing"><div class="landing-grid"></div><header class="brand"><div class="brand-emblem">GC</div><div><div class="brand-name">DRAGON BALL <b>GALACTIC CAREER</b></div><div class="brand-tag">THE MULTIVERSE FOOTBALL EXPERIENCE</div></div><span class="build-tag">CAREER MODE</span></header><main class="hero"><div class="eyebrow">A NEW ERA OF MULTIVERSAL FOOTBALL</div><h1>YOUR CLUB.<br><span>YOUR UNIVERSE.</span></h1><p>Construye una dinastía, descubre nuevas estrellas y conquista el fútbol de los doce universos.</p><div class="hero-actions"><button class="btn primary" id="new-career">＋ NUEVA CARRERA</button><button class="btn ghost" id="import-home">⇧ IMPORTAR PARTIDA</button></div><div class="hero-stats"><div><b>12</b><span>UNIVERSOS</span></div><div><b>${UNIVERSES.reduce((n,u)=>n+generateUniverseClubs(u.id).length,0)}</b><span>CLUBES</span></div><div><b>2</b><span>DIVISIONES</span></div><div><b>∞</b><span>HISTORIAS</span></div></div></main><aside class="saved-panel"><div class="panel-heading"><div><div class="eyebrow">TU MULTIVERSO</div><h2>Mis carreras</h2></div><span class="count">${careers.length} GUARDADAS</span></div>${careers.length?careers.map(c=>`<div class="career-row"><div class="club-crest">${safe(c.club?.short||'GC')}</div><div class="career-info"><b>${safe(c.name||c.club?.name)}</b><span>${safe(c.club?.name)} · Temporada ${c.season||1} · ${safe(c.universeName||'Universo 7')}</span><small>Guardada: ${dateFmt(c.updatedAt||c.createdAt)}</small></div><button class="btn small" data-load="${c.id}">CONTINUAR</button><button class="icon-btn danger" data-delete="${c.id}" title="Eliminar">✕</button></div>`).join(''):'<div class="empty-saves"><span>◈</span><b>Aún no hay carreras guardadas</b><small>Tu próxima leyenda empieza aquí.</small></div>'}</aside><footer class="landing-footer">FAN-MADE CONCEPT · NO OFICIAL · PROGRESO GUARDADO EN ESTE DISPOSITIVO</footer></div>`;
 $('#new-career').onclick=()=>wizard();$('#import-home').onclick=()=>$('#import-file').click();document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>loadCareer(b.dataset.load));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(confirm('¿Eliminar esta carrera? Esta acción no se puede deshacer.')){await deleteCareer(b.dataset.delete);careers=await getCareers();renderHome();}});}
 function wizard(){let step=0,state={universe:'U7',planet:'Tierra',managerType:'create',managerName:'',managerRace:'Saiyan',managerAge:28,clubMode:'existing',difficulty:{sport:55,economy:50,market:50,injuries:45,development:55,ai:55},club:null};
@@ -899,7 +899,7 @@ function playMatch(){
  '<section class="live-scoreboard"><div class="live-team-score home"><small>'+safe(homeName)+'</small><strong id="live-home-score">0</strong></div><div class="live-clock"><b id="match-minute">00:00</b><span id="live-period">1ª PARTE</span></div><div class="live-team-score away"><small>'+safe(awayName)+'</small><strong id="live-away-score">0</strong></div></section>'+
  '<div class="live-time-track"><i id="live-time-progress"></i></div>'+
  '<div class="live-match-layout"><main class="live-match-main">'+
- '<section class="live-pitch-wrap"><div class="live-pitch"><canvas id="live-pitch-canvas" width="840" height="560" aria-label="Campo de fútbol 2D con jugadores animados"></canvas><div class="live-pitch-label" id="live-pitch-label">SAQUE INICIAL</div></div></section>'+
+ '<section class="live-pitch-wrap"><div class="live-pitch"><canvas id="live-pitch-canvas" width="840" height="560" aria-label="Campo de fútbol 2D con jugadores animados"></canvas><div class="live-pitch-label" id="live-pitch-label">SAQUE INICIAL</div><div class="live-match-moment" id="live-match-moment" aria-live="polite"></div></div></section>'+
  '<section class="live-flow-panel"><div class="live-feed-heading"><span><i class="live-live-dot"></i> CRÓNICA EN VIVO</span><small id="live-phase-label">PARTIDO EN JUEGO</small></div><div class="live-latest-event" id="live-latest-event">El árbitro da comienzo al encuentro.</div><div class="live-feed" id="live-feed"></div></section>'+
  '<section class="live-match-meters"><div class="live-meter-card"><div><b>IMPULSO</b><strong id="live-momentum-value">50%</strong></div><i class="live-meter-track"><em id="live-momentum-bar"></em></i><small id="live-momentum-label">PARTIDO EQUILIBRADO</small></div><div class="live-meter-card"><div><b>ENERGÍA DEL EQUIPO</b><strong id="live-energy-value">100%</strong></div><i class="live-meter-track energy"><em id="live-energy-bar"></em></i><small id="live-energy-label">PLANTILLA FRESCA</small></div></section><section class="live-opportunity" id="live-opportunity"><div class="live-opportunity-idle"><span class="live-idle-pulse"></span><b>El juego está en marcha</b><small>Las ocasiones aparecerán aquí. El reloj no se detiene.</small></div></section>'+
  '<section class="live-tactics"><div class="live-tactics-label"><b>PLAN DE JUEGO</b><small>CAMBIA TU ENFOQUE EN CUALQUIER MOMENTO</small></div><div class="live-tactics-buttons"><button data-live-tactic="attack">⚡ ATAQUE</button><button data-live-tactic="balanced" class="selected">◉ EQUILIBRADO</button><button data-live-tactic="defend">▤ DEFENSIVO</button></div><button id="live-super-attack" class="live-boost-btn">✦ SUPERATAQUE <small>1 USO</small></button></section>'+
@@ -948,15 +948,16 @@ function playMatch(){
    o.tx=(o.team==='user'?formation[o.i][0]:1000-formation[o.i][0])+shift+compact;
    o.ty=formation[o.i][1]+(by-280)*(.10+(o.i%3)*.025);
    if(o===owner){o.tx=clamp(fieldPosition*10,80,920);o.ty=280+(formation[o.i][1]-280)*.55;}
+   else if(o.team!==ballCarrierTeam){const distance=Math.hypot(bx-o.x,by-o.y);if(distance<330){const pressure=distance<150?.34:.18;o.tx+=(bx-o.x)*pressure;o.ty+=(by-o.y)*pressure;}}
+   else if(o.i!==ballCarrierIndex){const ahead=ballCarrierTeam==='user'?o.x<bx+110:o.x>bx-110;if(ahead&&[5,6,7,8,9,10].includes(o.i)){o.tx+=(ballCarrierTeam==='user'?1:-1)*Math.min(48,Math.abs(bx-o.x)*.12);o.ty+=(o.i%2? -1:1)*18;}}
    o.x+=(o.tx-o.x)*Math.min(1,dt*3.1);o.y+=(o.ty-o.y)*Math.min(1,dt*3.1);
   }
   if(ballFlight){ballFlight.elapsed=(ballFlight.elapsed||0)+dt;const t=clamp(ballFlight.elapsed/(ballFlight.duration||.6),0,1);ballFlight.x=ballFlight.fromX+(ballFlight.tx-ballFlight.fromX)*t;ballFlight.y=ballFlight.fromY+(ballFlight.ty-ballFlight.fromY)*t-Math.sin(t*Math.PI)*(ballFlight.arc||18);if(t>=1)ballFlight=null;}
   for(const o of pitchPlayers){
-   const user=o.team==='user';ctx.save();ctx.translate(o.x,o.y);ctx.scale(1/.84,1);ctx.shadowColor='#07130f';ctx.shadowBlur=7;
-   ctx.fillStyle=user?'#20b8dc':'#e9a04a';ctx.beginPath();ctx.moveTo(-8,-11);ctx.lineTo(-14,-5);ctx.lineTo(-10,1);ctx.lineTo(-8,-2);ctx.lineTo(-8,12);ctx.lineTo(8,12);ctx.lineTo(8,-2);ctx.lineTo(10,1);ctx.lineTo(14,-5);ctx.lineTo(8,-11);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=2.2;ctx.strokeStyle=user?'#d9faff':'#fff0d3';ctx.stroke();
+   const user=o.team==='user';ctx.save();ctx.translate(o.x,o.y);ctx.scale(1/.84,1);
+   ctx.fillStyle=user?'#20b8dc':'#e9a04a';ctx.beginPath();ctx.moveTo(-8,-11);ctx.lineTo(-14,-5);ctx.lineTo(-10,1);ctx.lineTo(-8,-2);ctx.lineTo(-8,12);ctx.lineTo(8,12);ctx.lineTo(8,-2);ctx.lineTo(10,1);ctx.lineTo(14,-5);ctx.lineTo(8,-11);ctx.closePath();ctx.fill();ctx.lineWidth=2.2;ctx.strokeStyle=user?'#d9faff':'#fff0d3';ctx.stroke();
    ctx.fillStyle='#f0d7b4';ctx.beginPath();ctx.arc(0,-16,5.5,0,Math.PI*2);ctx.fill();ctx.fillStyle=user?'#073347':'#58300c';ctx.font='900 11px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(o.i+1),0,5);
-   if(o===owner){ctx.strokeStyle='#ffe28a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.stroke();}
-   ctx.fillStyle='#fff';ctx.font='bold 11px Arial';ctx.textBaseline='top';ctx.fillText((o.p.name||'').split(' ').slice(-1)[0].slice(0,12),0,20);ctx.restore();
+   if(o===owner){ctx.strokeStyle='#ffe28a';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.font='900 12px Arial';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText((o.p.name||'').split(' ').slice(-1)[0].slice(0,12),0,23);}ctx.restore();
   }
   ctx.save();ctx.translate(bx,by);ctx.scale(1/.84,1);ctx.shadowColor='#06120c';ctx.shadowBlur=9;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#17251d';ctx.lineWidth=2;ctx.stroke();ctx.restore();
   pitchFrame=requestAnimationFrame(drawPitch);
@@ -977,6 +978,7 @@ function playMatch(){
   log.push(line);if(log.length>40)log.shift();
   el('live-latest-event').textContent=message;
   el('live-pitch-label').textContent=message.toUpperCase().slice(0,54);
+  if(kind==='goal'||kind==='chance'){const moment=el('live-match-moment');moment.textContent=kind==='goal'?'¡¡¡ GOOOOOL !!!': '¡OCASIÓN DE GOL!';moment.classList.remove('show');void moment.offsetWidth;moment.classList.add('show');clearTimeout(moment._hideTimer);moment._hideTimer=setTimeout(()=>moment.classList.remove('show'),kind==='goal'?1900:1100);}
   renderFeed();
  };
  const log=[];
@@ -1038,12 +1040,12 @@ function playMatch(){
  };
  const createOpportunity=()=>{
   const players=homePossession?three(userRoster,'dribbling'):three(userRoster,'defending');
-  activeEvent={type:homePossession?'attack':'defend',players,selected:players[0],opponent:choose(rivalPlayers,homePossession?'defending':'shooting'),deadline:Date.now()+11000,duration:11000};
+  activeEvent={type:homePossession?'attack':'defend',players,selected:players[0],opponent:choose(rivalPlayers,homePossession?'defending':'shooting'),deadline:Date.now()+8500,duration:8500};
   ballCarrierTeam=homePossession?'user':'rival';ballCarrierIndex=homePossession?userRoster.findIndex(p=>p.id===players[0]?.id):pitchRand(rivalPlayers.length);if(ballCarrierIndex<0)ballCarrierIndex=0;
   if(homePossession)attacksUser++;else attacksRival++;
   renderOpportunity();
  };
- const nextPlay=()=>{activeEvent=null;nextEventAt=minute+4.5+rand()*5.5;renderOpportunity();};
+ const nextPlay=()=>{activeEvent=null;nextEventAt=minute+2.8+rand()*2.8;renderOpportunity();};
  const switchPossession=(userHasBall)=>{
   homePossession=userHasBall;ballCarrierTeam=userHasBall?'user':'rival';ballCarrierIndex=pitchRand(userHasBall?userRoster.length:rivalPlayers.length);ballFlight=null;fieldPosition=userHasBall?clamp(fieldPosition+16,20,90):clamp(fieldPosition-17,10,82);
  };
@@ -1067,11 +1069,11 @@ function playMatch(){
   const success=atk>=def;
   if(isAttack&&action==='shot'){
    if(superAttackActive)superAttackActive=false;
-   changeEnergy(attacker,5);changeEnergy(defender,3);updateMomentum(-2);shotsUser++;const shotKeeper=rivalPlayers.find(p=>p.position==='POR')||rivalPlayers[0];ballFlight={x:ownerX(),y:ownerY(),fromX:ownerX(),fromY:ownerY(),tx:970,ty:280,elapsed:0,duration:.72,arc:34};addLog(attacker.name+' arma la pierna · duelo de tiro contra '+shotKeeper.name+'.','chance');activeEvent={type:'aim',attacker,keeper:shotKeeper,attackScore:atk,deadline:Date.now()+4800,duration:4800};fieldPosition=clamp(fieldPosition+9,25,91);renderOpportunity();return;
+   changeEnergy(attacker,5);changeEnergy(defender,3);updateMomentum(-2);shotsUser++;const shotKeeper=rivalPlayers.find(p=>p.position==='POR')||rivalPlayers[0];ballFlight={x:ownerX(),y:ownerY(),fromX:ownerX(),fromY:ownerY(),tx:970,ty:280,elapsed:0,duration:.72,arc:34};addLog(attacker.name+' arma la pierna · duelo de tiro contra '+shotKeeper.name+'.','chance');activeEvent={type:'aim',attacker,keeper:shotKeeper,attackScore:atk,deadline:Date.now()+3800,duration:3800};fieldPosition=clamp(fieldPosition+9,25,91);renderOpportunity();return;
   }
   if(isAttack){
    changeEnergy(attacker,action==='dribble'?7:action==='cross'?6:4);changeEnergy(defender,3);
-   if(success){updateMomentum(action==='dribble'?7:action==='cross'?8:6);if(action==='pass'||action==='switch'){passesUser++;const options=userRoster.map((p,i)=>({p,i})).filter(x=>x.p.id!==attacker.id);if(options.length){const receiver=options[pitchRand(options.length)];const fromX=ownerX(),fromY=ownerY();ballCarrierIndex=receiver.i;const target=pitchPlayers.find(o=>o.team==='user'&&o.i===receiver.i);ballFlight={x:fromX,y:fromY,fromX,fromY,tx:target?.x??fromX+90,ty:target?.y??fromY,elapsed:0,duration:.48,arc:22};}}fieldPosition=clamp(fieldPosition+(action==='dribble'?13:action==='switch'?9:action==='cross'?17:11),15,91);addLog(attacker.name+' · '+attackStat.toUpperCase()+' '+Math.round(atk)+' vs '+defender.name+' · '+defendStat.toUpperCase()+' '+Math.round(def)+'. '+(action==='dribble'?'Supera a su marcador.':action==='switch'?'Cambia el juego hacia la otra banda.':action==='cross'?'¡Centro al área! Busca el remate.':'Filtra un pase entre líneas.'),'positive');homePossession=true;if(action==='cross'){if(superAttackActive)superAttackActive=false;shotsUser++;const header=userRoster.slice().sort((a,b)=>(statValue(b,'physical')+statValue(b,'shooting'))-(statValue(a,'physical')+statValue(a,'shooting')))[0]||attacker;const keeper=rivalPlayers.find(p=>p.position==='POR')||rivalPlayers[0];const fromX=ownerX(),fromY=ownerY();ballFlight={x:fromX,y:fromY,fromX,fromY,tx:925,ty:260+rand()*80,elapsed:0,duration:.65,arc:28};activeEvent={type:'aim',attacker:header,keeper,attackScore:atk*.55+statValue(header,'shooting')*.55,deadline:Date.now()+5000,duration:5000};renderOpportunity();return;}}
+   if(success){updateMomentum(action==='dribble'?7:action==='cross'?8:6);if(action==='pass'||action==='switch'){passesUser++;const options=userRoster.map((p,i)=>({p,i})).filter(x=>x.p.id!==attacker.id);options.sort((a,b)=>{const score=x=>{const forward=['DEL','DC','EI','ED','MP'].includes(String(x.p.position||'').toUpperCase())?18:0;const progress=ballCarrierTeam==='user'?x.i>=5?12:0:0;return statValue(x.p,'passing')*.22+forward+progress+Math.max(0,fieldPosition*10-(pitchPlayers.find(o=>o.team==='user'&&o.i===x.i)?.x||0))*.015;};return score(b)-score(a);});if(options.length){const receiver=options[0];const fromX=ownerX(),fromY=ownerY();ballCarrierIndex=receiver.i;const target=pitchPlayers.find(o=>o.team==='user'&&o.i===receiver.i);ballFlight={x:fromX,y:fromY,fromX,fromY,tx:target?.x??fromX+90,ty:target?.y??fromY,elapsed:0,duration:.48,arc:22};}}fieldPosition=clamp(fieldPosition+(action==='dribble'?13:action==='switch'?9:action==='cross'?17:11),15,91);addLog(attacker.name+' · '+attackStat.toUpperCase()+' '+Math.round(atk)+' vs '+defender.name+' · '+defendStat.toUpperCase()+' '+Math.round(def)+'. '+(action==='dribble'?'Supera a su marcador.':action==='switch'?'Cambia el juego hacia la otra banda.':action==='cross'?'¡Centro al área! Busca el remate.':'Filtra un pase entre líneas.'),'positive');homePossession=true;if(action==='cross'){if(superAttackActive)superAttackActive=false;shotsUser++;const header=userRoster.slice().sort((a,b)=>(statValue(b,'physical')+statValue(b,'shooting'))-(statValue(a,'physical')+statValue(a,'shooting')))[0]||attacker;const keeper=rivalPlayers.find(p=>p.position==='POR')||rivalPlayers[0];const fromX=ownerX(),fromY=ownerY();ballFlight={x:fromX,y:fromY,fromX,fromY,tx:925,ty:260+rand()*80,elapsed:0,duration:.65,arc:28};activeEvent={type:'aim',attacker:header,keeper,attackScore:atk*.55+statValue(header,'shooting')*.55,deadline:Date.now()+4000,duration:4000};renderOpportunity();return;}}
    else{updateMomentum(-9);addLog(defender.name+' · '+defendStat.toUpperCase()+' '+Math.round(def)+' gana a '+attacker.name+' · '+attackStat.toUpperCase()+' '+Math.round(atk)+' y recupera el balón.','turnover');switchPossession(false);}
   }else{
    changeEnergy(chosen,action==='press'?6:action==='tackle'?7:4);changeEnergy(rivalAttacker,3);
