@@ -2,7 +2,7 @@ import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js'
 import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.11.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
-const ART_CACHE_KEY='galactic-career-art-v30';
+const ART_CACHE_KEY='galactic-career-art-v31';
 const LORE_CACHE_KEY='galactic-career-lore-v1';
 const CHARACTER_API_CACHE=new Map(),CHARACTER_ART_PENDING=new Map();
 try{characterLore=JSON.parse(localStorage.getItem(LORE_CACHE_KEY)||'{}')||{};}catch{}
@@ -61,11 +61,18 @@ async function fetchCharacterPortrait(name){
     CHARACTER_API_CACHE.set(apiKey,request);
    }
    const record=await request;
-   const canonical=value=>normalizeCharacterName(value).replace(/supersaiyan1/g,'supersaiyan').replace(/ssj1/g,'ssj').replace(/freezer|frieza/g,'').replace(/ultrainstinto/g,'ultrainstinct').replace(/senal/g,'sign');
-   const baseKey=normalizeCharacterName(form.base);
-   const target=canonical(key.startsWith(baseKey)?key.slice(baseKey.length):key);
+   const canonical=value=>normalizeCharacterName(value)
+    .replace(/^son/,'').replace(/supersaiyan1/g,'supersaiyan').replace(/ssj1/g,'ssj')
+    .replace(/freezer|frieza/g,'').replace(/ultrainstinto/g,'ultrainstinct')
+    .replace(/senal/g,'sign').replace(/maximo/g,'mastered').replace(/kaio-?ken/g,'kaioken');
+   const baseKey=canonical(form.base);
+   const descriptor=value=>{
+    const normalized=canonical(value);
+    return normalized.startsWith(baseKey)?normalized.slice(baseKey.length):normalized;
+   };
+   const target=descriptor(form.name);
    const transformations=Array.isArray(record?.transformations)?record.transformations:[];
-   const exact=transformations.find(item=>canonical(item.name||'')===target);
+   const exact=transformations.find(item=>descriptor(item.name||'')===target);
    if(exact?.image){cacheCharacterArt(name,exact.image,true);return exact.image;}
   }catch{}
   const aliases=[];
@@ -498,8 +505,17 @@ function loadCharacterArt(){
   }catch(error){console.warn('No se pudieron cargar todos los datos de Dragon Ball API',error);}
  };
  (async()=>{
-  // Load the dedicated character and transformation image catalog first; Wiki fallbacks continue afterwards.
+  // Load the dedicated character catalog first. Resolve each form against its own transformation record;
+  // never reuse a base-character portrait when an exact form image is unavailable.
   await resolveDragonApi();persist();
+  let formCursor=0;
+  const formWorkers=Array.from({length:4},async()=>{
+   while(formCursor<CHARACTER_FORMS.length){
+    const entry=CHARACTER_FORMS[formCursor++];
+    if(!characterArtUrl(entry.name))await resolveCharacterPortrait(entry.name).catch(()=> '');
+   }
+  });
+  await Promise.all(formWorkers);persist();
   if(tab==='codex'||tab==='divine')renderView();
   for(const lang of ['es','en']){for(let i=0;i<names.length;i+=40){try{await resolveTitles(lang,names.slice(i,i+40));}catch{}persist();if(i===0&&tab==='divine')renderView();}persist();}
   await resolveCharacterListArt();persist();
