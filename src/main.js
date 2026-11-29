@@ -684,9 +684,9 @@ function migrateCareerLeague(career){
  return true;
 }
 function migrateCareerRoster(career){
- // Versión 4: reconstrucción integral de personajes. No se conserva ningún jugador,
+ // Versión 5: reconstrucción de plantillas sin evoluciones. No se conserva ningún jugador,
  // estadística individual, titularidad ni historial de plantillas anteriores.
- if(career.rosterVersion>=4&&(career.roster||[]).length===18&&(career.roster||[]).every(p=>p.isCanonCharacter&&p.position===playerPosition(p.name))&&!(career.formerPlayers||[]).length)return false;
+ if(career.rosterVersion>=5&&(career.roster||[]).length===18&&(career.roster||[]).every(p=>p.isCanonCharacter&&p.position===playerPosition(p.name))&&!(career.formerPlayers||[]).length)return false;
  const clubs=generateUniverseClubs(career.universeId);
  const freshClub=clubs.find(c=>c.id===career.club?.id)||clubs.find(c=>c.name===career.club?.name);
  if(!freshClub)return false;
@@ -695,10 +695,10 @@ function migrateCareerRoster(career){
  career.club={...freshClub,...career.club,players:freshClub.players.slice()};
  career.starterIds=freshRoster.slice(0,11).map(player=>player.id);
  career.formerPlayers=[];
- career.rosterVersion=4;
+ career.rosterVersion=5;
  career.ratingVersion=12;
  career.news=Array.isArray(career.news)?career.news:[];
- career.news.push({date:career.date,title:'Reconstrucción integral de personajes',body:'Se ha creado una plantilla nueva desde el catálogo actual. Se han retirado los jugadores, estadísticas individuales, titulares e historiales de plantilla anteriores; se conserva el progreso general de la carrera.',type:'club'});
+ career.news.push({date:career.date,title:'Reconstrucción integral de personajes',body:'Se ha creado una plantilla nueva sin evoluciones desde el catálogo actual. Se han retirado los jugadores, estadísticas individuales, titulares e historiales de plantilla anteriores; se conserva el progreso general de la carrera.',type:'club'});
  return true;
 }
 async function loadCareer(id){active=careers.find(c=>c.id===id)||null;if(!active){careers=await getCareers();active=careers.find(c=>c.id===id)||null;}if(active){
