@@ -117,15 +117,14 @@ export const CHARACTERS = [...new Set([
  'Babidi',
  'Dabura',
  'Majin Buu',
- 'Super Buu',
- 'Kid Buu',
+
  'Mr. Satan',
  'Android 16',
  'Android 19',
  'Dr. Gero',
  'Gamma 1',
  'Gamma 2',
- 'Cell Max',
+
  'Garlic Jr.',
  'Cooler',
  'Turles',
@@ -136,7 +135,7 @@ export const CHARACTERS = [...new Set([
  'Bojack',
  'Zangya',
  'Baby',
- 'Super 17',
+
  'Omega Shenron',
  'Syn Shenron',
  'Nuova Shenron',
@@ -279,7 +278,7 @@ export const CHARACTERS = [...new Set([
  'Lemo',
  'Broly (Super)',
  'Shin (Daima)',
- 'Baby Vegeta',
+
  'Baby Janemba',
  'Hatchiyack',
  'Dr. Myuu',
@@ -551,27 +550,7 @@ export const CHARACTERS = [...new Set([
  'Martinu' ])];
 
 
-/* Transformaciones jugables: cada estado es un futbolista independiente. */
-export export const CHARACTER_FORMS = [];
-CHARACTERS.push(...['Gotenks','Boo','Broly (Z)','Hyper Meta-Rilldo','Eis Shenron','Oceanus Shenron','Rage Shenron','Naturon Shenron'].filter(name=>!CHARACTERS.includes(name)));
-const FORM_OVR = {
- 'goku super saiyan 1':91,'goku super saiyan 2':93,'goku super saiyan 3':94,'goku super saiyan 4':96,'goku super saiyan god':96,'goku super saiyan blue':98,'goku ultra instinto':99,
- 'vegeta super saiyan':90,'vegeta super saiyan 2':93,'vegeta majin':94,'vegeta super saiyan god':95,'vegeta super saiyan blue':97,'vegeta blue evolution':98,'vegeta ultra ego':99,'vegeta super saiyan 4':96,
- 'broly wrathful':91,'broly super saiyan':94,'broly super saiyan legendario':97,'broly full power':99,'bio-broly':88,
- 'freezer segunda forma':84,'freezer tercera forma':87,'freezer forma final':91,'freezer 100 por ciento':93,'freezer golden':97,'freezer black':99,
- 'cell primera forma':78,'cell segunda forma':82,'cell perfecto':88,'cell super perfecto':91,'cell max':94,
- 'trunks super saiyan':88,'trunks ultra super saiyan':90,'trunks super saiyan 2':92,'trunks rage':96,'trunks super saiyan 4':94,
- 'gohan super saiyan':90,'gohan super saiyan 2':95,'gohan definitivo':96,'gohan beast':99,
- 'piccolo potencial desatado':91,'orange piccolo':96,
- 'boo super':91,'boo gotenks absorbido':95,'boo gohan absorbido':97,'boo kid':92,
- 'goten super saiyan':83,'gotenks':90,'gotenks super saiyan 3':94,
- 'kale super saiyan':90,'kale berserker':95,'kale controlada':93,
- 'caulifla super saiyan':88,'caulifla super saiyan 2':92,
- 'zamas fusionado':95,'zamas fusionado corrupto':98,'baby vegeta':92,'super baby 2':97,
- 'syn shenron':93,'omega shenron':98,'goku black super saiyan rose':96,'goku black rose 2':98,
- 'cooler quinta forma':94,'cooler final':96,'janemba super':95,'android 21 malvada':92,'android 21 majin':95,
- 'gas desatado':98
-};
+export const CHARACTER_FORMS = [];
 
 export const RACES=['Saiyan','Humano','Namekiano','Androide','Majin','Demonio del frío','Raza extraterrestre'];
 export const POSITIONS=['POR','DFC','LI','LD','MCD','MC','MCO','EI','ED','DC'];
