@@ -1,5 +1,5 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter,isTournamentOfPowerPlayer} from './data.js?v=2.38.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter,isTournamentOfPowerPlayer} from './data.js?v=2.40.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,squadSort='rating',characterArt={},characterLore={},dragonApiLoaded=false,calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
 const ART_CACHE_KEY='galactic-career-art-v36';
@@ -132,190 +132,7 @@ const CHARACTER_ALIASES={
  'daima goku':'Son Goku','glorio':'Glorio','panzy':'Pansy','gomah':'Gomah',
  'king gurumes':'Gurumes','launch':'Lunch','chaoz':'Chaoz','tien shinhan':'Ten Shinhan'
 };
-function loadCharacterArt(){
- const canonicalRosterName=name=>['sumo sacerdote','gran sacerdote','grand priest','daishinkan'].includes(String(name||'').toLowerCase())?'Daishinkan':name;
- const names=[...new Set([DIVINE_AUTHORITIES.supreme,...DIVINE_AUTHORITIES.rulers,...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel]),...CHARACTERS,...Object.values(UNIVERSE_TEAMS).flatMap(teams=>teams.flatMap(t=>t.players))].map(canonicalRosterName))];
- const canonical=name=>CHARACTER_ALIASES[String(name||'').toLowerCase()]||({'sumo sacerdote':'Daishinkan','gran sacerdote':'Daishinkan','daishinkan':'Daishinkan','grand priest':'Daishinkan','beerus':'Bills','shin':'Supreme Kai','supreme kai':'Shin','cus':'Kusu'}[String(name||'').toLowerCase()]||name);
- const storeArt=(name,url,exactForm=false)=>{if(!name||!url||(isCharacterForm(name)&&!exactForm))return;const src=String(url).startsWith('//')?'https:'+String(url):String(url);if(!/^https:\/\//i.test(src))return;const key=normalizeCharacterName(name),alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];if(key)characterArt[key]=src;if(alias)characterArt[normalizeCharacterName(alias)]=src;};
- const persist=()=>{try{localStorage.setItem(ART_CACHE_KEY,JSON.stringify(characterArt));}catch{}};
- // Solo se guardan retratos de personajes individuales; el catálogo de transformaciones está desactivado.
- persist();
- const endpoint=lang=>lang==='es'?'https://dragonball.fandom.com/es/api.php':'https://dragonball.fandom.com/api.php';
- const pages=data=>Object.values(data?.query?.pages||{});
-
- const variants=name=>{const key=String(name||'').toLowerCase(),extra=({'sumo sacerdote':['gran sacerdote','grand priest','daishinkan'],'gran sacerdote':['sumo sacerdote','grand priest','daishinkan'],'grand priest':['sumo sacerdote','gran sacerdote','daishinkan'],'daishinkan':['sumo sacerdote','gran sacerdote','grand priest'],'shin':['supreme kai','kaio shin'],'supreme kai':['shin','kaio shin'],'bills':['beerus'],'beerus':['bills'],'cus':['kusu','angel cus'],'kusu':['cus','angel cus'],'gran sacerdote':['sumo sacerdote','grand priest','daishinkan'],'sumo sacerdote':['gran sacerdote','grand priest','daishinkan'],'grand priest':['sumo sacerdote','gran sacerdote','daishinkan'],'daishinkan':['sumo sacerdote','gran sacerdote','grand priest'],'zeno':['rey de todo','zeno sama'],'zeno del futuro':['rey de todo del futuro alternativo','zeno futuro'],'bills':['beerus'],'beerus':['bills'],'liquiir':['liquier','liquir'],'liquir':['liquier','liquiir'],'liquier':['liquiir','liquir'],'iru':['ill','ille'],'ill':['iru','ille'],'campahri':['camparli','camparri'],'camparri':['camparli','campahri'],'camparli':['campahri','camparri'],'anato':['anat'],'peru':['perú'],'fuwa':['huwa'],'huwa':['fuwa'],'roh':['lou'],'lou':['roh'],'gowas':['gowasu'],'gowasu':['gowas'],'khai':['kai'],'kai':['khai'],'rumoosh':['rumsshi','rhumou-shi'],'rhumoushi':['rumoosh','rumsshi'],'rhumou-shi':['rumoosh','rumsshi'],'geen':['geene','giin'],'geene':['geen','giin'],'giin':['geen','geene'],'androide numero 17':['android 17'],'androide numero 18':['android 18'],'son goku':['goku'],'goku':['son goku'],'son gohan':['gohan'],'gohan':['son gohan']}[key]||[]);return [name,canonical(name),...extra].filter(Boolean).map(normalizeCharacterName);};
- const matches=(name,title)=>{const b=normalizeCharacterName(title);const keys=variants(name);return keys.some(a=>a===b||b===a+'dragonball'||b===a+'z'||b===a+'dbz'||b===a+'dbs'||b===a+'character'||b===a+'form'||b.startsWith(a+'dragonball')||(a.length>=7&&b.startsWith(a)&&/character|dragonball|wiki|saga|anime|manga|form/.test(b.slice(a.length))));};
- const resolveTitles=async(lang,batch)=>{
-  const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=640&titles='+encodeURIComponent(batch.map(canonical).join('|'));
-  const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw Error('Wiki unavailable');
-  for(const page of pages(await response.json()))if(page?.thumbnail?.source)for(const name of batch)if(!isCharacterForm(name)&&matches(name,page.title))storeArt(name,page.thumbnail.source);
- };
- const resolveSearch=async(lang,name)=>{
-  if(isCharacterForm(name))return;
-  const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent(canonical(name))+'&gsrnamespace=0&gsrlimit=5&prop=pageimages&piprop=thumbnail&pithumbsize=640';
-  const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)return;
-  for(const page of pages(await response.json()))if(page?.thumbnail?.source&&matches(name,page.title)){storeArt(name,page.thumbnail.source);return;}
- };
- const resolveCommonsImage=async name=>{try{const url='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch='+encodeURIComponent(canonical(name)+' Dragon Ball')+'&prop=imageinfo&iiprop=url&iiurlwidth=800';const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)return;if(isCharacterForm(name))return;const candidates=pages(await response.json()).filter(p=>p?.imageinfo?.[0]?.thumburl||p?.imageinfo?.[0]?.url).filter(p=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|group|poster)/i.test(p.title||''));const keys=variants(name),score=title=>{const f=normalizeCharacterName(String(title).replace(/^(File|Archivo):/i,'').replace(/\.(png|jpe?g|webp|gif)$/i,''));return keys.reduce((best,k)=>{const suffixes=['dragonball','dragonballz','dragonballsuper','dbz','dbs','z','gt','super','daima','character','anime','manga'];return Math.max(best,k&&(f===k||suffixes.some(suffix=>f===k+suffix))?1000+k.length:0);},0);};candidates.sort((a,b)=>score(b.title)-score(a.title));const page=candidates[0],info=page?.imageinfo?.[0],src=info?.thumburl||info?.url;if(page&&score(page.title)>=Math.min(5,normalizeCharacterName(name).length))storeArt(name,src);}catch{}};
- const resolveGalleryImage=async(lang,name)=>{
-  if(isCharacterForm(name))return;
-  try{
-   const title=canonical(name),query=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&prop=images&imlimit=100&titles='+encodeURIComponent(title);
-   const response=await fetch(query,{headers:{Accept:'application/json'}});if(!response.ok)return;
-   const page=pages(await response.json()).find(p=>p?.images?.length);if(!page)return;
-   const keys=variants(name),candidates=page.images.map(x=>x.title).filter(file=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending)/i.test(file));
-   const score=file=>{const f=normalizeCharacterName(file);return keys.reduce((best,k)=>Math.max(best,k&&f.includes(k)?k.length:0),0);};
-   const file=candidates.sort((x,y)=>score(y)-score(x))[0];if(!file||!score(file))return;
-   const infoUrl=endpoint(lang)+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=800&titles='+encodeURIComponent(file);
-   const infoResponse=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!infoResponse.ok)return;
-   const imagePage=pages(await infoResponse.json())[0],imageInfo=imagePage?.imageinfo?.[0],src=imageInfo?.thumburl||imageInfo?.url;
-   if(src)storeArt(name,src,true);
-  }catch{}
- };
-
- const resolveCategoryIndex=async(lang)=>{
-  try{
-   const category=lang==='es'?'Categoría:Imágenes por personajes':'Category:Images by character';
-   const url=endpoint(lang)+'?action=query&format=json&origin=*&list=categorymembers&cmtype=subcat&cmlimit=500&cmtitle='+encodeURIComponent(category);
-   const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)return [];
-   return (await response.json())?.query?.categorymembers?.map(x=>x.title)||[];
-  }catch{return [];}
- };
- const resolveCategoryImage=async(lang,name,categories)=>{
-  if(isCharacterForm(name))return;
-  try{
-   const keys=variants(name),categoryLabel=title=>normalizeCharacterName(String(title).replace(/^(Categoría|Category):/i,'').replace(/^(Imágenes de|Images of|Imágenes por|Images by)\s*/i,'')),exact=categories.find(title=>{const normalized=categoryLabel(title);return keys.some(k=>k===normalized||normalized===k+'dbz'||normalized===k+'dragonball');}),prefix=categories.find(title=>{const normalized=categoryLabel(title);return keys.some(k=>k.length>=6&&normalized.startsWith(k));}),category=exact||prefix;
-   if(!category)return;
-   const url=endpoint(lang)+'?action=query&format=json&origin=*&generator=categorymembers&gcmtitle='+encodeURIComponent(category)+'&gcmtype=file&gcmlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=800';
-   const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)return;
-   const candidates=pages(await response.json()).filter(p=>p?.imageinfo?.[0]?.thumburl||p?.imageinfo?.[0]?.url).filter(p=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|grupo)/i.test(p.title||''));
-   const score=file=>{const f=normalizeCharacterName(file);return keys.reduce((best,k)=>Math.max(best,k&&f.includes(k)?k.length:0),0);};
-   candidates.sort((x,y)=>score(y.title)-score(x.title));
-   const selected=candidates[0],info=selected?.imageinfo?.[0],src=info?.thumburl||info?.url;
-   if(src)storeArt(name,src);
-  }catch{}
- };
- const resolveCharacterListArt=async()=>{
-  try{
-   const response=await fetch(endpoint('es')+'?action=parse&format=json&origin=*&page=Lista_de_personajes&prop=images',{headers:{Accept:'application/json'}});
-   if(!response.ok)return;
-   const files=(await response.json())?.parse?.images||[];
-   const candidates=files.filter(file=>!/(logo|icon|symbol|banner|flag|cover|background|opening|ending|collage|grupo|equipo)/i.test(file));
-   const matchesFile=(name,file)=>{
-    const f=normalizeCharacterName(String(file).replace(/^(File|Archivo):/i,'').replace(/\.(png|jpe?g|webp|gif)$/i,''));
-    return variants(name).some(k=>k===f||f===k+'dragonball'||f===k+'dragonballz'||f===k+'dbz'||f===k+'dbs'||f===k+'gt'||f===k+'super'||f===k+'daima'||f===k+'character'||f===k+'anime'||f===k+'manga'||f===k+'z');
-   };
-   const wanted=names.filter(name=>!isCharacterForm(name)&&!characterArt[normalizeCharacterName(name)]).map(name=>({name,file:candidates.find(file=>matchesFile(name,file))})).filter(x=>x.file);
-   for(let i=0;i<wanted.length;i+=40){
-    const batch=wanted.slice(i,i+40),titles=batch.map(x=>'File:'+x.file).join('|');
-    const infoUrl=endpoint('es')+'?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=800&titles='+encodeURIComponent(titles);
-    const infoResponse=await fetch(infoUrl,{headers:{Accept:'application/json'}});if(!infoResponse.ok)continue;
-    const pages=Object.values((await infoResponse.json())?.query?.pages||{});
-    for(const entry of batch){const page=pages.find(p=>normalizeCharacterName(p.title?.replace(/^(File|Archivo):/i,''))===normalizeCharacterName(entry.file)),info=page?.imageinfo?.[0],src=info?.thumburl||info?.url;if(src)storeArt(entry.name,src);}
-   }
-   persist();
-  }catch{}
- };
- const resolveDragonApi=async()=>{
-  try{
-   const api='https://dragonball-api.com/api/';
-   const firstResponse=await fetch(api+'characters?page=1&limit=100',{headers:{Accept:'application/json'}});
-   if(!firstResponse.ok)throw Error('Dragon Ball API unavailable');
-   const firstPayload=await firstResponse.json();
-   const totalPages=Math.max(1,Number(firstPayload?.meta?.totalPages)||1);
-   const otherPages=await Promise.all(Array.from({length:Math.max(0,totalPages-1)},(_,i)=>fetch(api+'characters?page='+(i+2)+'&limit=100',{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).catch(()=>null)));
-   const items=[...(Array.isArray(firstPayload?.items)?firstPayload.items:Array.isArray(firstPayload)?firstPayload:[]),...otherPages.flatMap(payload=>Array.isArray(payload?.items)?payload.items:Array.isArray(payload)?payload:[])];
-   const aliases={
-    'freezer':'frieza','frieza':'freezer','boo':'majin buu','majin buu':'boo',
-    'krillin':'krilin','krilin':'krillin','tien':'tien shinhan','ten shinhan':'tien shinhan','tenshinhan':'tien shinhan',
-    'bills':'beerus','beerus':'bills','androide 17':'android 17','androide 18':'android 18',
-    'son goku':'goku','goku':'son goku','son gohan':'gohan','gohan':'son gohan',
-    'mr. satan':'mr satan','mr satan':'mr. satan','vegetto':'vegito','vegito':'vegetto','daishinkan':'grand priest','sumo sacerdote':'grand priest','gran sacerdote':'grand priest',
-    'majin boo':'majin buu','c-17':'android 17','c-18':'android 18'
-   };
-   const apiKey=value=>normalizeCharacterName(String(value||'').replace(/^(son|adult|future|kid)\s+/i,''));
-   const loreByName=new Map();
-   for(const item of items){
-    if(!item?.name)continue;
-    const key=apiKey(item.name);
-    loreByName.set(key,item);
-    if(item.image)storeArt(item.name,item.image);
-   }
-   for(const name of names){
-    const raw=String(name||'').toLowerCase(),wanted=apiKey(name);
-    const aliasName=aliases[raw]||aliases[normalizeCharacterName(name)]||canonical(name);
-    const alias=apiKey(aliasName);
-    const item=loreByName.get(wanted)||loreByName.get(alias)||(wanted==='daishinkan'?loreByName.get('thegrandpriest'):null);
-    if(item){
-     if(item.image)storeArt(name,item.image);
-     characterLore[normalizeCharacterName(name)]={
-      description:String(item.description||'').trim(),race:item.race||'',gender:item.gender||'',
-      affiliation:item.affiliation||'',ki:item.ki||'',maxKi:item.maxKi||'',
-      planet:item.originPlanet?.name||'',planetDescription:item.originPlanet?.description||''
-     };
-    }
-   }
-   try{localStorage.setItem(LORE_CACHE_KEY,JSON.stringify(characterLore));}catch{}
-   persist();
-   dragonApiLoaded=true;
-   console.info('Dragon Ball API: retratos revisados',items.length,'personajes en',totalPages,'páginas');
-  }catch(error){console.warn('No se pudieron cargar todos los datos de Dragon Ball API',error);}
- };
- (async()=>{
-  // Load the full individual-character catalog first, then resolve missing portraits by exact character name.
-  await resolveDragonApi();persist();
-  
-  for(const lang of ['es','en']){for(let i=0;i<names.length;i+=40){try{await resolveTitles(lang,names.slice(i,i+40));}catch{}persist();}persist();}
-  await resolveCharacterListArt();persist();
-  const divineNames=[DIVINE_AUTHORITIES.supreme,...DIVINE_AUTHORITIES.rulers,...UNIVERSES.flatMap(u=>[u.kaioshin,u.destroyer,u.angel])];
-  for(const lang of ['es','en']){const missingDivine=divineNames.filter(name=>!characterArt[normalizeCharacterName(name)]);for(let i=0;i<missingDivine.length;i+=3)await Promise.all(missingDivine.slice(i,i+3).map(name=>resolveGalleryImage(lang,name)));persist();}
-  let missing=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
-  for(const lang of ['es','en']){
-   for(let i=0;i<missing.length;i+=8)await Promise.all(missing.slice(i,i+8).map(name=>resolveSearch(lang,name).catch(()=>{})));
-   persist();missing=names.filter(name=>!characterArt[normalizeCharacterName(name)]);if(!missing.length)break;
-  }
-  let pending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
-  persist();pending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
-  const categories=await resolveCategoryIndex('es');
-  for(let i=0;i<pending.length;i+=6){
-   await Promise.all(pending.slice(i,i+6).map(async name=>{
-    await resolveCategoryImage('es',name,categories);
-    if(!characterArt[normalizeCharacterName(name)])await resolveCommonsImage(name);
-    if(!characterArt[normalizeCharacterName(name)]&&divineNames.some(d=>normalizeCharacterName(d)===normalizeCharacterName(name)))await resolveGalleryImage('es',name);
-   }));
-   if(i%24===0){persist();}
-  }
-  // Último barrido individual: cubre personajes que no estaban en el índice de la wiki ni en el primer listado.
-  let finalPending=names.filter(name=>!characterArt[normalizeCharacterName(name)]);
-  for(let i=0;i<finalPending.length;i+=5){
-   await Promise.all(finalPending.slice(i,i+5).map(name=>resolveCharacterPortrait(name).catch(()=>'')));
-   persist();
-   
-  }
-  persist();
-  // Las imágenes quedan bajo demanda en la caché HTTP del navegador; no lanzar una descarga masiva en segundo plano.
-  
- })();
-}
-async function cacheCharacterPortraits(){
- const urls=[...new Set(Object.values(characterArt).filter(url=>/^https:\/\//i.test(url)))];
- if(!urls.length||!('caches' in window)||!('fetch' in window))return;
- let cache;try{cache=await caches.open('galactic-career-images-v2');}catch{return;}
- let cursor=0,stored=0;
- const workers=Array.from({length:5},async()=>{
-  while(cursor<urls.length){
-   const url=urls[cursor++];
-   try{
-    if(await cache.match(url))continue;
-    const response=await fetch(url,{mode:'no-cors',cache:'force-cache'});
-    if(response.ok||response.type==='opaque'){await cache.put(url,response.clone());stored++;}
-   }catch{}
-  }
- });
- await Promise.all(workers);
- console.info('Dragon Ball: retratos de personajes guardados en caché',stored+'/'+urls.length);
-}
-
+// El catálogo global de retratos no se descarga al arrancar: las imágenes se resuelven bajo demanda al abrir el códice o una ficha.
 function updateCodexPortraitCount(){
  const counter=document.querySelector('#codex-count');
  if(counter?.isConnected){const cards=[...document.querySelectorAll('[data-codex-player]')],ready=cards.filter(card=>!!characterArtUrl(card.dataset.codexPlayer)).length;counter.textContent=cards.length+' personajes · '+ready+' retratos';}
@@ -353,7 +170,7 @@ function portraitHTML(p,large=false){
  const initials=String(p.name||'?').split(' ').map(x=>x[0]).join('').slice(0,2);
  return `<div class="portrait ${large?'large':''} ${src?'wiki-portrait':'portrait-pending'}" data-player-name="${safe(p.name)}">${src?`<img src="${safe(src)}" alt="Retrato de ${safe(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="window.retryCharacterPortrait?.(this.parentElement.dataset.playerName,this)">`:`<span>${safe(initials)}</span><small>BUSCANDO RETRATO</small>`}</div>`;
 }
-function boot(){try{setTimeout(()=>{try{loadCharacterArt();}catch(error){console.warn('Retratos aplazados:',error);}},2500);getCareers().then(list=>{careers=list;renderHome();window.dispatchEvent(new Event('galactic-career-ready'));}).catch(err=>{console.error('GALACTIC CAREER: no se pudo abrir la base de datos',err);app.innerHTML='<div class="fatal">No se ha podido abrir el guardado local. Prueba en Chrome o Edge, desde una dirección http:// o https:// (no abriendo index.html directamente).</div>';});}catch(err){console.error('GALACTIC CAREER: error de arranque',err);app.innerHTML='<div class="fatal">Error al iniciar el juego. Comprueba que has extraído todos los archivos y recarga la página.</div>';}}
+function boot(){try{getCareers().then(list=>{careers=list;renderHome();window.dispatchEvent(new Event('galactic-career-ready'));}).catch(err=>{console.error('GALACTIC CAREER: no se pudo abrir la base de datos',err);app.innerHTML='<div class="fatal">No se ha podido abrir el guardado local. Prueba en Chrome o Edge, desde una dirección http:// o https:// (no abriendo index.html directamente).</div>';});}catch(err){console.error('GALACTIC CAREER: error de arranque',err);app.innerHTML='<div class="fatal">Error al iniciar el juego. Comprueba que has extraído todos los archivos y recarga la página.</div>';}}
 function renderHome(){active=null;tab='home';app.innerHTML=`<div class="landing"><div class="landing-grid"></div><header class="brand"><div class="brand-emblem">GC</div><div><div class="brand-name">DRAGON BALL <b>GALACTIC CAREER</b></div><div class="brand-tag">THE MULTIVERSE FOOTBALL EXPERIENCE</div></div><span class="build-tag">CAREER MODE</span></header><main class="hero"><div class="eyebrow">A NEW ERA OF MULTIVERSAL FOOTBALL</div><h1>YOUR CLUB.<br><span>YOUR UNIVERSE.</span></h1><p>Construye una dinastía, descubre nuevas estrellas y conquista el fútbol de los doce universos.</p><div class="hero-actions"><button class="btn primary" id="new-career">＋ NUEVA CARRERA</button><button class="btn ghost" id="import-home">⇧ IMPORTAR PARTIDA</button></div><div class="hero-stats"><div><b>12</b><span>UNIVERSOS</span></div><div><b>${UNIVERSES.reduce((n,u)=>n+generateUniverseClubs(u.id).length,0)}</b><span>CLUBES</span></div><div><b>2</b><span>DIVISIONES</span></div><div><b>∞</b><span>HISTORIAS</span></div></div></main><aside class="saved-panel"><div class="panel-heading"><div><div class="eyebrow">TU MULTIVERSO</div><h2>Mis carreras</h2></div><span class="count">${careers.length} GUARDADAS</span></div>${careers.length?careers.map(c=>`<div class="career-row"><div class="club-crest">${safe(c.club?.short||'GC')}</div><div class="career-info"><b>${safe(c.name||c.club?.name)}</b><span>${safe(c.club?.name)} · Temporada ${c.season||1} · ${safe(c.universeName||'Universo 7')}</span><small>Guardada: ${dateFmt(c.updatedAt||c.createdAt)}</small></div><button class="btn small" data-load="${c.id}">CONTINUAR</button><button class="icon-btn danger" data-delete="${c.id}" title="Eliminar">✕</button></div>`).join(''):'<div class="empty-saves"><span>◈</span><b>Aún no hay carreras guardadas</b><small>Tu próxima leyenda empieza aquí.</small></div>'}</aside><footer class="landing-footer">FAN-MADE CONCEPT · NO OFICIAL · PROGRESO GUARDADO EN ESTE DISPOSITIVO</footer></div>`;
 $('#new-career').onclick=()=>wizard();$('#import-home').onclick=()=>$('#import-file').click();document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>loadCareer(b.dataset.load));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(confirm('¿Eliminar esta carrera? Esta acción no se puede deshacer.')){await deleteCareer(b.dataset.delete);careers=await getCareers();renderHome();}});}
 function wizard(){let step=0,state={universe:'U7',planet:'Tierra',managerType:'create',managerName:'',managerRace:'Saiyan',managerAge:28,clubMode:'existing',difficulty:{sport:55,economy:50,market:50,injuries:45,development:55,ai:55},club:null};
