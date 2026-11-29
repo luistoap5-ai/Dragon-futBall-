@@ -2,7 +2,7 @@ import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js'
 import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.15.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
-const ART_CACHE_KEY='galactic-career-art-v34';
+const ART_CACHE_KEY='galactic-career-art-v35';
 const LORE_CACHE_KEY='galactic-career-lore-v1';
 const CHARACTER_API_CACHE=new Map(),CHARACTER_ART_PENDING=new Map();
 try{characterLore=JSON.parse(localStorage.getItem(LORE_CACHE_KEY)||'{}')||{};}catch{}
@@ -408,13 +408,20 @@ function loadCharacterArt(){
  const resolveDragonApi=async()=>{
   try{
    const api='https://dragonball-api.com/api/';
-   const [characterResponse,formResponse]=await Promise.all([
-    fetch(api+'characters?page=1&limit=100',{headers:{Accept:'application/json'}}),
-    fetch(api+'transformations',{headers:{Accept:'application/json'}}).catch(()=>null)
-   ]);
-   const characterPayload=characterResponse.ok?await characterResponse.json():null;
-   const items=Array.isArray(characterPayload?.items)?characterPayload.items:Array.isArray(characterPayload)?characterPayload:[];
-   const aliases={'freezer':'frieza','frieza':'frieza','krillin':'krillin','krilin':'krillin','tien':'tien shinhan','ten shinhan':'tien shinhan','bills':'beerus','beerus':'beerus','androide 17':'android 17','androide 18':'android 18','boo':'majin buu','vegetto':'vegetto','vegito':'vegetto','son goku':'goku','goku':'goku','son gohan':'gohan','gohan':'gohan','mr. satan':'mr satan'};
+   const firstResponse=await fetch(api+'characters?page=1&limit=100',{headers:{Accept:'application/json'}});
+   if(!firstResponse.ok)throw Error('Dragon Ball API unavailable');
+   const firstPayload=await firstResponse.json();
+   const totalPages=Math.max(1,Number(firstPayload?.meta?.totalPages)||1);
+   const otherPages=await Promise.all(Array.from({length:Math.max(0,totalPages-1)},(_,i)=>fetch(api+'characters?page='+(i+2)+'&limit=100',{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).catch(()=>null)));
+   const items=[...(Array.isArray(firstPayload?.items)?firstPayload.items:Array.isArray(firstPayload)?firstPayload:[]),...otherPages.flatMap(payload=>Array.isArray(payload?.items)?payload.items:Array.isArray(payload)?payload:[])];
+   const aliases={
+    'freezer':'frieza','frieza':'freezer','boo':'majin buu','majin buu':'boo',
+    'krillin':'krilin','krilin':'krillin','tien':'tien shinhan','ten shinhan':'tien shinhan','tenshinhan':'tien shinhan',
+    'bills':'beerus','beerus':'bills','androide 17':'android 17','androide 18':'android 18',
+    'son goku':'goku','goku':'son goku','son gohan':'gohan','gohan':'son gohan',
+    'mr. satan':'mr satan','mr satan':'mr. satan','vegetto':'vegito','vegito':'vegetto',
+    'majin boo':'majin buu','c-17':'android 17','c-18':'android 18'
+   };
    const apiKey=value=>normalizeCharacterName(String(value||'').replace(/^(son|adult|future|kid)\s+/i,''));
    const loreByName=new Map();
    for(const item of items){
@@ -424,70 +431,28 @@ function loadCharacterArt(){
     if(item.image)storeArt(item.name,item.image);
    }
    for(const name of names){
-    const wanted=apiKey(name),alias=apiKey(aliases[String(name).toLowerCase()]||canonical(name));
+    const raw=String(name||'').toLowerCase(),wanted=apiKey(name);
+    const aliasName=aliases[raw]||aliases[normalizeCharacterName(name)]||canonical(name);
+    const alias=apiKey(aliasName);
     const item=loreByName.get(wanted)||loreByName.get(alias);
     if(item){
      if(item.image)storeArt(name,item.image);
      characterLore[normalizeCharacterName(name)]={
-      description:String(item.description||'').trim(),
-      race:item.race||'',gender:item.gender||'',affiliation:item.affiliation||'',
-      ki:item.ki||'',maxKi:item.maxKi||'',
-      planet:item.originPlanet?.name||'',
-      planetDescription:item.originPlanet?.description||''
+      description:String(item.description||'').trim(),race:item.race||'',gender:item.gender||'',
+      affiliation:item.affiliation||'',ki:item.ki||'',maxKi:item.maxKi||'',
+      planet:item.originPlanet?.name||'',planetDescription:item.originPlanet?.description||''
      };
-    }
-   }
-   const formPayload=formResponse?.ok?await formResponse.json():null;
-   const forms=Array.isArray(formPayload?.transformations)?formPayload.transformations:Array.isArray(formPayload?.items)?formPayload.items:Array.isArray(formPayload)?formPayload:[];
-   const formAliases={
-    'goku super saiyan 1':['goku ssj'],'goku super saiyan 2':['goku ssj2'],'goku super saiyan 3':['goku ssj3'],'goku super saiyan 4':['goku ssj4'],'goku super saiyan blue':['goku ssjb'],'goku ultra instinto':['goku ultra instinc','goku ultra instinct'],
-    'vegeta super saiyan':['vegeta ssj'],'vegeta super saiyan 2':['vegeta ssj2'],'vegeta super saiyan 4':['vegeta ssj4'],'vegeta super saiyan blue':['vegeta ssjb'],'vegeta ultra ego':['vegeta mega instinc evil'],
-    'orange piccolo':['piccolo orange'],
-    'freezer segunda forma':['freezer 2nd form'],'freezer tercera forma':['freezer 3rd form'],'freezer forma final':['freezer perfect form'],'freezer golden':['freezer perfect form golden'],
-    'cell primera forma':['imperfect form'],'cell segunda forma':['semi perfect form'],'cell super perfecto':['super perfect form'],
-    'gohan super saiyan':['gohan ssj'],'gohan super saiyan 2':['gohan ssj2'],'gohan definitivo':['gohan ultimate'],'gohan beast':['gohan beast'],
-    'trunks super saiyan':['trunks ssj'],'trunks super saiyan 2':['trunks ssj2'],'trunks rage':['trunks rage'],
-    'gotenks':['gotenks ssj'],'gotenks super saiyan 3':['gotenks ssj3'],
-    'boo super':['super buu'],'boo gotenks absorbido':['majin buu gotenks'],'boo gohan absorbido':['majin buu gohan'],'boo kid':['majin buu pure'],
-    'gogeta super saiyan':['gogeta ssj'],'gogeta super saiyan 4':['gogeta ssj4'],'gogeta super saiyan blue':['gogeta ssjb'],
-    'vegito super saiyan':['vegetto ssj'],'vegito super saiyan blue':['vegetto ssjb'],
-    'broly super saiyan legendario':['broly ssj legendary'],'janemba super':['super janemba']
-   };
-   const norm=value=>normalizeCharacterName(value).replace(/^(son|adult|future|kid)/,'');
-   for(const form of forms){
-    if(!form?.name||!form?.image)continue;
-    const fk=norm(form.name);
-    storeArt(form.name,form.image);
-    for(const entry of CHARACTER_FORMS){
-     const key=norm(entry.name),aliasesFor=Object.entries(formAliases).find(([aliasKey])=>norm(aliasKey)===key)?.[1]||[];
-     const matches=key===fk||aliasesFor.some(alias=>norm(alias)===fk)||fk===norm(entry.base+form.name.replace(new RegExp(entry.base,'i'),''));
-     if(matches){
-      storeArt(entry.name,form.image,true);
-      characterLore[normalizeCharacterName(entry.name)]={
-       ...(characterLore[normalizeCharacterName(entry.name)]||{}),
-       description:form.description||('Transformación de '+entry.base+'. Esta forma representa una evolución de su poder y sus capacidades de combate.'),
-       ki:form.ki||'',race:characterLore[normalizeCharacterName(entry.base)]?.race||'',
-       affiliation:characterLore[normalizeCharacterName(entry.base)]?.affiliation||''
-      };
-     }
     }
    }
    try{localStorage.setItem(LORE_CACHE_KEY,JSON.stringify(characterLore));}catch{}
    persist();
+   console.info('Dragon Ball API: retratos revisados',items.length,'personajes en',totalPages,'páginas');
   }catch(error){console.warn('No se pudieron cargar todos los datos de Dragon Ball API',error);}
  };
  (async()=>{
   // Load the dedicated character catalog first. Resolve each form against its own transformation record;
   // never reuse a base-character portrait when an exact form image is unavailable.
   await resolveDragonApi();persist();
-  let formCursor=0;
-  const formWorkers=Array.from({length:4},async()=>{
-   while(formCursor<CHARACTER_FORMS.length){
-    const entry=CHARACTER_FORMS[formCursor++];
-    if(!characterArtUrl(entry.name))await resolveCharacterPortrait(entry.name).catch(()=> '');
-   }
-  });
-  await Promise.all(formWorkers);persist();
   if(tab==='codex'||tab==='divine')renderView();
   for(const lang of ['es','en']){for(let i=0;i<names.length;i+=40){try{await resolveTitles(lang,names.slice(i,i+40));}catch{}persist();if(i===0&&tab==='divine')renderView();}persist();}
   await resolveCharacterListArt();persist();
@@ -512,17 +477,16 @@ function loadCharacterArt(){
    if(i%24===0){persist();if(['squad','divine','market','codex'].includes(tab))renderView();}
   }
   persist();
-  await cacheTransformationPortraits();
+  await cacheCharacterPortraits();
   if(['squad','divine','market','codex'].includes(tab))renderView();
  })();
 }
-async function cacheTransformationPortraits(){
- const urls=[...new Set(CHARACTER_FORMS.map(form=>characterArtUrl(form.name)).filter(url=>/^https:\/\//i.test(url)))];
+async function cacheCharacterPortraits(){
+ const urls=[...new Set(Object.values(characterArt).filter(url=>/^https:\/\//i.test(url)))];
  if(!urls.length||!('caches' in window)||!('fetch' in window))return;
- let cache;
- try{cache=await caches.open('galactic-career-images-v1');}catch{return;}
+ let cache;try{cache=await caches.open('galactic-career-images-v2');}catch{return;}
  let cursor=0,stored=0;
- const workers=Array.from({length:4},async()=>{
+ const workers=Array.from({length:5},async()=>{
   while(cursor<urls.length){
    const url=urls[cursor++];
    try{
@@ -533,8 +497,9 @@ async function cacheTransformationPortraits(){
   }
  });
  await Promise.all(workers);
- console.info('Dragon Ball: retratos de transformaciones guardados en caché',stored+'/'+urls.length);
+ console.info('Dragon Ball: retratos de personajes guardados en caché',stored+'/'+urls.length);
 }
+
 function updateCodexPortraitCount(){
  const counter=document.querySelector('#codex-count');
  if(counter?.isConnected){const cards=[...document.querySelectorAll('[data-codex-player]')],ready=cards.filter(card=>!!characterArtUrl(card.dataset.codexPlayer)).length;counter.textContent=cards.length+' personajes · '+ready+' retratos';}
@@ -553,10 +518,24 @@ function loadCodexPortraits(names){
   Promise.all(workers);
  }
 }
+async function retryCharacterPortrait(name,img){
+ if(!name||!img)return;
+ const key=normalizeCharacterName(name),alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];
+ delete characterArt[key];if(alias)delete characterArt[normalizeCharacterName(alias)];
+ try{localStorage.setItem(ART_CACHE_KEY,JSON.stringify(characterArt));}catch{}
+ img.onerror=null;
+ const src=await fetchCharacterPortrait(name).catch(()=> '');
+ if(src){img.src=src;return;}
+ const holder=img.parentElement;if(!holder)return;
+ holder.classList.remove('wiki-portrait');holder.classList.add('portrait-pending');
+ const initials=String(name||'?').split(' ').map(x=>x[0]).join('').slice(0,2);
+ holder.innerHTML='<span>'+safe(initials)+'</span><small>RETRATO PENDIENTE</small>';
+}
+window.retryCharacterPortrait=retryCharacterPortrait;
 function portraitHTML(p,large=false){
  const src=characterArtUrl(p.name);
  const initials=String(p.name||'?').split(' ').map(x=>x[0]).join('').slice(0,2);
- return `<div class="portrait ${large?'large':''} ${src?'wiki-portrait':'portrait-pending'}">${src?`<img src="${safe(src)}" alt="Retrato de ${safe(p.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.parentElement.classList.add('portrait-pending');this.parentElement.classList.remove('wiki-portrait');this.innerHTML='<span>${safe(initials)}</span><small>RETRATO NO DISPONIBLE</small>'">`:`<span>${safe(initials)}</span><small>IMAGEN PENDIENTE</small>`}</div>`;
+ return `<div class="portrait ${large?'large':''} ${src?'wiki-portrait':'portrait-pending'}" data-player-name="${safe(p.name)}">${src?`<img src="${safe(src)}" alt="Retrato de ${safe(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="window.retryCharacterPortrait?.(this.parentElement.dataset.playerName,this)">`:`<span>${safe(initials)}</span><small>BUSCANDO RETRATO</small>`}</div>`;
 }
 function boot(){try{loadCharacterArt();getCareers().then(list=>{careers=list;renderHome();window.dispatchEvent(new Event('galactic-career-ready'));}).catch(err=>{console.error('GALACTIC CAREER: no se pudo abrir la base de datos',err);app.innerHTML='<div class="fatal">No se ha podido abrir el guardado local. Prueba en Chrome o Edge, desde una dirección http:// o https:// (no abriendo index.html directamente).</div>';});}catch(err){console.error('GALACTIC CAREER: error de arranque',err);app.innerHTML='<div class="fatal">Error al iniciar el juego. Comprueba que has extraído todos los archivos y recarga la página.</div>';}}
 function renderHome(){active=null;tab='home';app.innerHTML=`<div class="landing"><div class="landing-grid"></div><header class="brand"><div class="brand-emblem">GC</div><div><div class="brand-name">DRAGON BALL <b>GALACTIC CAREER</b></div><div class="brand-tag">THE MULTIVERSE FOOTBALL EXPERIENCE</div></div><span class="build-tag">CAREER MODE</span></header><main class="hero"><div class="eyebrow">A NEW ERA OF MULTIVERSAL FOOTBALL</div><h1>YOUR CLUB.<br><span>YOUR UNIVERSE.</span></h1><p>Construye una dinastía, descubre nuevas estrellas y conquista el fútbol de los doce universos.</p><div class="hero-actions"><button class="btn primary" id="new-career">＋ NUEVA CARRERA</button><button class="btn ghost" id="import-home">⇧ IMPORTAR PARTIDA</button></div><div class="hero-stats"><div><b>12</b><span>UNIVERSOS</span></div><div><b>${UNIVERSES.reduce((n,u)=>n+generateUniverseClubs(u.id).length,0)}</b><span>CLUBES</span></div><div><b>2</b><span>DIVISIONES</span></div><div><b>∞</b><span>HISTORIAS</span></div></div></main><aside class="saved-panel"><div class="panel-heading"><div><div class="eyebrow">TU MULTIVERSO</div><h2>Mis carreras</h2></div><span class="count">${careers.length} GUARDADAS</span></div>${careers.length?careers.map(c=>`<div class="career-row"><div class="club-crest">${safe(c.club?.short||'GC')}</div><div class="career-info"><b>${safe(c.name||c.club?.name)}</b><span>${safe(c.club?.name)} · Temporada ${c.season||1} · ${safe(c.universeName||'Universo 7')}</span><small>Guardada: ${dateFmt(c.updatedAt||c.createdAt)}</small></div><button class="btn small" data-load="${c.id}">CONTINUAR</button><button class="icon-btn danger" data-delete="${c.id}" title="Eliminar">✕</button></div>`).join(''):'<div class="empty-saves"><span>◈</span><b>Aún no hay carreras guardadas</b><small>Tu próxima leyenda empieza aquí.</small></div>'}</aside><footer class="landing-footer">FAN-MADE CONCEPT · NO OFICIAL · PROGRESO GUARDADO EN ESTE DISPOSITIVO</footer></div>`;
@@ -1066,7 +1045,7 @@ function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').repla
 function downloadBackup(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);toast('Copia de seguridad exportada.');}
 async function renderSaveList(){const list=await getCareers();$('#save-list').innerHTML=list.length?list.map(c=>`<div class="calendar-row"><div><b>${safe(c.name)}</b><small>${safe(c.universeName)} · ${safe(c.club.name)}</small></div><strong>${dateFmt(c.updatedAt)}</strong></div>`).join(''):'No hay otras carreras guardadas.';}
 $('#import-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());const n=await importBackup(data);careers=await getCareers();toast(`Copia importada (${n} carreras).`);if(active)renderGame();else renderHome();}catch(err){alert(err.message||'No se pudo importar el archivo.');}e.target.value='';});
-function playMatch(){if(matchTimer)clearInterval(matchTimer);if(!active.calendar.length)generateSchedule();const next=active.calendar.find(m=>!m.played);if(!next){toast('Esta división necesita otro club canon antes de disputar partidos.');return;}const modal=document.createElement('div');modal.className='match-screen';modal.innerHTML=`<header><div><small>GALACTIC LEAGUE · JORNADA ${next.round}</small><b>${next.home===false?safe(next.opponent):safe(active.club.name)} <span>VS</span> ${next.home===false?safe(active.club.name):safe(next.opponent)}</b></div><button class="modal-close">✕</button></header><div class="match-score"><strong id="home-score">0</strong><span>:</span><strong id="away-score">0</strong><small id="match-minute">00:00</small></div><div class="match-pitch"><canvas id="match-canvas" width="900" height="500"></canvas></div><div class="match-tools"><button class="btn secondary" id="match-pause">Ⅱ PAUSAR</button><button class="btn secondary" id="match-speed">VELOCIDAD ×1</button><button class="btn primary" id="match-finish">SIMULAR FINAL</button></div><div class="match-log" id="match-log"><p>El árbitro está listo. ¡Comienza el encuentro!</p></div>`;document.body.append(modal);modal.querySelector('.modal-close').onclick=()=>{if(confirm('¿Salir del partido? El encuentro se simulará automáticamente.'))finishMatch(true);};const canvas=$('#match-canvas'),ctx=canvas.getContext('2d');let minute=0,hs=0,as=0,paused=false,speed=1,events=[];const rand=seeded(Date.now()%999999);const starterIds=Array.isArray(active.starterIds)?active.starterIds:active.roster.slice(0,11).map(p=>p.id);
+function playMatch(){if(matchTimer)cancelAnimationFrame(matchTimer);if(!active.calendar.length)generateSchedule();const next=active.calendar.find(m=>!m.played);if(!next){toast('Esta división necesita otro club canon antes de disputar partidos.');return;}const modal=document.createElement('div');modal.className='match-screen';modal.innerHTML=`<header><div><small>GALACTIC LEAGUE · JORNADA ${next.round}</small><b>${next.home===false?safe(next.opponent):safe(active.club.name)} <span>VS</span> ${next.home===false?safe(active.club.name):safe(next.opponent)}</b></div><button class="modal-close">✕</button></header><div class="match-score"><strong id="home-score">0</strong><span>:</span><strong id="away-score">0</strong><small id="match-minute">00:00</small></div><div class="match-pitch"><canvas id="match-canvas" width="900" height="500"></canvas></div><div class="match-tools"><button class="btn secondary" id="match-pause">Ⅱ PAUSAR</button><button class="btn secondary" id="match-speed">VELOCIDAD ×1</button><button class="btn primary" id="match-finish">SIMULAR FINAL</button></div><div class="match-log" id="match-log"><p>El árbitro está listo. ¡Comienza el encuentro!</p></div>`;document.body.append(modal);modal.querySelector('.modal-close').onclick=()=>{if(confirm('¿Salir del partido? El encuentro se simulará automáticamente.'))finishMatch(true);};const canvas=$('#match-canvas'),ctx=canvas.getContext('2d');let minute=0,hs=0,as=0,paused=false,speed=1,events=[];const rand=seeded(Date.now()%999999);const starterIds=Array.isArray(active.starterIds)?active.starterIds:active.roster.slice(0,11).map(p=>p.id);
 const homeRoster=starterIds.map(id=>active.roster.find(p=>p.id===id)).filter(Boolean);
 const rivalClub=careerLeagueClubs().find(c=>c.name===next.opponent)||generateUniverseClubs(active.universeId).find(c=>c.name===next.opponent);
 const awayRoster=rivalClub?makeRoster(rivalClub,'').slice(0,11):[];
@@ -1118,7 +1097,7 @@ function movePlayers(dt){
    const [sx,sy]=slots[i],roleShift=(i===0?0:(i<5?-.05:i<8?.025:.075))*direction;
    const tx=sx+progress*direction*72+roleShift*70;
    const ty=sy+(ball.y-250)*(i===0?.08:i<5?.16:.23);
-   const k=Math.min(1,dt*.0032);
+   const k=1-Math.exp(-dt*.0042);
    player.x=lerp(player.x,tx,k);player.y=lerp(player.y,ty,k);
   });
  };
@@ -1152,7 +1131,7 @@ function resolveShot(){
 }
 function tick(){
  if(paused||matchEnded)return;
- const now=performance.now(),dt=Math.min(60,now-lastTick);lastTick=now;
+ const now=performance.now(),dt=Math.min(50,now-lastTick);lastTick=now;
  minute+=dt/550*speed;
  if(!eventActive&&minute>=nextEventMinute)startAttack();
  if(eventActive){
@@ -1164,15 +1143,16 @@ function tick(){
   }
   if(eventStage===1&&elapsed>1.8)resolveShot();
  }
- const ballEase=Math.min(1,dt*.0045);
+ const ballEase=1-Math.exp(-dt*.0055);
  ball.x=lerp(ball.x,targetBall.x,ballEase);ball.y=lerp(ball.y,targetBall.y,ballEase);
  movePlayers(dt);
  $('#match-minute').textContent=String(Math.min(90,Math.floor(minute))).padStart(2,'0')+':00';
  draw();
  if(minute>=90){minute=90;$('#match-minute').textContent='90:00';finishMatch(false);}
 }
-matchTimer=setInterval(tick,33);
-$('#match-pause').onclick=()=>{paused=!paused;$('#match-pause').textContent=paused?'▶ REANUDAR':'Ⅱ PAUSAR';};$('#match-speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('#match-speed').textContent=`VELOCIDAD ×${speed}`;};$('#match-finish').onclick=()=>finishMatch(true);function finishMatch(simulate){if(next.played)return;clearInterval(matchTimer);if(simulate){hs+=Math.floor(rand()*3);as+=Math.floor(rand()*3);}next.played=true;next.result=next.home===false?`${as}-${hs}`:`${hs}-${as}`;active.played++;const activeGoals=next.home===false?as:hs,opponentGoals=next.home===false?hs:as;active.goalsFor+=activeGoals;active.goalsAgainst+=opponentGoals;let matchReward=25000;if(activeGoals>opponentGoals){active.wins++;active.leaguePoints+=3;matchReward=100000;}else if(activeGoals===opponentGoals){active.draws++;active.leaguePoints++;matchReward=50000;}else active.losses++;active.budget=(active.budget||0)+matchReward;active.income=(active.income||0)+matchReward;active.roster.forEach(p=>{p.apps++;p.fitness=Math.max(35,p.fitness-12);if(rand()<.35)p.goals+=1;});active.news.push({date:active.date,title:`Final: ${active.club.name} ${activeGoals}-${opponentGoals} ${next.opponent}`,body:`El equipo ha completado la jornada ${next.round}. Premio por resultado: ${money(matchReward)}.`,type:'match'});modal.remove();if(active.calendar.length&&active.calendar.every(m=>m.played)){finishSeason();return;}putCareer(active).then(()=>{renderGame();toast('Resultado guardado.');});}}
+const animate=()=>{tick();if(!matchEnded)matchTimer=requestAnimationFrame(animate);};
+matchTimer=requestAnimationFrame(animate);
+$('#match-pause').onclick=()=>{paused=!paused;$('#match-pause').textContent=paused?'▶ REANUDAR':'Ⅱ PAUSAR';};$('#match-speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('#match-speed').textContent=`VELOCIDAD ×${speed}`;};$('#match-finish').onclick=()=>finishMatch(true);function finishMatch(simulate){if(next.played)return;matchEnded=true;if(matchTimer)cancelAnimationFrame(matchTimer);if(simulate){hs+=Math.floor(rand()*3);as+=Math.floor(rand()*3);}next.played=true;next.result=next.home===false?`${as}-${hs}`:`${hs}-${as}`;active.played++;const activeGoals=next.home===false?as:hs,opponentGoals=next.home===false?hs:as;active.goalsFor+=activeGoals;active.goalsAgainst+=opponentGoals;let matchReward=25000;if(activeGoals>opponentGoals){active.wins++;active.leaguePoints+=3;matchReward=100000;}else if(activeGoals===opponentGoals){active.draws++;active.leaguePoints++;matchReward=50000;}else active.losses++;active.budget=(active.budget||0)+matchReward;active.income=(active.income||0)+matchReward;active.roster.forEach(p=>{p.apps++;p.fitness=Math.max(35,p.fitness-12);if(rand()<.35)p.goals+=1;});active.news.push({date:active.date,title:`Final: ${active.club.name} ${activeGoals}-${opponentGoals} ${next.opponent}`,body:`El equipo ha completado la jornada ${next.round}. Premio por resultado: ${money(matchReward)}.`,type:'match'});modal.remove();if(active.calendar.length&&active.calendar.every(m=>m.played)){finishSeason();return;}putCareer(active).then(()=>{renderGame();toast('Resultado guardado.');});}}
 window.addEventListener('beforeunload',()=>{if(active)putCareer(active);});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 boot();
