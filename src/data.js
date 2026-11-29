@@ -461,7 +461,7 @@ export const CHARACTERS = [...new Set([
  'Sumo Sacerdote','Grand Priest','Daishinkan',
  'Android 21',
  'Cell-X',
- 'Bio-Broly',
+ 
  'Amond',
  'Cacao',
  'Daiz',
@@ -619,14 +619,6 @@ const POWER_OVR={
  'broly':95
 };
 const normalizePowerKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[()]/g,'').trim();
-for(const form of CHARACTER_FORMS){
- const key=normalizePowerKey(form.name);
- if(FORM_OVR[key]==null){
-  const baseKey=normalizePowerKey(form.base),base=POWER_OVR[baseKey]??78;
-  FORM_OVR[key]=Math.min(99,Math.max(35,base+Math.min(13,form.form*2)));
- }
-}
-
 const BALANCED_OVR={
  // Escala de juego (35-99), ordenada por hazañas y etapa narrativa; no son cifras oficiales.
  'goku':91,'son goku':91,'goku base':91,'goku gt':91,'vegeta':90,'vegeta base':90,'vegeta gt':90,'gohan':88,'gohan gt':82,'piccolo':85,'goten':70,'goten base':70,'goten gt':70,'trunks':82,'future trunks':84,'trunks gt':82,'pan gt':75,'uub gt':85,'majuub':87,'goku jr.':68,'vegeta jr.':68,
@@ -838,7 +830,7 @@ export function generateUniverseClubs(universeId){
 }
 const POSITION_GROUPS={
  POR:['Monaka','Mr. Satan','Bubbles','Gregory','Eighter','Bacterian','King Chappa','Pamput','Oolong','Puar','Shu','Pilaf','Ox-King','Korin','King Yemma','Annin','Yajirobe','Magetta','Botamo','Maron','Fortuneteller Baba','Upa','Android 8','Chaoz'],
- DFC:['Anilaza','Piccolo','Jiren','Nappa','Dodoria','Recoome','Android 16','Android 19','Cell Max','Saonel','Pirina','Bergamo','Kale','Bojack','Hirudegarn','Dabura','King Piccolo','Slug','King Cold','Android 13','Android 14','Android 15','Cell Jr.','Gamisalas','Murichim','Napapa','Tupper','Zoire','Nigrissi','Biarra','Kochiarator','Shantza','Hatchiyack'],
+ DFC:['Anilaza','Piccolo','Jiren','Nappa','Dodoria','Recoome','Android 16','Android 19','Saonel','Pirina','Bergamo','Kale','Bojack','Hirudegarn','Dabura','King Piccolo','Slug','King Cold','Android 13','Android 14','Android 15','Cell Jr.','Gamisalas','Murichim','Napapa','Tupper','Zoire','Nigrissi','Biarra','Kochiarator','Shantza','Hatchiyack'],
  LI:['Jaco','General Blue','Mercenary Tao','Cocotte','Catopesra','Videl','Cheelai','Zangya','Bikal','Harmira','Launch','Ranfan','Giran','Tao Pai Pai','Yurin','Caway','Jimizu','Kettle','Vewon'],
  LD:['Dyspo','Dispo','Jeice','Burter','Lavender','Rozie','Zarbon','Rabanra','Zirloin','Fasha','Pan','Pan (GT)','Trunks (GT)','Carmine','Magenta','Ledgic','General Rilldo','Gir'],
  MCD:['Tien','Ginyu','Toppo','Paragus','Koitsukai','Obni','Nink','Roh','Murisam','Dercori','Prum','Kahseral','Tora','Shugesh','Borgos','Gowasu','Kibito','Zamas','Zamasu','Shisami','Tagoma','Sorbet','Kikono'],
@@ -846,7 +838,7 @@ const POSITION_GROUPS={
  MCO:['Goten','Chronoa','Gohan','Hit','Roshi','Guldo','Paparoni','Dium','Mira','Fu','Demigra','Gotenks','Panchy','Dr. Arinsu','Glorio','Panzy','Neva','Degesu','Kuu','Duu','Great Saiyaman','Great Saiyaman 2','Shen','Mutaito','Kibito Kai'],
  EI:['Caulifla','Kakunsa','Android 18','Pan','Launch','Fasha','Videl','Cheelai','Zangya','Kefla','Ribrianne','Kamin','Lagss','Mai','Bra','Pansy','Arale Norimaki','Yurin','Caway','Oceanus Shenron','Rage Shenron','Haze Shenron'],
  ED:['Android 17','Dyspo','Dispo','Jeice','Burter','Lavender','Rozie','Frost','Cooler','Cui','Appule','Blueberry','Chopsui','Malaka','Namole','Raspberry','Chili','Banan','Daiz','Rasin','Rakasei','Amond','Cacao','Shugesh'],
- DC:['Goku','Vegeta','Bardock','Raditz','Broly','Freezer','Frieza','Cell','Majin Buu','Super Buu','Kid Buu','Janemba','Omega Shenron','Syn Shenron','Baby','Goku Black','Gogeta','Vegito','Gotenks','Turles','Cooler','Gas','Tapion','Baby Vegeta','Garlic Jr.','King Piccolo Jr.','Android 21','Seven-Three','Elec','Hearts','Cumber','Shallot','Giblet','Great Saiyaman','General Rilldo','Luud','Hatchiyack','Cell-X','Bio-Broly','Gokua','Chilled','King Vegeta','Kefla','Majuub','Ryu Shenron','Nuova Shenron','Eis Shenron','Naturon Shenron','Oceanus Shenron','Rage Shenron','Haze Shenron','Shenron','Porunga','Dolltaki','Wheelo','Dr. Myuu','Baby Janemba','Fused Zamasu','Zamas Pothala','Gas','Gomah','Arinsu']
+ DC:['Goku','Vegeta','Bardock','Raditz','Broly','Freezer','Frieza','Cell','Majin Buu','Janemba','Omega Shenron','Syn Shenron','Baby','Goku Black','Gogeta','Vegito','Gotenks','Turles','Cooler','Gas','Tapion','Garlic Jr.','King Piccolo Jr.','Android 21','Seven-Three','Elec','Hearts','Cumber','Shallot','Giblet','Great Saiyaman','General Rilldo','Luud','Hatchiyack','Cell-X','Gokua','Chilled','King Vegeta','Kefla','Majuub','Ryu Shenron','Nuova Shenron','Eis Shenron','Naturon Shenron','Oceanus Shenron','Rage Shenron','Haze Shenron','Shenron','Porunga','Dolltaki','Wheelo','Dr. Myuu','Baby Janemba','Fused Zamasu','Zamas Pothala','Gas','Gomah','Arinsu']
 };
 const CHARACTER_POSITION_MAP=Object.fromEntries(Object.entries(POSITION_GROUPS).flatMap(([role,names])=>names.map(name=>[rosterKey(name),role])));
 const DIVINE_POSITION_MAP={
