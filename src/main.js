@@ -905,6 +905,7 @@ function playMatch(){
  const rand=seeded((Date.now()^Math.floor(Math.random()*1e9))>>>0);
  const roster=active.roster||[];
  if(!Array.isArray(active.starterIds))active.starterIds=roster.slice(0,11).map(p=>p.id);
+ if(!Array.isArray(active.benchIds))active.benchIds=roster.filter(p=>!active.starterIds.includes(p.id)).slice(0,7).map(p=>p.id);
  const starters=active.starterIds.filter(Boolean).map(id=>roster.find(p=>p.id===id)).filter(Boolean);
  const fill=roster.filter(p=>!starters.some(x=>x.id===p.id)).sort((x,y)=>(y.rating||0)-(x.rating||0));
  const userRoster=[...starters,...fill].slice(0,11);
@@ -981,11 +982,11 @@ function playMatch(){
  };
  const createOpportunity=()=>{
   const players=homePossession?three(userRoster,'dribbling'):three(userRoster,'defending');
-  activeEvent={type:homePossession?'attack':'defend',players,selected:players[0],deadline:Date.now()+9500,duration:9500};
+  activeEvent={type:homePossession?'attack':'defend',players,selected:players[0],deadline:Date.now()+8000,duration:8000};
   if(homePossession)attacksUser++;else attacksRival++;
   renderOpportunity();
  };
- const nextPlay=()=>{activeEvent=null;nextEventAt=minute+5.5+rand()*5.5;renderOpportunity();};
+ const nextPlay=()=>{activeEvent=null;nextEventAt=minute+3.5+rand()*4.5;renderOpportunity();};
  const switchPossession=(userHasBall)=>{
   homePossession=userHasBall;fieldPosition=userHasBall?clamp(fieldPosition+16,20,90):clamp(fieldPosition-17,10,82);
  };
@@ -1001,7 +1002,7 @@ function playMatch(){
   const attackStat=isAttack?(action==='shot'?'shooting':action==='dribble'?'dribbling':action==='switch'?'passing':'passing'):(action==='press'?'pace':action==='tackle'?'physical':'defending');
   const defendStat=isAttack?(action==='dribble'?'defending':'defending'):(action==='press'?'passing':action==='tackle'?'physical':'defending');
   const bonus=mentality==='attack'&&isAttack?5:mentality==='defend'&&!isAttack?6:0;
-  const boost=superAttackAvailable&&superAttackActive?8:0;
+  const boost=superAttackActive?8:0;
   const atk=statValue(attacker,attackStat)+rand()*17+(isAttack?bonus+boost:0);
   const def=statValue(defender,defendStat)+rand()*17+(!isAttack&&mentality==='defend'?6:0);
   const success=atk>=def;
@@ -1059,7 +1060,7 @@ function playMatch(){
   subsUsed++;await putCareer(active);renderTeamLists();updateSubs();addLog('Cambio: '+incoming.name+' entra por '+outgoing.name+'.','normal');
  };
  const update=()=>{
-  renderClock();renderTeamLists();updateSubs();
+  renderClock();
   if(activeEvent){const deadline=activeEvent.deadline;if(Date.now()>deadline)resolveAutomatic();else if(Date.now()-lastUi>500){lastUi=Date.now();const bar=el('live-opportunity').querySelector('.live-action-deadline i');if(bar)bar.style.width=clamp((deadline-Date.now())/activeEvent.duration*100,0,100)+'%';const timer=el('live-opportunity').querySelector('.live-opportunity-top small');if(timer&&activeEvent.type!=='aim')timer.textContent='EL RELOJ SIGUE CORRIENDO · '+Math.ceil((deadline-Date.now())/1000)+'s';}}
  };
  const finishMatch=(simulate)=>{
