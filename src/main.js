@@ -64,9 +64,12 @@ async function fetchCharacterPortrait(name){
    const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent('"'+name+'"')+'&gsrnamespace=0&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=900';
    const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)continue;
    const pages=Object.values((await response.json())?.query?.pages||{});
-   const candidates=pages.map(page=>({page,title:normalizeCharacterName(page.title)}))
+   const alias=CHARACTER_ALIASES[String(name||'').toLowerCase()];
+   const strictKeys=[...new Set([name,alias].filter(Boolean).map(value=>normalizeCharacterName(value).replace(/^(son|adult|future|kid)/,'')))];
+   const suffixes=['dragonball','dragonballz','dragonballsuper','dbz','dbs','gt','daima','character'];
+   const candidates=pages.map(page=>({page,title:normalizeCharacterName(page.title).replace(/^(son|adult|future|kid)/,'')}))
     .filter(item=>item.page?.thumbnail?.source)
-    .map(item=>({...item,score:item.title===key?1000:item.title.startsWith(key+'dragonball')?900:item.title.startsWith(key)?800:item.title.includes(key)&&key.length>=7?600:0}))
+    .map(item=>({...item,score:strictKeys.some(candidate=>item.title===candidate)?1000:strictKeys.some(candidate=>suffixes.some(suffix=>item.title===candidate+suffix))?800:0}))
     .filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
    const image=candidates[0]?.page?.thumbnail?.source;
    if(image){cacheCharacterArt(name,image,false);return image;}
