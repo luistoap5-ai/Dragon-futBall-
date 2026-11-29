@@ -1,7 +1,7 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
 import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.16.0';
 const $=s=>document.querySelector(s); const app=$('#app');
-let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
+let careers=[],active=null,tab='home',matchTimer=null,matchState=null,characterArt={},characterLore={},dragonApiLoaded=false,calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
 const ART_CACHE_KEY='galactic-career-art-v35';
 const LORE_CACHE_KEY='galactic-career-lore-v1';
 const CHARACTER_API_CACHE=new Map(),CHARACTER_ART_PENDING=new Map();
@@ -97,8 +97,8 @@ async function fetchCharacterPortrait(name){
   // Una forma sin imagen exacta se queda sin retrato: nunca hereda el de su personaje base.
   return '';
  }
- // Para personajes normales, consulta también el endpoint individual por nombre.
- // Solo acepta coincidencias de nombre (o alias conocido), evitando asignar el retrato de otro personaje.
+ // Si el catálogo completo aún no está disponible, intenta una búsqueda individual en la API.
+ if(!dragonApiLoaded){
  try{
   const response=await fetch('https://dragonball-api.com/api/characters?name='+encodeURIComponent(name),{headers:{Accept:'application/json'}});
   if(response.ok){
@@ -110,6 +110,8 @@ async function fetchCharacterPortrait(name){
    if(record?.image){cacheCharacterArt(name,record.image,false);return record.image;}
   }
  }catch{}
+
+ }
  for(const lang of ['es','en']){
   try{
    const url=endpoint(lang)+'?action=query&format=json&origin=*&redirects=1&generator=search&gsrsearch='+encodeURIComponent('"'+name+'"')+'&gsrnamespace=0&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=900';
@@ -446,6 +448,7 @@ function loadCharacterArt(){
    }
    try{localStorage.setItem(LORE_CACHE_KEY,JSON.stringify(characterLore));}catch{}
    persist();
+   dragonApiLoaded=true;
    console.info('Dragon Ball API: retratos revisados',items.length,'personajes en',totalPages,'páginas');
   }catch(error){console.warn('No se pudieron cargar todos los datos de Dragon Ball API',error);}
  };
