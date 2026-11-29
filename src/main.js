@@ -1,5 +1,5 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter,isTournamentOfPowerPlayer} from './data.js?v=2.45.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter,isTournamentOfPowerPlayer} from './data.js?v=2.46.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,squadSort='rating',characterArt={},characterLore={},dragonApiLoaded=false,calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
 const ART_CACHE_KEY='galactic-career-art-v36';
@@ -844,7 +844,7 @@ function playMatch(){
  const resumeMatch=()=>{if(!matchPaused)return;matchPaused=false;lastTick=performance.now();};
  const renderOpportunity=()=>{
   const box=el('live-opportunity');
-  if(!activeEvent){box.classList.remove('is-popup');box.innerHTML='<div class="live-opportunity-idle"><span class="live-idle-pulse"></span><b>El juego está en marcha</b><small>Las ocasiones aparecerán aquí. El reloj no se detiene.</small></div>';return;}
+  if(!activeEvent){box.classList.remove('is-popup');box.innerHTML='<div class="live-opportunity-idle"><span class="live-idle-pulse"></span><b>El juego está en marcha</b><small>Las ocasiones aparecerán aquí. El reloj solo corre cuando vuelve el partido.</small></div>';return;}
   box.classList.add('is-popup');
   if(activeEvent.type==='aim'){
    box.innerHTML='<div class="live-opportunity-top"><span class="live-event-tag">¡OCASIÓN DE GOL!</span><small>ELIGE DÓNDE COLOCAR EL DISPARO · RELOJ PAUSADO</small></div><div class="live-countdown"><b data-match-countdown>10</b><span>SEGUNDOS PARA ELEGIR</span><i><em data-match-countdown-bar></em></i></div><div class="live-aim-player"><b>'+safe(activeEvent.attacker.name)+'</b><span>TIRO '+statValue(activeEvent.attacker,'shooting')+'</span></div><div class="live-duel-opponent"><span>PORTERO RIVAL</span><b>'+safe(activeEvent.keeper?.name||'Guardameta')+'</b><strong>PARADAS '+statValue(activeEvent.keeper,'defending')+'</strong></div><div class="live-aim-zones"><button data-live-zone="left"><i>↖</i><b>PALO IZQUIERDO</b></button><button data-live-zone="center"><i>↑</i><b>POR EL CENTRO</b></button><button data-live-zone="right"><i>↗</i><b>PALO DERECHO</b></button></div><div class="live-action-deadline"><i style="width:'+clamp((activeEvent.deadline-Date.now())/activeEvent.duration*100,0,100)+'%"></i></div>';
