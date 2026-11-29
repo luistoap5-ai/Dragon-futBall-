@@ -1871,3 +1871,73 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ui-green)!
 .live-mini-player{gap:5px}
 @media(max-width:900px){.live-action-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.live-match-meters{gap:5px}.live-meter-card{padding:8px}.live-meter-card b{font-size:7px}.live-meter-card strong{font-size:13px}.live-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Match UX refresh 2.36: compact pitch, clearer hierarchy and thumb-friendly controls */
+.live-match-screen{gap:8px!important;padding:clamp(8px,1.1vw,14px)!important}
+.live-match-header,.live-scoreboard,.live-time-track,.live-match-layout{max-width:1180px!important;width:100%;margin-left:auto!important;margin-right:auto!important}
+.live-match-layout{grid-template-columns:minmax(0,1fr) 230px!important;gap:10px!important;align-items:start!important}
+.live-match-main{gap:8px!important}
+.live-pitch-wrap{padding:7px!important}
+.live-pitch{width:min(100%,620px)!important;max-width:620px!important;aspect-ratio:16/9!important;height:auto!important;margin:0 auto!important;border-radius:10px!important;box-shadow:0 10px 28px #0005,inset 0 0 24px #041c18!important}
+#live-pitch-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important}
+.live-pitch-label{left:10px!important;bottom:8px!important}
+.live-flow-panel{padding:8px 10px!important}
+.live-feed{max-height:76px!important;overflow:auto!important}
+.live-match-meters{gap:7px!important}
+.live-meter-card{padding:7px 10px!important}
+.live-opportunity{padding:10px!important;border-radius:12px!important}
+.live-opportunity-title{font-size:clamp(13px,1.3vw,17px)!important}
+.live-player-select{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 9px}
+.live-player-select button{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:2px 6px;min-width:0;padding:7px 8px;border:1px solid #ffffff20;border-radius:9px;background:#111f2d;color:#eef6fa;text-align:left;cursor:pointer}
+.live-player-select button>span{grid-row:span 2;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ffffff12;color:#9eb8c9;font-weight:900;font-size:10px}
+.live-player-select button>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}
+.live-player-select button>small{font-size:8px;color:#91cdbb}
+.live-player-select button.selected{border-color:#69d7c0;background:#17443f;box-shadow:inset 0 0 0 1px #69d7c055}
+.live-action-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important}
+.live-action-card{min-height:76px!important;padding:8px 6px!important;border-radius:10px!important}
+.live-action-card b{font-size:10px!important}
+.live-action-card small{font-size:8px!important;line-height:1.25!important}
+.live-action-odds{font-size:10px!important}
+.live-aim-zones button{min-height:58px!important}
+.live-tactics{padding:8px 10px!important;gap:8px!important}
+.live-tactics-buttons button,.live-boost-btn,.live-subs button{min-height:38px!important}
+.live-aside-card{padding:10px!important;border-radius:11px!important}
+.live-quick-sim,.live-forfeit{min-height:40px!important}
+.live-match-screen button{touch-action:manipulation}
+.live-match-screen button:focus-visible,.live-match-screen select:focus-visible{outline:2px solid #71dfc7!important;outline-offset:2px}
+@media(max-width:900px){
+ .live-match-layout{grid-template-columns:minmax(0,1fr)!important}
+ .live-match-aside{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .live-match-aside .live-aside-card:nth-child(2){display:block!important}
+ .live-bench-card{display:none!important}
+ .live-quick-sim,.live-forfeit{grid-column:span 1}
+ .live-pitch{width:min(100%,600px)!important}
+}
+@media(max-width:560px){
+ .live-match-screen{gap:6px!important;padding:6px!important}
+ .live-match-header{padding:8px!important}
+ .live-scoreboard{padding:6px 10px!important}
+ .live-pitch-wrap{padding:5px!important}
+ .live-pitch{width:100%!important;aspect-ratio:16/9!important}
+ .live-flow-panel{padding:7px!important}
+ .live-feed{max-height:54px!important}
+ .live-match-meters{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .live-player-select{gap:4px}
+ .live-player-select button{padding:7px 5px;grid-template-columns:17px minmax(0,1fr);gap:2px 4px}
+ .live-player-select button>span{width:17px;height:17px;font-size:9px}
+ .live-player-select button>b{font-size:8px}
+ .live-player-select button>small{font-size:7px}
+ .live-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+ .live-action-card{min-height:68px!important}
+ .live-action-card b{font-size:10px!important}
+ .live-action-card small{font-size:8px!important}
+ .live-tactics{flex-wrap:wrap}
+ .live-tactics-label{width:100%}
+ .live-tactics-buttons{width:100%;display:flex}
+ .live-boost-btn{width:100%}
+ .live-subs{flex-wrap:wrap}
+ .live-match-aside{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .live-match-aside .live-aside-card:first-child{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){.live-match-screen *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
