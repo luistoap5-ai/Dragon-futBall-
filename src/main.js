@@ -974,7 +974,7 @@ function resolveShot(){
 function tick(){
  if(paused||matchEnded)return;
  const now=performance.now(),dt=Math.min(50,now-lastTick);lastTick=now;
- minute+=dt/550*speed;
+ minute+=dt/1000*speed;
  if(!eventActive&&minute>=nextEventMinute)startAttack();
  if(eventActive){
   const elapsed=minute-eventStartMinute;
@@ -988,9 +988,9 @@ function tick(){
  const ballEase=1-Math.exp(-dt*.008);
  ball.x=lerp(ball.x,targetBall.x,ballEase);ball.y=lerp(ball.y,targetBall.y,ballEase);
  movePlayers(dt);
- $('#match-minute').textContent=String(Math.min(90,Math.floor(minute))).padStart(2,'0')+':00';
+ const matchSeconds=Math.min(90*60,minute*60),clockMinutes=Math.floor(matchSeconds/60),clockWholeSeconds=Math.floor(matchSeconds%60),clockTenths=Math.floor((matchSeconds%1)*10);$('#match-minute').textContent=String(clockMinutes).padStart(2,'0')+':'+String(clockWholeSeconds).padStart(2,'0')+'.'+clockTenths;
  draw();
- if(minute>=90){minute=90;$('#match-minute').textContent='90:00';finishMatch(false);}
+ if(minute>=90){minute=90;$('#match-minute').textContent='90:00.0';finishMatch(false);}
 }
 const animate=()=>{tick();if(!matchEnded)matchTimer=requestAnimationFrame(animate);};
 matchTimer=requestAnimationFrame(animate);
