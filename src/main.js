@@ -844,18 +844,19 @@ function playMatch(){
  const resumeMatch=()=>{if(!matchPaused)return;matchPaused=false;lastTick=performance.now();};
  const renderOpportunity=()=>{
   const box=el('live-opportunity');
-  if(!activeEvent){box.innerHTML='<div class="live-opportunity-idle"><span class="live-idle-pulse"></span><b>El juego está en marcha</b><small>Las ocasiones aparecerán aquí. El reloj no se detiene.</small></div>';return;}
+  if(!activeEvent){box.classList.remove('is-popup');box.innerHTML='<div class="live-opportunity-idle"><span class="live-idle-pulse"></span><b>El juego está en marcha</b><small>Las ocasiones aparecerán aquí. El reloj no se detiene.</small></div>';return;}
+  box.classList.add('is-popup');
   if(activeEvent.type==='aim'){
    box.innerHTML='<div class="live-opportunity-top"><span class="live-event-tag">¡OCASIÓN DE GOL!</span><small>ELIGE DÓNDE COLOCAR EL DISPARO · RELOJ PAUSADO</small></div><div class="live-aim-player"><b>'+safe(activeEvent.attacker.name)+'</b><span>TIRO '+statValue(activeEvent.attacker,'shooting')+'</span></div><div class="live-duel-opponent"><span>PORTERO RIVAL</span><b>'+safe(activeEvent.keeper?.name||'Guardameta')+'</b><strong>PARADAS '+statValue(activeEvent.keeper,'defending')+'</strong></div><div class="live-aim-zones"><button data-live-zone="left"><i>↖</i><b>PALO IZQUIERDO</b></button><button data-live-zone="center"><i>↑</i><b>POR EL CENTRO</b></button><button data-live-zone="right"><i>↗</i><b>PALO DERECHO</b></button></div><div class="live-action-deadline"><i style="width:'+clamp((activeEvent.deadline-Date.now())/activeEvent.duration*100,0,100)+'%"></i></div>';
+   box.innerHTML='<div class="live-opportunity-dialog" role="dialog" aria-modal="true" aria-label="Elige dónde disparar">'+box.innerHTML+'</div>';
    box.querySelectorAll('[data-live-zone]').forEach(btn=>btn.onclick=()=>resolveShot(btn.dataset.liveZone,false));return;
   }
-  resumeMatch();
-  resumeMatch();
   const isAttack=activeEvent.type==='attack';
   const players=activeEvent.players;
   const chosen=activeEvent.selected;
   const actions=availableActions();
   box.innerHTML='<div class="live-opportunity-top"><span class="live-event-tag">'+(isAttack?'DUELO DE ATAQUE':'DUELO DEFENSIVO')+'</span><small>RELOJ PAUSADO · '+Math.max(0,Math.ceil((activeEvent.deadline-Date.now())/1000))+'s</small></div><div class="live-opportunity-title">'+(isAttack?'Construye la jugada y busca el gol':'Recupera el balón y corta el ataque')+'</div><div class="live-featured-player">'+portraitHTML(chosen)+'<span><b>'+safe(chosen.name)+'</b><small>'+chosen.position+' · '+chosen.rating+' MED · '+Math.round(energyOf(chosen))+'% energía</small></span><strong>'+(isAttack?statValue(chosen,'dribbling'):statValue(chosen,'defending'))+'</strong><em>'+ (isAttack?'TU JUGADOR':'TU DEFENSOR') +'</em></div><div class="live-player-select" aria-label="Elige el jugador de la jugada">'+players.map((p,i)=>'<button type="button" data-live-player="'+i+'" class="'+(p.id===chosen.id?'selected':'')+'"><span>'+(i+1)+'</span><b>'+safe(p.name)+'</b><small>'+(isAttack?statValue(p,'dribbling'):statValue(p,'defending'))+' · '+Math.round(energyOf(p))+'%</small></button>').join('')+'</div><div class="live-duel-opponent"><span>CONTRA</span><b>'+safe(activeEvent.opponent?.name||'Rival')+'</b><strong>'+Math.round(energyOf(activeEvent.opponent||rivalPlayers[0]))+'% ENERGÍA</strong></div><div class="live-action-title">'+(isAttack?'ELIGE TU JUGADA · PROBABILIDAD ESTIMADA':'ELIGE CÓMO DEFENDER · PROBABILIDAD ESTIMADA')+'</div><div class="live-action-grid">'+actions.map(x=>'<button class="live-action-card" data-live-action="'+x[0]+'"><i>'+x[3]+'</i><b>'+x[1]+'</b><small>'+x[2]+'</small><strong class="live-action-odds">'+estimateChance(x[0])+'% ÉXITO</strong></button>').join('')+'</div><div class="live-action-deadline"><i style="width:'+clamp((activeEvent.deadline-Date.now())/activeEvent.duration*100,0,100)+'%"></i></div>';
+  box.innerHTML='<div class="live-opportunity-dialog" role="dialog" aria-modal="true" aria-label="Elige la jugada">'+box.innerHTML+'</div>';
   box.querySelectorAll('[data-live-player]').forEach(btn=>btn.onclick=()=>{activeEvent.selected=players[Number(btn.dataset.livePlayer)]||players[0];renderOpportunity();});
   box.querySelectorAll('[data-live-action]').forEach(btn=>btn.onclick=()=>resolveAction(btn.dataset.liveAction,false));
  };
