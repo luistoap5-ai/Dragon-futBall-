@@ -935,7 +935,7 @@ function playMatch(){
    const compact=o.i===0?0:((o.i%2)?-1:1)*Math.min(25,Math.abs(bx-o.x)*.035);
    o.tx=(o.team==='user'?formation[o.i][0]:1000-formation[o.i][0])+shift+compact;
    o.ty=formation[o.i][1]+(by-280)*(.10+(o.i%3)*.025);
-   if(o===owner){o.tx=bx;o.ty=by;}
+   if(o===owner){o.tx=clamp(fieldPosition*10,80,920);o.ty=280+(formation[o.i][1]-280)*.55;}
    o.x+=(o.tx-o.x)*Math.min(1,dt*3.1);o.y+=(o.ty-o.y)*Math.min(1,dt*3.1);
   }
   if(ballFlight){ballFlight.x+=(ballFlight.tx-ballFlight.x)*Math.min(1,dt*5);ballFlight.y+=(ballFlight.ty-ballFlight.y)*Math.min(1,dt*5);}
