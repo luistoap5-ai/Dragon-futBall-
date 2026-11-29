@@ -230,7 +230,7 @@ function loadCharacterArt(){
     'krillin':'krilin','krilin':'krillin','tien':'tien shinhan','ten shinhan':'tien shinhan','tenshinhan':'tien shinhan',
     'bills':'beerus','beerus':'bills','androide 17':'android 17','androide 18':'android 18',
     'son goku':'goku','goku':'son goku','son gohan':'gohan','gohan':'son gohan',
-    'mr. satan':'mr satan','mr satan':'mr. satan','vegetto':'vegito','vegito':'vegetto',
+    'mr. satan':'mr satan','mr satan':'mr. satan','vegetto':'vegito','vegito':'vegetto','daishinkan':'grand priest','sumo sacerdote':'grand priest','gran sacerdote':'grand priest',
     'majin boo':'majin buu','c-17':'android 17','c-18':'android 18'
    };
    const apiKey=value=>normalizeCharacterName(String(value||'').replace(/^(son|adult|future|kid)\s+/i,''));
@@ -245,7 +245,7 @@ function loadCharacterArt(){
     const raw=String(name||'').toLowerCase(),wanted=apiKey(name);
     const aliasName=aliases[raw]||aliases[normalizeCharacterName(name)]||canonical(name);
     const alias=apiKey(aliasName);
-    const item=loreByName.get(wanted)||loreByName.get(alias);
+    const item=loreByName.get(wanted)||loreByName.get(alias)||(wanted==='daishinkan'?loreByName.get('thegrandpriest'):null);
     if(item){
      if(item.image)storeArt(name,item.image);
      characterLore[normalizeCharacterName(name)]={
