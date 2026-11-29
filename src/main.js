@@ -882,7 +882,7 @@ function playMatch(){
  if(matchTimer)cancelAnimationFrame(matchTimer);if(!active.calendar.length)generateSchedule();
  const next=active.calendar.find(m=>!m.played);if(!next){toast('No hay partidos pendientes.');return;}
  const modal=document.createElement('div');modal.className='match-screen turn-match-screen';
- const homeName=next.home===false?next.opponent:active.club.name,awayName=next.home===false?active.club.name:next.opponent;
+ const homeName=active.club.name,awayName=next.opponent;
  modal.innerHTML=`<header class="turn-match-header"><div><small>GALACTIC LEAGUE · JORNADA ${next.round}</small><b>${safe(homeName)} <span>VS</span> ${safe(awayName)}</b></div><button class="modal-close">✕</button></header>
  <section class="turn-scoreboard"><div><small>${safe(homeName)}</small><strong id="home-score">0</strong></div><span class="turn-clock" id="match-minute">00'</span><div><small>${safe(awayName)}</small><strong id="away-score">0</strong></div></section>
  <div class="turn-match-layout"><section class="turn-match-main">
@@ -920,13 +920,13 @@ function playMatch(){
   if(simulate){let guard=0;while(minute<90&&guard++<100){simulateTurn(null,true);}minute=90;}
   matchEnded=true;if(matchTimer)cancelAnimationFrame(matchTimer);
   next.played=true;next.result=next.home===false?`${as}-${hs}`:`${hs}-${as}`;active.played++;
-  const activeGoals=next.home===false?as:hs,opponentGoals=next.home===false?hs:as;
+  const activeGoals=hs,opponentGoals=as;
   active.goalsFor+=activeGoals;active.goalsAgainst+=opponentGoals;let matchReward=25000;
   if(activeGoals>opponentGoals){active.wins++;active.leaguePoints+=3;matchReward=100000;}else if(activeGoals===opponentGoals){active.draws++;active.leaguePoints++;matchReward=50000;}else active.losses++;
   active.budget=(active.budget||0)+matchReward;active.income=(active.income||0)+matchReward;
   active.roster.forEach(p=>{p.apps++;p.fitness=Math.max(35,(p.fitness??100)-12);});
   active.news.push({date:active.date,title:`Final: ${active.club.name} ${activeGoals}-${opponentGoals} ${next.opponent}`,body:`El equipo ha completado la jornada ${next.round}. Premio por resultado: ${money(matchReward)}.`,type:'match'});
-  modal.innerHTML=`<div class="turn-fulltime"><small>GALACTIC LEAGUE · FINAL DEL PARTIDO</small><h2>${safe(homeName)} ${hs} — ${as} ${safe(awayName)}</h2><p>${activeGoals>opponentGoals?'¡Victoria!':activeGoals===opponentGoals?'Empate.':'Derrota.'} ${shotsHome+shotsAway} remates · ${attacksHome+attacksAway} acciones.</p><button class="btn primary" id="turn-close">VOLVER A LA CARRERA</button></div>`;
+  modal.innerHTML=`<div class="turn-fulltime"><small>GALACTIC LEAGUE · FINAL DEL PARTIDO</small><h2>${safe(active.club.name)} ${hs} — ${as} ${safe(awayName)}</h2><p>${activeGoals>opponentGoals?'¡Victoria!':activeGoals===opponentGoals?'Empate.':'Derrota.'} ${shotsHome+shotsAway} remates · ${attacksHome+attacksAway} acciones.</p><button class="btn primary" id="turn-close">VOLVER A LA CARRERA</button></div>`;
   el('turn-close').onclick=()=>{modal.remove();if(active.calendar.length&&active.calendar.every(m=>m.played)){finishSeason();return;}putCareer(active).then(()=>{renderGame();toast('Resultado guardado.');});};
  };
  const duelHTML=(attacker,defender,attackStat,defendStat,attackValue,defendValue)=>{el('turn-duel').innerHTML=`<div class="turn-player-card"><small>ATACANTE · ${statName[attackStat]||attackStat.toUpperCase()}</small><b>${safe(attacker.name)}</b><strong>${attackValue}</strong></div><div class="turn-vs">VS</div><div class="turn-player-card"><small>DEFENSOR · ${statName[defendStat]||defendStat.toUpperCase()}</small><b>${safe(defender.name)}</b><strong>${defendValue}</strong></div>`;};
