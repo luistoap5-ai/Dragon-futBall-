@@ -1,5 +1,5 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter} from './data.js?v=2.24.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter,isTournamentOfPowerPlayer} from './data.js?v=2.29.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,squadSort='rating',characterArt={},characterLore={},dragonApiLoaded=false,calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
 const ART_CACHE_KEY='galactic-career-art-v36';
@@ -566,7 +566,7 @@ function startZenoSupercup(){
  active.news.push({date:active.date,title:match.winner+' gana la Supercopa de Zeno',body:'El multiverso corona a un nuevo campeón.',type:'competition'});if(match.winner===active.club.name)awardTournamentPrize(5000000,'Premio de campeón · Supercopa de Zeno','Tu club conquista la Supercopa de Zeno.');else if(match.loser===active.club.name)awardTournamentPrize(2000000,'Premio de finalista · Supercopa de Zeno','Tu club disputa la final de la Supercopa de Zeno.');
  putCareer(active).then(()=>{renderView();toast('Supercopa de Zeno finalizada.');});
 }
-function renderView(){const v=$('#view');if(tab!=='squad')v?._squadDragAbort?.abort();const c=active.club;const roster=active.roster||[];const nextMatch=active.calendar.find(x=>x.type==='match'&&!x.played);const currentTable=buildLeagueTable(),leagueRank=currentTable.findIndex(t=>t.clubId===active.club.id)+1,standing=active.played?`${active.leaguePoints} PTS`:'Temporada por comenzar';
+function renderView(){const v=$('#view');if(tab!=='squad')v?._squadDragAbort?.abort();const c=active.club;const roster=active.roster||[];roster.forEach(p=>{if(isTournamentOfPowerPlayer(p.name)){p.rating=powerRating(p.name);p.tier=ratingTier(p.rating);p.potential=Math.max(p.potential||0,p.rating);}});const nextMatch=active.calendar.find(x=>x.type==='match'&&!x.played);const currentTable=buildLeagueTable(),leagueRank=currentTable.findIndex(t=>t.clubId===active.club.id)+1,standing=active.played?`${active.leaguePoints} PTS`:'Temporada por comenzar';
 if(tab==='home'){
  const recentResults=(active.calendar||[]).filter(m=>m.played).slice(-3).reverse();
  const nextOpponent=nextMatch?.opponent||'Calendario pendiente';
@@ -936,15 +936,16 @@ function playMatch(){
   el('turn-action-title').textContent=isHome?'Elige la acción de tu equipo':'El rival prepara su siguiente movimiento';
   const actions=isHome?['Pase','Regate','Disparo','Contraataque']:['Presión','Intercepción','Repliegue'];
   el('turn-actions').innerHTML=actions.map(a=>`<button class="turn-action-btn ${a==='Disparo'?'shot-action':''}" data-turn-action="${a}" ${matchEnded?'disabled':''}><b>${a==='Pase'?'⇢':a==='Regate'?'✦':a==='Disparo'?'◎':a==='Contraataque'?'↗':a==='Presión'?'⌁':a==='Intercepción'?'⊗':'▤'}</b><span>${a}</span><small>${a==='Pase'?'Control y precisión':a==='Regate'?'Superar al marcador':a==='Disparo'?'Buscar portería':a==='Contraataque'?'Transición rápida':a==='Presión'?'Forzar el error':a==='Intercepción'?'Cortar la línea':'Cerrar espacios'}</small></button>`).join('');
-  el('turn-actions').querySelectorAll('[data-turn-action]').forEach(btn=>btn.onclick=()=>{if(!homePossession){simulateTurn(null,false);return;}simulateTurn(btn.dataset.turnAction,false);});
+  el('turn-actions').querySelectorAll('[data-turn-action]').forEach(btn=>btn.onclick=()=>simulateTurn(btn.dataset.turnAction,false));
  };
  function simulateTurn(choice,automatic){
   if(matchEnded)return;
+  if(automatic)choice=homePossession?['Pase','Regate','Disparo','Contraataque'][Math.floor(rand()*4)]:['Presión','Intercepción','Repliegue'][Math.floor(rand()*3)];
   const attackList=homePossession?homeRoster:awayRoster,defendList=homePossession?awayRoster:homeRoster;
   if(!attackList.length||!defendList.length)return;
   turn++;minute=Math.min(90,minute+3+Math.floor(rand()*5));
   const isHome=homePossession;const attacker=pick(attackList,choice==='Disparo'?'shooting':choice==='Regate'?'dribbling':choice==='Pase'?'passing':'pace');
-  const defender=pick(defendList,choice==='Disparo'?'defending':'pace');
+  const defender=pick(defendList,choice==='Repliegue'?'physical':'defending');
   const keeper=goalkeeper(defendList);
   const attackStat=choice==='Disparo'?'shooting':choice==='Regate'?'dribbling':choice==='Contraataque'?'pace':'passing';
   const defendStat=choice==='Presión'||choice==='Intercepción'?'defending':choice==='Repliegue'?'physical':choice==='Disparo'?'defending':'defending';
@@ -967,7 +968,7 @@ function playMatch(){
    else homePossession=isHome;
   }else{headline=defender.name+' gana el duelo y recupera la posesión.';homePossession=!isHome;}
   pushLog(headline);
-  if(minute>=90){minute=90;update();finishMatch(false);return;}
+  if(minute>=90){minute=90;update();if(!automatic)finishMatch(false);return;}
   renderActions();
  }
  renderActions();update();
