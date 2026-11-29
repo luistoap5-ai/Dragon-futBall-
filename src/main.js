@@ -1,5 +1,5 @@
 import {putCareer,getCareers,deleteCareer,exportAll,importBackup} from './db.js';
-import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter,isTournamentOfPowerPlayer} from './data.js?v=2.37.0';
+import {UNIVERSES,PLANETS,CHARACTERS,CHARACTER_FORMS,RACES,POSITIONS,FORMATIONS,TACTICS,DEFENCES,DIVINE_AUTHORITIES,UNIVERSE_TEAMS,generateUniverseClubs,makeRoster,makePlayer,seeded,powerRating,ratingTier,playerPosition,isPlayableCharacter,isTournamentOfPowerPlayer} from './data.js?v=2.38.0';
 const $=s=>document.querySelector(s); const app=$('#app');
 let careers=[],active=null,tab='home',matchTimer=null,matchState=null,squadSort='rating',characterArt={},characterLore={},dragonApiLoaded=false,calendarMonth=null,marketPlayers=[],competitionSelection='overview',codexPortraitObserver=null;
 const ART_CACHE_KEY='galactic-career-art-v36';
@@ -907,7 +907,7 @@ function playMatch(){
  '</main><aside class="live-match-aside"><section class="live-aside-card"><h3>ESTADÍSTICAS</h3><div id="live-stats"></div></section><section class="live-aside-card"><h3>ALINEACIÓN</h3><div id="live-lineup"></div></section><section class="live-aside-card live-bench-card"><h3>SUPLENTES</h3><div id="live-bench"></div></section><button id="match-auto" class="live-quick-sim">⏩ SIMULAR RESTO DEL PARTIDO</button><button id="match-finish" class="live-forfeit">FINALIZAR PARTIDO</button></aside></div>';
  document.body.append(modal);
  let minute=0,userGoals=0,rivalGoals=0,shotsUser=0,shotsRival=0,cornersUser=0,cornersRival=0,attacksUser=0,attacksRival=0,passesUser=0,subsUsed=0;
- let momentum=50;const playerEnergy=new Map([...userRoster,...rivalPlayers].map(p=>[p.id,Math.max(45,Math.min(100,Number(p.fitness??100)))]));
+ let momentum=50;let playerEnergy;
  let homePossession=true,fieldPosition=48,mentality='balanced',superAttackAvailable=true,matchEnded=false,activeEvent=null,nextEventAt=.8,lastTick=performance.now(),lastUi=0,userPossessionTime=0,rivalPossessionTime=0;
  const rand=seeded((Date.now()^Math.floor(Math.random()*1e9))>>>0);
  const roster=active.roster||[];
@@ -920,6 +920,8 @@ function playMatch(){
  const awayRoster=rivalClub?makeRoster(rivalClub,'').slice(0,11):[];
 
  const rivalPlayers=awayRoster.length?awayRoster:roster.slice(0,11);
+ // Inicializar energía solo cuando ambos onces ya existen (evita ReferenceError por TDZ).
+ playerEnergy=new Map([...userRoster,...rivalPlayers].map(p=>[p.id,Math.max(45,Math.min(100,Number(p.fitness??100)))]));
  // Campo 2D con posiciones y movimiento continuo para los 22 jugadores.
  const pitchCanvas=modal.querySelector('#live-pitch-canvas'),pitchCtx=pitchCanvas.getContext('2d');
  const formation=[[65,280],[205,105],[205,220],[205,340],[205,455],[390,130],[420,280],[390,430],[650,130],[700,280],[650,430]];
@@ -928,7 +930,10 @@ function playMatch(){
  let ballCarrierTeam='user',ballCarrierIndex=9,ballFlight=null,pitchFrame=0,pitchLast=performance.now();
  const pitchRand=n=>Math.max(0,Math.min(n-1,Math.floor(rand()*n)));
  const drawPitch=()=>{
-  const now=performance.now(),dt=Math.min(.05,Math.max(0,(now-pitchLast)/1000));pitchLast=now;
+  const now=performance.now();
+  // Limitar el render del césped a 30 FPS para reducir carga en móviles y portátiles modestos.
+  if(now-pitchLast<1000/30){pitchFrame=requestAnimationFrame(drawPitch);return;}
+  const dt=Math.min(.1,Math.max(0,(now-pitchLast)/1000));pitchLast=now;
   const ctx=pitchCtx;ctx.setTransform(.84,0,0,1,0,0);ctx.clearRect(0,0,1000,560);
   for(let i=0;i<10;i++){ctx.fillStyle=i%2?'#216b4b':'#287653';ctx.fillRect(i*100,0,100,560);}
   ctx.strokeStyle='rgba(235,255,242,.8)';ctx.lineWidth=3;ctx.strokeRect(14,14,972,532);
@@ -1156,7 +1161,7 @@ function playMatch(){
   minute=Math.min(90,minute+delta*.66);if(homePossession)userPossessionTime+=delta;else rivalPossessionTime+=delta;const drain=delta*.055;userRoster.forEach(p=>changeEnergy(p,drain));rivalPlayers.forEach(p=>changeEnergy(p,drain*.92));
   if(!activeEvent&&minute>=nextEventAt&&minute<90)createOpportunity();
   if(activeEvent&&Date.now()>=activeEvent.deadline)resolveAutomatic();
-  if(Date.now()-lastUi>250){lastUi=Date.now();update();}
+  if(Date.now()-lastUi>400){lastUi=Date.now();update();}
   if(minute>=90){minute=90;renderClock();finishMatch(false);}
  },100);
 }
